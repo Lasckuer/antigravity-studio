@@ -1,0 +1,50 @@
+{
+  "name": "antigravity-studio",
+  "version": "1.0.0",
+  "description": "Themes, 0-CDP Context & Token Cockpit, Secret Guard, Privacy Curtain, Turn Minimap, Live Code Preview & Native Settings Suite for Google Antigravity",
+  "keywords": [
+    "antigravity",
+    "antigravity-2",
+    "google-antigravity",
+    "antigravity-ide",
+    "antigravity-studio",
+    "themes",
+    "customization",
+    "context-viewer",
+    "token-monitor",
+    "secret-guard",
+    "privacy",
+    "ai-ide",
+    "electron",
+    "electron-patcher",
+    "macos",
+    "linux"
+  ],
+  "homepage": "https://github.com/Lasckuer/antigravity-studio#readme",
+  "bugs": {
+    "url": "https://github.com/Lasckuer/antigravity-studio/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lasckuer/antigravity-studio.git"
+  },
+  "author": "Lasckuer",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.cjs",
+    "patch": "node build.cjs && node patcher.cjs",
+    "patch:restart": "node build.cjs && node patcher.cjs --restart",
+    "patch:ensure": "node patcher.cjs --ensure",
+    "patch:build-only": "node build.cjs && node patcher.cjs --build-only",
+    "launch": "node launch.cjs",
+    "update": "node update.cjs",
+    "update:check": "node update.cjs --check",
+    "unpatch": "node patcher.cjs --unpatch",
+    "status": "node patcher.cjs --status",
+    "doctor": "node patcher.cjs --doctor",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "@electron/asar": "^4.3.0"
+  }
+}

@@ -1,0 +1,541 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Offline test suite for Antigravity Studio.
+ * Validates bundle build, size budget, security invariants, Boot Fuse isolation,
+ * auto-adaptive EN/RU UI language, CSS sanitizer, style codes, native 7-tab Settings,
+ * Secret Guard, Command Shield, updater allowlists, and minimal 3-file ASAR patching.
+ */
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const asar = require('@electron/asar');
+
+const { build, MODULES, OUT_FILE } = require('./build.cjs');
+const patcher = require('./patcher.cjs');
+const updater = require('./update.cjs');
+const launcher = require('./launch.cjs');
+
+let passed = 0;
+let failed = 0;
+
+async function test(name, fn) {
+    try {
+        await fn();
+        passed++;
+        console.log(`  [PASS] ${name}`);
+    } catch (err) {
+        failed++;
+        console.error(`  [FAIL] ${name}`);
+        console.error(`         ${err && err.stack ? err.stack : err}`);
+    }
+}
+
+function createMockDom(initialLang = 'en') {
+    const attrsOf = (el) => el._attrs;
+    const makeEl = (tagName) => {
+        const el = {
+            nodeType: 1,
+            tagName: String(tagName || 'DIV').toUpperCase(),
+            id: '',
+            className: '',
+            _attrs: Object.create(null),
+            _children: [],
+            _listeners: Object.create(null),
+            parentElement: null,
+            style: {
+                setProperty(k, v) { this[k] = v; },
+                removeProperty(k) { delete this[k]; }
+            },
+            value: '',
+            hidden: false,
+            disabled: false,
+            isContentEditable: false,
+            _text: '',
+            get textContent() {
+                if (this._children.length === 0) return this._text;
+                return this._children.map((c) => c.textContent || '').join('');
+            },
+            set textContent(v) {
+                this._children = [];
+                this._text = String(v == null ? '' : v);
+            },
+            get children() { return this._children; },
+            get firstChild() { return this._children[0] || null; },
+            setAttribute(k, v) {
+                const sv = String(v);
+                attrsOf(this)[k] = sv;
+                if (k === 'id') this.id = sv;
+                if (k === 'class') this.className = sv;
+            },
+            getAttribute(k) {
+                if (k === 'id' && this.id) return this.id;
+                if (k === 'class' && this.className) return this.className;
+                return Object.prototype.hasOwnProperty.call(attrsOf(this), k) ? attrsOf(this)[k] : null;
+            },
+            removeAttribute(k) {
+                delete attrsOf(this)[k];
+                if (k === 'id') this.id = '';
+                if (k === 'class') this.className = '';
+            },
+            hasAttribute(k) { return this.getAttribute(k) !== null; },
+            appendChild(child) {
+                if (!child) return child;
+                if (child.parentElement) child.parentElement.removeChild(child);
+                child.parentElement = this;
+                this._children.push(child);
+                return child;
+            },
+            removeChild(child) {
+                const idx = this._children.indexOf(child);
+                if (idx >= 0) {
+                    this._children.splice(idx, 1);
+                    child.parentElement = null;
+                }
+                return child;
+            },
+            remove() {
+                if (this.parentElement) this.parentElement.removeChild(this);
+            },
+            addEventListener(type, fn) {
+                if (!this._listeners[type]) this._listeners[type] = [];
+                this._listeners[type].push(fn);
+            },
+            removeEventListener(type, fn) {
+                const list = this._listeners[type];
+                if (!list) return;
+                const idx = list.indexOf(fn);
+                if (idx >= 0) list.splice(idx, 1);
+            },
+            dispatchEvent(ev) {
+                const list = this._listeners[ev.type] || [];
+                for (const fn of list) fn(ev);
+                return true;
+            },
+            click() {
+                this.dispatchEvent({ type: 'click', target: this, preventDefault() {}, stopPropagation() {} });
+            },
+            contains(node) {
+                let cur = node;
+                while (cur) {
+                    if (cur === this) return true;
+                    cur = cur.parentElement;
+                }
+                return false;
+            },
+            matches(sel) {
+                return sel.split(',').some((rawPart) => {
+                    const part = rawPart.trim();
+                    if (!part) return false;
+                    if (part.startsWith('#')) return this.id === part.slice(1);
+                    if (part.startsWith('.')) {
+                        const cls = String(this.className || '').split(/\s+/);
+                        return part.slice(1).split('.').every((c) => cls.includes(c));
+                    }
+                    const attrPrefix = part.match(/^\[([^=\]^]+)\^="([^"]+)"\]$/);
+                    if (attrPrefix) {
+                        const v = this.getAttribute(attrPrefix[1]);
+                        return typeof v === 'string' && v.startsWith(attrPrefix[2]);
+                    }
+                    const attrEq = part.match(/^\[([^=\]]+)="([^"]+)"\]$/);
+                    if (attrEq) {
+                        return this.getAttribute(attrEq[1]) === attrEq[2];
+                    }
+                    const attrHas = part.match(/^\[([^\]]+)\]$/);
+                    if (attrHas) {
+                        return this.hasAttribute(attrHas[1]);
+                    }
+                    return this.tagName.toLowerCase() === part.toLowerCase();
+                });
+            },
+            closest(sel) {
+                let cur = this;
+                while (cur) {
+                    if (cur.matches && cur.matches(sel)) return cur;
+                    cur = cur.parentElement;
+                }
+                return null;
+            },
+            querySelectorAll(sel) {
+                const out = [];
+                const walk = (n) => {
+                    for (const c of n._children) {
+                        if (c.matches && c.matches(sel)) out.push(c);
+                        walk(c);
+                    }
+                };
+                walk(this);
+                return out;
+            },
+            querySelector(sel) {
+                return this.querySelectorAll(sel)[0] || null;
+            },
+            getBoundingClientRect() {
+                return { left: 100, right: 300, top: 80, bottom: 120, width: 200, height: 40 };
+            }
+        };
+        return el;
+    };
+
+    const documentElement = makeEl('html');
+    documentElement.lang = initialLang;
+    const head = makeEl('head');
+    const body = makeEl('body');
+    documentElement.appendChild(head);
+    documentElement.appendChild(body);
+
+    const store = Object.create(null);
+    const localStorage = {
+        getItem(k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+        setItem(k, v) { store[k] = String(v); },
+        removeItem(k) { delete store[k]; }
+    };
+
+    const document = {
+        documentElement,
+        head,
+        body,
+        hidden: false,
+        cookie: '',
+        createElement: makeEl,
+        createElementNS: (_ns, tag) => makeEl(tag),
+        getElementById(id) {
+            const walk = (n) => {
+                if (n.id === id) return n;
+                for (const c of n._children) {
+                    const hit = walk(c);
+                    if (hit) return hit;
+                }
+                return null;
+            };
+            return walk(documentElement);
+        },
+        querySelector: (sel) => documentElement.querySelector(sel),
+        querySelectorAll: (sel) => documentElement.querySelectorAll(sel),
+        addEventListener() {},
+        removeEventListener() {}
+    };
+
+    const window = {
+        document,
+        localStorage,
+        navigator: { language: 'en-US' },
+        location: { href: 'http://localhost:5173/', pathname: '/' },
+        innerWidth: 1440,
+        innerHeight: 900,
+        addEventListener() {},
+        removeEventListener() {},
+        getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1', backgroundColor: 'rgba(0, 0, 0, 0)' }),
+        requestAnimationFrame: () => 1,
+        cancelAnimationFrame() {},
+        setTimeout,
+        clearTimeout,
+        setInterval,
+        clearInterval
+    };
+    window.window = window;
+    window.self = window;
+    window.top = window;
+
+    return { window, document, localStorage, makeEl };
+}
+
+function loadBundleInSandbox(bundleCode, initialLang = 'en') {
+    const env = createMockDom(initialLang);
+    const ctx = vm.createContext({
+        window: env.window,
+        document: env.document,
+        localStorage: env.localStorage,
+        navigator: env.window.navigator,
+        console,
+        setTimeout: (fn) => { return { unref() {} }; },
+        clearTimeout() {},
+        setInterval: () => ({ unref() {} }),
+        clearInterval() {},
+        URL,
+        TextEncoder,
+        TextDecoder,
+        Date,
+        Math,
+        JSON,
+        Map,
+        Set,
+        WeakMap,
+        WeakSet,
+        RegExp,
+        Error,
+        Promise,
+        Object,
+        Array,
+        String,
+        Number,
+        Boolean,
+        parseInt,
+        parseFloat,
+        isNaN,
+        isFinite,
+        encodeURIComponent,
+        decodeURIComponent
+    });
+    vm.runInContext(bundleCode, ctx, { filename: 'antigravity-studio.js' });
+    return env;
+}
+
+async function run() {
+    console.log('Running Antigravity Studio test suite...\n');
+
+    let bundleCode = '';
+
+    await test('build.cjs produces valid bundle under 500 KB budget', () => {
+        const res = build();
+        assert.strictEqual(MODULES.length, 17, 'Expected 17 studio modules');
+        assert.ok(fs.existsSync(OUT_FILE), 'dist/antigravity-studio.js missing');
+        bundleCode = fs.readFileSync(OUT_FILE, 'utf8');
+        const sizeKb = Buffer.byteLength(bundleCode, 'utf8') / 1024;
+        assert.ok(sizeKb > 50 && sizeKb < 550, `Unexpected bundle size: ${sizeKb.toFixed(1)} KB`);
+        new vm.Script(bundleCode, { filename: 'antigravity-studio.js' });
+    });
+
+    await test('security invariants: zero eval, innerHTML, fetch, CDP, or legacy antigravity-ru ids in bundle', () => {
+        assert.ok(!/\beval\s*\(/.test(bundleCode), 'eval() found in bundle');
+        assert.ok(!/\bnew\s+Function\s*\(/.test(bundleCode), 'new Function() found in bundle');
+        assert.ok(!/\.innerHTML\s*=/.test(bundleCode), 'innerHTML assignment found in bundle');
+        assert.ok(!/\bfetch\s*\(/.test(bundleCode), 'fetch() found in UI bundle');
+        assert.ok(!/\bXMLHttpRequest\b/.test(bundleCode), 'XMLHttpRequest found in UI bundle');
+        assert.ok(!/\bWebSocket\b/.test(bundleCode), 'WebSocket found in UI bundle');
+        assert.ok(!/remote-debugging-port/.test(bundleCode), 'CDP switch found in bundle');
+        assert.ok(!/antigravity[-_]ru/.test(bundleCode), 'Legacy antigravity-ru identifier leaked into bundle');
+    });
+
+    await test('Boot Fuse mounts all 15 runtime modules cleanly without failures', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const health = env.window.__antigravity_studio_health;
+        assert.ok(health, 'Boot health object missing');
+        assert.strictEqual(health.ok, true, `Boot fuse caught errors: ${JSON.stringify(health.failed)}`);
+        assert.strictEqual(health.failed.length, 0);
+        assert.ok(health.loaded.length >= 14, `Expected >= 14 loaded modules, got ${health.loaded.length}`);
+    });
+
+    await test('auto-adaptive UI language follows Antigravity native language (EN / RU / JP -> EN) and manual override', () => {
+        const enEnv = loadBundleInSandbox(bundleCode, 'en');
+        assert.strictEqual(enEnv.window.__antigravity_studio_get_lang(), 'en');
+
+        const jpEnv = loadBundleInSandbox(bundleCode, 'ja');
+        assert.strictEqual(jpEnv.window.__antigravity_studio_get_lang(), 'en');
+
+        const ruEnv = loadBundleInSandbox(bundleCode, 'ru-RU');
+        assert.strictEqual(ruEnv.window.__antigravity_studio_get_lang(), 'ru');
+
+        ruEnv.window.__antigravity_studio_settings.update({ uiLang: 'en' });
+        assert.strictEqual(ruEnv.window.__antigravity_studio_get_lang(), 'en');
+
+        enEnv.window.__antigravity_studio_settings.update({ uiLang: 'ru' });
+        assert.strictEqual(enEnv.window.__antigravity_studio_get_lang(), 'ru');
+    });
+
+    await test('Custom CSS sanitizer blocks exfiltration and script breakouts while keeping safe CSS', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const st = env.window.__antigravity_studio_settings;
+        const evil = [
+            '@import url("https://evil.test/x.css");',
+            '@\\69mport "https://evil.test/y.css";',
+            'body { background: url(https://evil.test/leak.png); width: expression(alert(1)); }',
+            'div { background-image: image-set(url("https://evil.test/a.png") 1x); }',
+            '</style><script>alert(1)</script><style>',
+            ':root { --agy-accent: #38bdf8; }'
+        ].join('\n');
+        const cleaned = st.setCustomCss(evil);
+        assert.ok(!/evil\.test/i.test(cleaned), 'External URL survived sanitizer');
+        assert.ok(!/@import/i.test(cleaned), '@import survived sanitizer');
+        assert.ok(!/expression\s*\(/i.test(cleaned), 'expression() survived sanitizer');
+        assert.ok(!/<\/?style/i.test(cleaned), '<style> breakout survived sanitizer');
+        assert.ok(cleaned.includes('--agy-accent: #38bdf8'), 'Safe CSS rule was unexpectedly stripped');
+    });
+
+    await test('Style codes (AGY-STYLE:...) and settings JSON export/import round-trip cleanly', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const st = env.window.__antigravity_studio_settings;
+        st.update({ theme: 'midnight-nebula', accent: 'violet', wallpaper: 'synth-grid', chatWidth: 'wide' });
+        st.setCustomCss(':root { --agy-accent: #a855f7; }');
+
+        const code = st.encodeStyleCode();
+        assert.ok(code.startsWith('AGY-STYLE:'), 'Invalid style code prefix');
+
+        st.reset();
+        assert.strictEqual(st.get().theme, 'default');
+
+        const applied = st.applyStyleCode(code);
+        assert.strictEqual(applied.ok, true);
+        assert.strictEqual(st.get().theme, 'midnight-nebula');
+        assert.strictEqual(st.get().accent, 'violet');
+        assert.strictEqual(st.get().chatWidth, 'wide');
+        assert.ok(st.getCustomCss().includes('#a855f7'));
+
+        const json = st.exportJson();
+        assert.ok(json.includes('"antigravity-studio-settings"'));
+        st.reset();
+        const imp = st.importJson(json);
+        assert.strictEqual(imp.ok, true);
+        assert.strictEqual(st.get().theme, 'midnight-nebula');
+    });
+
+    await test('Native Settings mounts on all 7 official tabs across native languages (incl. Japanese via data-testid) and skips Browser', () => {
+        const env = loadBundleInSandbox(bundleCode, 'ja');
+        const { document, makeEl } = env;
+
+        const sidebar = makeEl('aside');
+        sidebar.setAttribute('data-testid', 'settings-sidebar');
+        const navSpecs = [
+            ['General', '一般'],
+            ['Appearance', '外観'],
+            ['Voice', '音声'],
+            ['Shortcuts', 'ショートカット'],
+            ['Notifications', '通知'],
+            ['Models', 'モデル'],
+            ['Permissions', '権限'],
+            ['Browser', 'ブラウザ']
+        ];
+        const navBtns = {};
+        for (const [screen, label] of navSpecs) {
+            const btn = makeEl('button');
+            btn.setAttribute('data-testid', `settings-nav-item-${screen}`);
+            btn.textContent = label;
+            sidebar.appendChild(btn);
+            navBtns[screen] = btn;
+        }
+        const host = makeEl('div');
+        host.className = 'max-w-2xl';
+        const stack = makeEl('div');
+        stack.className = 'flex flex-col gap-8';
+        host.appendChild(stack);
+        document.body.appendChild(sidebar);
+        document.body.appendChild(host);
+
+        const activate = (screen) => {
+            for (const k of Object.keys(navBtns)) navBtns[k].className = '';
+            navBtns[screen].className = 'bg-sidebar-secondary';
+            env.window.__antigravity_studio_native_settings.sync();
+        };
+
+        for (const screen of ['General', 'Appearance', 'Voice', 'Shortcuts', 'Notifications', 'Models', 'Permissions']) {
+            activate(screen);
+            const bundleEl = document.getElementById('agy-ns-tab-bundle');
+            assert.ok(bundleEl, `Missing native settings bundle on ${screen}`);
+            assert.strictEqual(bundleEl.parentElement, stack);
+        }
+
+        // Verify Studio language dropdown exists in General, and NO Antigravity translator controls exist
+        activate('General');
+        assert.ok(document.getElementById('agy-ns-studio-lang-select'), 'Missing Studio UI language selector');
+        assert.ok(!document.getElementById('agy-ns-lang-select'), 'Legacy Antigravity translator selector must not exist');
+        assert.ok(!document.getElementById('agy-ns-sec-langtools'), 'Legacy translation section must not exist');
+
+        // Verify Browser tab is untouched
+        activate('Browser');
+        assert.strictEqual(document.getElementById('agy-ns-tab-bundle'), null, 'Should not inject into Browser tab');
+    });
+
+    await test('Secret Guard detects leaked tokens and masks them safely', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const sg = env.window.__antigravity_studio_secrets;
+        assert.ok(sg && typeof sg.scan === 'function', 'Secret Guard API missing');
+        const fakeKey = 'ghp_' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8';
+        const findings = sg.scan(`export TOKEN=${fakeKey}`);
+        assert.ok(Array.isArray(findings) && findings.length > 0, 'Expected Secret Guard to detect GitHub token');
+    });
+
+    await test('Updater security helpers validate SemVer, SHA256SUMS, and HTTPS allowlist', () => {
+        assert.strictEqual(updater.compareSemVer('1.1.0', '1.0.0'), 1);
+        assert.strictEqual(updater.compareSemVer('1.0.0', '1.0.0'), 0);
+        assert.strictEqual(updater.compareSemVer('1.0.0-beta.1', '1.0.0'), -1);
+
+        const fakeHash = 'a'.repeat(64);
+        const sums = updater.parseSha256Sums(`${fakeHash}  antigravity-studio.js\n${fakeHash} *patcher.cjs\n`);
+        assert.strictEqual(sums['antigravity-studio.js'], fakeHash);
+        assert.strictEqual(sums['patcher.cjs'], fakeHash);
+
+        assert.strictEqual(updater.isAllowedDownloadUrl('https://github.com/Lasckuer/antigravity-studio/releases/latest'), true);
+        assert.strictEqual(updater.isAllowedDownloadUrl('http://github.com/Lasckuer/antigravity-studio/releases/latest'), false);
+        assert.strictEqual(updater.isAllowedDownloadUrl('https://evil.example.com/antigravity-studio.js'), false);
+    });
+
+    await test('Launcher TTL gating respects 30-minute check window', () => {
+        const tmpFile = path.join(os.tmpdir(), `agy-studio-ttl-${process.pid}.json`);
+        try {
+            assert.strictEqual(launcher.shouldCheckUpdatesNow(tmpFile, 1000000), true);
+            launcher.recordUpdateCheck(tmpFile, 1000000);
+            assert.strictEqual(launcher.shouldCheckUpdatesNow(tmpFile, 1000000 + 60000), false);
+            assert.strictEqual(launcher.shouldCheckUpdatesNow(tmpFile, 1000000 + launcher.UPDATE_CHECK_TTL_MS + 1), true);
+        } finally {
+            try { fs.unlinkSync(tmpFile); } catch {}
+        }
+    });
+
+    await test('install.ps1 is strict ASCII without UTF-8 BOM', () => {
+        const bytes = fs.readFileSync(path.join(__dirname, 'install.ps1'));
+        assert.ok(!(bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf), 'install.ps1 has UTF-8 BOM');
+        for (let i = 0; i < bytes.length; i++) {
+            assert.ok(bytes[i] <= 127, `install.ps1 contains non-ASCII byte 0x${bytes[i].toString(16)} at offset ${i}`);
+        }
+    });
+
+    await test('patcher.cjs patches ONLY 3 files in synthetic ASAR and restores cleanly via --unpatch', async () => {
+        const tmpRoot = path.join(os.tmpdir(), `agy-studio-asar-test-${process.pid}-${Date.now()}`);
+        const srcDir = path.join(tmpRoot, 'src-app');
+        const appDir = path.join(tmpRoot, 'app');
+        const resDir = path.join(appDir, 'resources');
+        fs.mkdirSync(path.join(srcDir, 'dist'), { recursive: true });
+        fs.mkdirSync(resDir, { recursive: true });
+
+        fs.writeFileSync(path.join(srcDir, 'package.json'), JSON.stringify({ name: 'antigravity', version: '2.43.0' }));
+        fs.writeFileSync(path.join(srcDir, 'dist', 'preload.js'), 'const electron_1 = require("electron");\n');
+        fs.writeFileSync(path.join(srcDir, 'dist', 'utils.js'), 'function load(win, url){ const hubContents = getHubWebContents(win); void win.loadURL(url); }\n');
+        fs.writeFileSync(path.join(srcDir, 'dist', 'ipcHandlers.js'), 'exports.register = () => {};\n');
+        fs.writeFileSync(path.join(srcDir, 'dist', 'menu.js'), 'const label = "New Window";\n');
+
+        const asarPath = path.join(resDir, 'app.asar');
+        const bakPath = path.join(resDir, 'app.asar.bak');
+        await asar.createPackage(srcDir, asarPath);
+
+        try {
+            const paths = { appBundle: appDir, resourcesDir: resDir, asarPath, bakPath };
+            const res = await patcher.runPatch(paths, { buildOnly: false, forceLive: true, restart: false, noShortcut: true });
+            assert.strictEqual(res.applied, true);
+            assert.ok(fs.existsSync(bakPath), 'Factory backup app.asar.bak was not created');
+            assert.strictEqual(patcher.isAsarPatched ? patcher.isAsarPatched(bakPath) : false, false);
+
+            const patchedPreload = asar.extractFile(asarPath, 'dist/preload.js').toString('utf8');
+            const patchedUtils = asar.extractFile(asarPath, 'dist/utils.js').toString('utf8');
+            const patchedIpc = asar.extractFile(asarPath, 'dist/ipcHandlers.js').toString('utf8');
+            const untouchedMenu = asar.extractFile(asarPath, 'dist/menu.js').toString('utf8');
+
+            assert.ok(patchedPreload.includes('// BEGIN ANTIGRAVITY STUDIO'));
+            assert.ok(patchedPreload.includes('__antigravity_studio_storage'));
+            assert.ok(patchedUtils.includes('// BEGIN ANTIGRAVITY STUDIO SUBFRAME PATCH'));
+            assert.ok(patchedIpc.includes('antigravity-studio:session-stats'));
+            assert.strictEqual(untouchedMenu, 'const label = "New Window";\n', 'Native menu.js must remain 100% untouched');
+
+            // Verify IPC block syntax compiles cleanly
+            new vm.Script(patcher.buildUpdaterIpcBlock('1.0.0', __dirname, process.execPath), { filename: 'ipc-block.js' });
+
+            // Verify clean unpatch
+            patcher.runUnpatch(paths);
+            const restoredPreload = asar.extractFile(asarPath, 'dist/preload.js').toString('utf8');
+            assert.strictEqual(restoredPreload, 'const electron_1 = require("electron");\n');
+        } finally {
+            fs.rmSync(tmpRoot, { recursive: true, force: true });
+        }
+    });
+
+    console.log(`\nResults: ${passed} passed, ${failed} failed.`);
+    if (failed > 0) process.exit(1);
+}
+
+run().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

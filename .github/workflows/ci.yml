@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Validate shell installer syntax (Linux)
+        if: runner.os == 'Linux'
+        run: bash -n install.sh
+
+      - name: Validate install.ps1 ASCII and PowerShell 5.1 AST (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes('install.ps1')
+          if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+            throw 'install.ps1 must not contain a UTF-8 BOM'
+          }
+          foreach ($b in $bytes) {
+            if ($b -gt 127) { throw "install.ps1 contains non-ASCII byte: $b" }
+          }
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'install.ps1').Path, [ref]$null, [ref]$errors)
+          if ($errors -and $errors.Count -gt 0) {
+            Write-Error ($errors | Out-String)
+            exit 1
+          }
+
+      - name: Build & run tests
+        run: npm test
