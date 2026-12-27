@@ -1,75 +1,44 @@
 <div align="center">
 
-<img src="./assets/logo.svg" width="96" height="96" alt="Antigravity Studio Logo" />
+<img src="./assets/logo.svg" width="108" height="108" alt="Antigravity Studio Logo" />
 
 # Antigravity Studio
 
-**Themes, 0-CDP Context & Token Cockpit, Secret Guard, Privacy Curtain, Turn Minimap, Live Code Preview & Native Settings Suite for Google Antigravity 2.x**
+**The local customization, observability, security & productivity suite for Google Antigravity 2.x**
 
-🌐 **README:** **English** · [Русский](./docs/README_ru.md)
-
-<br />
-
-7 Dark & Light Themes · Live Wallpapers & FX · Topbar Context Cockpit (`0 CDP` · X-Ray · 30-day Heatmap) · Secret Guard & AI Command Shield · Privacy Curtain (`Alt+Shift+H`) · Turn Minimap · Sandboxed Code Preview (`👁`) · Quick Chips (`Alt+Shift+Q`) · Native 7-Tab Settings
+🌐 **Language:** **English** · [Русский](./docs/README_ru.md)
 
 <p>
   <a href="https://github.com/Lasckuer/antigravity-studio/releases"><img src="https://img.shields.io/github/v/release/Lasckuer/antigravity-studio?label=release&style=flat-square&color=38BDF8&labelColor=0F172A" alt="Release" /></a>
   <a href="https://github.com/Lasckuer/antigravity-studio/stargazers"><img src="https://img.shields.io/github/stars/Lasckuer/antigravity-studio?style=flat-square&color=FACC15&labelColor=0F172A" alt="GitHub Stars" /></a>
   <a href="https://github.com/Lasckuer/antigravity-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lasckuer/antigravity-studio/ci.yml?style=flat-square&label=tests&labelColor=0F172A" alt="CI Tests" /></a>
-  <img src="https://img.shields.io/badge/ports%20%7C%20telemetry-0%20%7C%200-22C55E?style=flat-square&labelColor=0F172A" alt="0 ports, 0 telemetry" />
-  <img src="https://img.shields.io/badge/native%20languages-all%2030-38BDF8?style=flat-square&labelColor=0F172A" alt="All 30 native languages" />
+  <img src="https://img.shields.io/badge/CDP%20%7C%20telemetry-0%20%7C%200-22C55E?style=flat-square&labelColor=0F172A" alt="0 CDP, 0 telemetry" />
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-64748B?style=flat-square&labelColor=0F172A" alt="Platforms" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-22C55E?style=flat-square&labelColor=0F172A" alt="MIT License" /></a>
 </p>
 
-[**Changelog**](./CHANGELOG.md) · [**Security**](./SECURITY.md) · [**Issues & Ideas**](https://github.com/Lasckuer/antigravity-studio/issues)
+[**Install**](#-quick-install) · [**Features**](#-what-you-get) · [**Showcase**](#%EF%B8%8F-visual-showcase) · [**Shortcuts**](#%EF%B8%8F-keyboard-shortcuts) · [**Security**](./SECURITY.md) · [**Changelog**](./CHANGELOG.md)
 
 <br />
 
 <img src="./assets/antigravity-signature.webp" width="100%" alt="Antigravity Studio Showcase — Dark & Light" />
 
-<sub><i><b>Native Settings Integration</b> · <b>Topbar Context Cockpit (0 CDP · X-Ray · 30-day Heatmap)</b> · <b>Aether Cipher</b> · <b>Warm Paper</b> · <b>Frost Light</b> · <b>Liquid Prism</b> · <b>Privacy Curtain</b> · <b>Secret Guard</b>.</i></sub>
+<sub><i>Native 7-Tab Settings · 0-CDP Topbar Context Cockpit (X-Ray & 30-Day Heatmap) · Optical Dark & Light Themes · Privacy Curtain · Secret Guard</i></sub>
 
 </div>
 
 <br />
 
-| Visual Engine | Context & Telemetry | Privacy & Security | Safety & Rollback |
+| Visual Engine | 0-CDP Telemetry | Local Security | Clean Architecture |
 | :---: | :---: | :---: | :---: |
-| **7 themes · 7 backdrops · 5 FX**<br><sub>Dark & Light · Local PNG/GIF/MP4 · `AGY-STYLE`</sub> | **0 CDP · 0 daemons**<br><sub>1:1 context sync · 5m KV timer · 30-day Heatmap</sub> | **0 ports · 0 network**<br><sub>Secret Guard · Command Shield · Privacy Curtain</sub> | **Boot Fuse + SHA-256**<br><sub>3-file ASAR patch · 1-command `app.asar.bak` restore</sub> |
+| **7 themes · 7 backdrops · 5 FX**<br><sub>Dark & Light · Local PNG/GIF/MP4 · `AGY-STYLE`</sub> | **Context Cockpit & Token Meter**<br><sub>1:1 context sync · 5m KV timer · 30-day Heatmap</sub> | **Zero-network protection**<br><sub>Secret Guard · Command Shield · Privacy Curtain</sub> | **Boot Fuse + SHA-256**<br><sub>3-file ASAR patch · 1-command `app.asar.bak` restore</sub> |
 
 ---
 
-> [!NOTE]
-> **Built for Google Antigravity's native 30 languages:** Antigravity Studio contains **zero DOM translation overhead** (~467 KB lightweight bundle). It never touches or overrides Antigravity's native localization, menus, or dialogs, and its own Settings cards automatically adapt to **English** or **Russian** (configurable in **Settings → General**).
+## ⚡ Quick Install
 
-> [!TIP]
-> **Enjoying Antigravity Studio?** Leave a ⭐ **Star** at the top right — it helps other Antigravity users discover the project! Found a bug or want a feature? Open an issue in [**GitHub Issues**](https://github.com/Lasckuer/antigravity-studio/issues).
-
----
-
-## ✨ Key Features
-
-- **⚙️ Native 7-Tab Settings Integration:** every control lives directly inside official Antigravity Settings cards (`.agy-card`) across **General**, **Appearance**, **Voice**, **Keyboard shortcuts**, **Notifications**, **Models & Usage**, and **Permissions** — zero foreign sidebar tabs and zero floating corner capsules.
-- **📊 Topbar Context & Token Cockpit (`0 CDP`):** 4-tab cockpit (**Context X-Ray**, **Turns**, **Models**, **30 Days**) reading local `transcript.jsonl` logs asynchronously — 1:1 context bar sync, 5-minute KV-cache countdown, real `tok/s`, `/compact` one-click insert, recent sessions, and offline `CSV`/`JSON` export.
-- **🎨 Visual Suite & Optical Themes:** 7 Dark & Light palettes (**Obsidian Glass**, **Midnight Nebula**, **Emerald Dark**, **Warm Night**, **Warm Paper**, **Frost Light**), 6 accents, 6 procedural backdrops + local PNG/GIF/MP4 wallpapers, 5 ambient particle FX, Time-of-Day atmosphere, Prism Composer Aura, Cursor Glow, Typing Sparks, local UI & code fonts, `AGY-STYLE:...` share codes, and sanitized Live Custom CSS.
-- **🛡️ Security & Privacy Suite:**
-  - **Secret Guard:** flags leaked API keys, JWTs, private keys, and tokens in your prompt before sending.
-  - **AI Command Shield:** highlights destructive shell, Git, and SQL commands inside agent code blocks.
-  - **Smart Privacy Curtain (`Alt+Shift+H`):** zero-DOM `CSS.highlights` blur for paths, IPs, tokens, and emails during screen sharing.
-- **🧭 Chat & Productivity Power-Ups:**
-  - **Turn Minimap:** right-edge vertical map of prompts, heavy responses, errors `⚠`, and bookmarks `★`.
-  - **Inline Live Code Preview (`👁`):** sandboxed `SVG`/`HTML` (`<iframe sandbox="">` with `default-src 'none'`), collapsible `JSON` tree, and sortable `CSV` table.
-  - **Quick Chips & Scratchpad (`Alt+Shift+Q`):** 1-click prompt chips above the composer and persistent snippets.
-  - **Chat Bookmarks & Markdown Export (`Alt+Shift+B` / `Alt+Shift+M`):** pin replies and export conversations locally.
-  - **Prompt Token Meter, Code Block Folding, Prompt Navigation (`Alt+↑` / `Alt+↓`), Sidebar Running Beam & `(N)` badge.**
-- **🔒 Boot Fuse & Minimal 3-File Patch:** all 17 modules load inside fault-isolated guards; only `dist/preload.js`, `dist/utils.js`, and `dist/ipcHandlers.js` are touched inside `app.asar`.
-
----
-
-## ⚡ Quick Install (1 Command)
-
-> **Requirements:** **Node.js 18+** and **Google Antigravity 2.x**. The installer fetches **immutable GitHub Releases only**, verifies **`SHA256SUMS.txt`** before installing, and runs `npm ci --omit=dev --ignore-scripts`.
+> **Requirements:** **Node.js 18+** and **Google Antigravity 2.x**.  
+> The installer downloads **immutable GitHub Releases only**, verifies **`SHA256SUMS.txt`** before writing files, and installs `@electron/asar` with `--ignore-scripts`.
 
 **Windows (PowerShell):**
 ```powershell
@@ -82,20 +51,68 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 ```
 
 > [!IMPORTANT]
-> **Run the installer in your own terminal — do not ask Antigravity's built-in AI agent to restart itself.**  
-> Closing `Antigravity` from an active chat session terminates the agent process. Run the command in PowerShell / Terminal, then use the 1-click **Check updates** button in **Settings → General** for future releases.
+> **Run the installer in your own external terminal** — do not ask Antigravity's built-in AI agent to restart itself, as closing `Antigravity` terminates the active chat session. Future updates can be installed in 1 click from **Settings → General**.
 
 <details>
-<summary><b>📌 Pin a version · 🛟 Re-apply after IDE update · 🗑️ Clean Uninstall</b></summary>
+<summary><b>Pin a version · Update manually · Re-apply after IDE update · Factory rollback</b></summary>
 
-- **Pin a specific release:** `install.ps1 -Tag v1.0.0` (Windows) or `install.sh --tag v1.0.0` (macOS/Linux).
+- **Pin a specific release:** `install.ps1 -Tag v1.0.1` (Windows) or `install.sh --tag v1.0.1` (macOS/Linux).
 - **Manual update:** `node "$env:USERPROFILE\.antigravity-studio\update.cjs"` (Windows) / `node ~/.antigravity-studio/update.cjs` (macOS/Linux).
-- **Re-apply after official Antigravity update:** your settings, bookmarks, snippets, wallpapers, and custom CSS stay safely in Electron `app_storage.json`. Relaunch via your hooked shortcut or run `node ~/.antigravity-studio/patcher.cjs --restart`.
-- **Clean factory rollback (restores `app.asar.bak` and original shortcuts):**
+- **After an official Antigravity update:** your themes, snippets, scratchpad, bookmarks, wallpapers, and custom CSS stay safely in Electron `app_storage.json`. Relaunch via your hooked shortcut or run `node ~/.antigravity-studio/patcher.cjs --restart`.
+- **Clean factory uninstall (restores `app.asar.bak` and original shortcuts):**
   - Windows: `node "$env:USERPROFILE\.antigravity-studio\patcher.cjs" --unpatch`
   - macOS / Linux: `node ~/.antigravity-studio/patcher.cjs --unpatch`
 
 </details>
+
+---
+
+## ✨ What You Get
+
+### ⚙️ Native 7-Tab Settings Integration
+No foreign sidebar tabs, no floating corner buttons, and zero interference with Google Antigravity's native UI or its 30 built-in languages. Every Studio option lives directly inside official Antigravity Settings cards (`.agy-card`) anchored by language-independent `data-testid` markers, with Studio's own cards adapting automatically to **English** or **Russian** (`Auto / EN / RU`):
+
+| Official Settings Tab | Antigravity Studio Controls |
+| :--- | :--- |
+| **General** | Turn Minimap, Live Code Preview, Quick Chips & Scratchpad, Chat Bookmarks, Code Folding, Prompt Navigation, Studio UI Language, 1-click GitHub Releases Updater, Settings Export / Import / Reset |
+| **Appearance** | 7 Dark & Light Themes, 6 Accent Palettes, 6 Procedural Backdrops + Local PNG/GIF/MP4 Wallpapers, Time-of-Day Atmosphere, 5 Particle FX, Prism Composer Aura, Cursor Glow, Typing Sparks, Chat Width & Font Scale, Local UI/Code Fonts, `AGY-STYLE:...` Codes, Sanitized Custom CSS |
+| **Voice** | Hide composer voice microphone button |
+| **Keyboard shortcuts** | Built-in Antigravity Studio hotkey reference |
+| **Notifications** | Sidebar running beam & taskbar unread `(N)` badge |
+| **Models & Usage** | 0-CDP Context & Token Cockpit, Live Prompt Token Meter, Hide upgrade promo banner |
+| **Permissions** | Secret Guard, AI Command Shield, Smart Privacy Curtain |
+
+---
+
+### 📊 0-CDP Context & Token Cockpit
+Docked cleanly into Antigravity's top titlebar with zero CDP ports and zero background daemons — reads local `transcript.jsonl` asynchronously:
+- **1:1 Context Ring & 5-Min KV-Cache Timer:** live fill percentage synced directly with Antigravity's context indicator plus real-time cache warmth countdown and `tok/s`.
+- **4 Analytical Views:** **Context X-Ray** (cache / input / output / thinking composition), **Turns** (step-by-step request ledger), **Models** (per-model & API cost breakdown), and **30 Days** (activity heatmap + trends).
+- **Quick Actions:** 1-click `/compact` composer insert, recent sessions switcher, and offline `CSV` / `JSON` export.
+
+---
+
+### 🎨 Visual Engine & Optical Themes
+- **7 Curated Palettes:** `Default`, `Obsidian Glass`, `Midnight Nebula`, `Emerald Dark`, `Warm Night`, plus daylight `Warm Paper` and `Frost Light` — paired with **6 Accent Palettes** and optional **Time-of-Day Atmosphere**.
+- **Living Backdrops & FX:** 6 procedural Canvas2D scenes (`Aether Cipher`, `Optical Prism`, `Neural Matrix` agent-reactive matrix, `Liquid Prism`, `Deep Nebula`, `Synth Grid`) or your own local **PNG / GIF / MP4 / WebM** file, plus 5 ambient particle FX (`Fireflies`, `Stardust`, `Constellation`, `Petals`, `Aurora`) with automatic pause when hidden.
+- **Composer & Typography Craft:** Prism Composer Aura, Cursor Glow, Typing Sparks, adaptive Chat Width (`Auto / Wide / Full`), Chat Font Scale (`90%–120%`), local UI/code font selectors with ligatures toggle, 1-line `AGY-STYLE:...` theme sharing, and sanitized **Live Custom CSS**.
+
+---
+
+### 🛡️ Security & Privacy Suite
+- **Secret Guard:** scans your prompt locally before sending and flags leaked API keys, GitHub/AWS/Slack/Telegram tokens, JWTs, private keys, and URL credentials with 1-click `[REDACTED]` masking.
+- **AI Command Shield:** highlights destructive shell, Git, and SQL commands inside agent code blocks before you run them.
+- **Smart Privacy Curtain (`Alt+Shift+H`):** zero-DOM `CSS.highlights` selective blur over file paths, IP addresses, emails, and tokens — ideal for screen sharing and demos.
+
+---
+
+### 🧭 Chat & Productivity Tools
+- **Quick Chips, Snippets & Scratchpad (`Alt+Shift+Q`):** frameless native inline chip bar floating cleanly above the chat composer, dedicated **Snippets** and **Scratchpad** triggers with draft indicator dot, anchored popover with `Ctrl+Enter` insert, and automatic hiding over Settings or covering overlays.
+- **Turn Minimap:** subtle right-edge vertical map of prompts, heavy responses, errors (`⚠`), and bookmarks (`★`).
+- **Sandboxed Live Code Preview (`👁`):** offline `SVG` / `HTML` preview (`<iframe sandbox="">` with `default-src 'none'`), collapsible `JSON` tree, and sortable `CSV` table.
+- **Chat Bookmarks & Markdown Export (`Alt+Shift+B` / `Alt+Shift+M`):** pin important messages per conversation and export clean `.md` transcripts locally.
+- **Prompt Token Meter:** live multilingual token estimate (accounting for Cyrillic/code density) with 1-click repeated log & ANSI escape compression.
+- **Quality of Life:** sticky folding for long code blocks (48+ lines), prompt turn navigation (`Alt+↑` / `Alt+↓`), sidebar active chat beam, and taskbar unread `(N)` badge.
 
 ---
 
@@ -138,11 +155,11 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 
 ---
 
-## ⌨️ Built-in Shortcuts
+## ⌨️ Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Alt + Shift + H` | Toggle Smart Privacy Curtain (blur secrets & paths) |
+| `Alt + Shift + H` | Toggle Smart Privacy Curtain |
 | `Alt + Shift + Q` | Open Quick Chips, Prompt Snippets & Scratchpad |
 | `Alt + Shift + B` | Open Chat Bookmarks drawer |
 | `Alt + Shift + M` | Export current conversation to Markdown (`.md`) |
@@ -150,17 +167,28 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 
 ---
 
-## 🛠️ Development & Commands
+## 🔒 Security & Architecture Invariants
+
+Verified automatically on every build by `npm test`:
+- **Zero open ports or background daemons:** `0` CDP flags, `0` local servers, `0` background watchers.
+- **Zero network / unsafe sinks in UI bundle:** `0` `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Function`, or `innerHTML` assignments.
+- **Minimal 3-file ASAR patch:** touches only `dist/preload.js`, `dist/utils.js`, and `dist/ipcHandlers.js` inside `app.asar` with an untouched factory backup (`app.asar.bak`) and strict IPC allowlists.
+- **Boot Fuse isolation:** all 17 runtime modules mount inside fault-tolerant guards so an upstream IDE change cannot break Antigravity.
+- **Verified releases:** updater and installers enforce an HTTPS host allowlist and check `SHA256SUMS.txt` before replacing any file.
+
+---
+
+## 🛠️ Development
 
 ```bash
 git clone https://github.com/Lasckuer/antigravity-studio.git
 cd antigravity-studio
 npm ci --ignore-scripts
-npm test                # build bundle + run full offline security & DOM test suite
-npm run patch:build-only # dry-run ASAR patch without modifying installed Antigravity
-npm run patch:restart   # build, patch app.asar, and relaunch Antigravity
-npm run doctor          # offline diagnostics
-npm run unpatch         # restore factory app.asar.bak
+npm test                 # build bundle + run offline security & DOM test suite
+npm run patch:build-only # dry-run ASAR patch without touching installed Antigravity
+npm run patch:restart    # build, patch app.asar, and relaunch Antigravity
+npm run doctor           # offline diagnostics
+npm run unpatch          # restore factory app.asar.bak
 ```
 
 ---
