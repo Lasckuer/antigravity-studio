@@ -2,6 +2,18 @@
 
 All notable changes to **Antigravity Studio** will be documented in this file.
 
+## [1.0.1] - 2026-12-27
+
+### Changed
+- **Quick Chips & Scratchpad (`Alt+Shift+Q`) Native Redesign:**
+  - Replaced the heavy floating capsule bar with a frameless, flat inline strip using Antigravity's native design tokens (`--background`, `--secondary`, `--border`, `--foreground`, `--muted-foreground`) that adapts seamlessly to Dark and Light themes.
+  - Replaced OS emojis (`📝`, `⚡`) with crisp monochrome SVG icons and separated dedicated **Snippets** and **Scratchpad** triggers (with a subtle indicator dot when a draft is saved).
+  - Anchored the Snippets & Scratchpad popover directly above the active trigger button with native pill tabs, snippet previews, character/token counter, and `Ctrl+Enter` shortcuts.
+  - Dynamic positioning with `ResizeObserver` on the composer card eliminates border overlap when typing multi-line prompts.
+
+### Fixed
+- **Quick Chips Over Settings:** prevented the quick chips bar and popover from rendering over official Antigravity Settings or covering overlays via Settings view detection (`data-testid="settings-sidebar"` / `settings-nav-item-*`), `document.elementFromPoint` occlusion checks, and instant visibility sync when opening or closing Settings.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

@@ -1751,11 +1751,15 @@ function syncNativeSettingsPage(force) {
 
     const ctx = detectActiveOfficialSettingsContext();
     if (!ctx || !AGY_NATIVE_MANAGED_TABS.has(ctx.tabId)) {
+        const hadBundle = Boolean(agyNativeSettingsState.lastRenderSig || document.getElementById('agy-ns-tab-bundle'));
         cleanupStaleNativeSettingsDom();
         closeNativeDropdownPopover();
         agyNativeSettingsState.lastRenderSig = '';
+        if (hadBundle && typeof schedulePositionQuickChips === 'function') schedulePositionQuickChips();
         return false;
     }
+
+    if (typeof schedulePositionQuickChips === 'function') schedulePositionQuickChips();
 
     ensureNativeSettingsStyle();
 

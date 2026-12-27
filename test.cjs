@@ -439,6 +439,63 @@ async function run() {
         assert.strictEqual(document.getElementById('agy-ns-tab-bundle'), null, 'Should not inject into Browser tab');
     });
 
+    await test('Quick Chips & Scratchpad hide over Settings, use native UI without emojis, and insert snippets/scratchpad', () => {
+        const env = loadBundleInSandbox(bundleCode, 'ru-RU');
+        const { document, makeEl } = env;
+
+        // Mount a visible chat composer card
+        const card = makeEl('div');
+        card.className = 'rounded-2xl';
+        card.getBoundingClientRect = () => ({ left: 260, right: 980, top: 760, bottom: 860, width: 720, height: 100 });
+        const textarea = makeEl('textarea');
+        textarea.getBoundingClientRect = () => ({ left: 272, right: 968, top: 772, bottom: 820, width: 696, height: 48 });
+        card.appendChild(textarea);
+        document.body.appendChild(card);
+
+        const chipsApi = env.window.__antigravity_studio_chips;
+        assert.ok(chipsApi, 'Quick Chips API missing');
+        chipsApi.sync();
+
+        const bar = document.getElementById('antigravity-studio-chips-bar');
+        assert.ok(bar && !bar.hidden, 'Quick Chips bar should be visible above active composer');
+        assert.ok(!/[\u{1F300}-\u{1FAFF}\u26A1]/u.test(bar.textContent || ''), 'Quick Chips bar must not contain OS emojis');
+        assert.ok(document.getElementById('agy-studio-chips-more'), 'Snippets trigger missing');
+        assert.ok(document.getElementById('agy-studio-chips-scratchpad'), 'Scratchpad trigger missing');
+        assert.ok(parseInt(bar.style.top, 10) <= 760 - 24 - 8, `Quick Chips bar overlaps composer top edge: top=${bar.style.top}`);
+
+        // Open Scratchpad tab directly, persist draft, verify indicator dot and insertion
+        chipsApi.openTab('scratchpad');
+        const pop = document.getElementById('antigravity-studio-chips-pop');
+        assert.ok(pop && !pop.hidden, 'Popover should open on Scratchpad tab');
+        chipsApi.setScratchpad('Черновой промпт для проверки');
+        assert.strictEqual(
+            document.getElementById('agy-studio-chips-scratchpad').getAttribute('data-has-note'),
+            '1',
+            'Scratchpad button should indicate non-empty draft'
+        );
+        chipsApi.addSnippet('Ревью', 'Сделай код-ревью этого diff');
+        assert.strictEqual(chipsApi.getSnippets().length, 1);
+        chipsApi.insert(chipsApi.getScratchpad());
+        assert.strictEqual(textarea.value, 'Черновой промпт для проверки');
+
+        // Simulate opening Settings -> bar and popover MUST hide immediately
+        const sidebar = makeEl('aside');
+        sidebar.setAttribute('data-testid', 'settings-sidebar');
+        const navBtn = makeEl('button');
+        navBtn.setAttribute('data-testid', 'settings-nav-item-General');
+        sidebar.appendChild(navBtn);
+        document.body.appendChild(sidebar);
+
+        chipsApi.reposition();
+        assert.strictEqual(bar.hidden, true, 'Quick Chips bar must hide when Settings is open');
+        assert.strictEqual(pop.hidden, true, 'Quick Chips popover must close when Settings is open');
+
+        // Simulate closing Settings -> bar reappears cleanly
+        sidebar.remove();
+        chipsApi.reposition();
+        assert.strictEqual(bar.hidden, false, 'Quick Chips bar should reappear after closing Settings');
+    });
+
     await test('Secret Guard detects leaked tokens and masks them safely', () => {
         const env = loadBundleInSandbox(bundleCode, 'en');
         const sg = env.window.__antigravity_studio_secrets;
