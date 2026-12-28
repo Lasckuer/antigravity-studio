@@ -1664,6 +1664,23 @@ function buildModelsUsageTabSections(cfg, isRu) {
             updateAgySettings({ sessionStats: getAgySettings().sessionStats === false }, true);
         })
     ));
+    if (cfg.sessionStats !== false) {
+        const budgetOpts = [
+            { value: 'off', label: isRu ? 'Выкл' : 'Off' },
+            { value: '1m', label: '1M' },
+            { value: '3m', label: '3M' },
+            { value: '5m', label: '5M' },
+            { value: '10m', label: '10M' },
+            { value: '25m', label: '25M' }
+        ];
+        usageSec.card.appendChild(makeNativeRow(
+            isRu ? 'Дневной порог токенов (алерт)' : 'Daily token budget alert',
+            isRu ? 'Мягкая подсветка кокпита при достижении 80% / 100% дневного лимита' : 'Highlight the cockpit pill when today’s usage hits 80% / 100%',
+            makeNativeDropdown('agy-ns-daily-budget-select', budgetOpts, cfg.dailyTokenBudget || 'off', 'Daily token budget', (val) => {
+                updateAgySettings({ dailyTokenBudget: val }, true);
+            })
+        ));
+    }
     usageSec.card.appendChild(makeNativeRow(
         isRu ? 'Токенометр промпта' : 'Prompt token meter',
         isRu ? 'Оценка токенов с учётом кириллицы и сжатие шумных логов/ANSI в 1 клик' : 'Live token estimate and 1-click noisy log/ANSI compression',

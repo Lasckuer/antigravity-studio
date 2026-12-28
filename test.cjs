@@ -496,6 +496,145 @@ async function run() {
         assert.strictEqual(bar.hidden, false, 'Quick Chips bar should reappear after closing Settings');
     });
 
+    await test('Prompt Queue handles busy wait, attention pause, Secret Guard pause, and auto-submit on idle', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const { document, makeEl } = env;
+
+        const card = makeEl('div');
+        card.className = 'rounded-2xl';
+        card.getBoundingClientRect = () => ({ left: 260, right: 980, top: 760, bottom: 860, width: 720, height: 100 });
+        const textarea = makeEl('textarea');
+        textarea.getBoundingClientRect = () => ({ left: 272, right: 900, top: 772, bottom: 820, width: 628, height: 48 });
+        let submittedCount = 0;
+        const sendBtn = makeEl('button');
+        sendBtn.setAttribute('type', 'submit');
+        sendBtn.setAttribute('aria-label', 'Send message');
+        sendBtn.addEventListener('click', () => { submittedCount++; });
+        card.appendChild(textarea);
+        card.appendChild(sendBtn);
+        document.body.appendChild(card);
+
+        const chips = env.window.__antigravity_studio_chips;
+        chips.sync();
+        assert.ok(document.getElementById('agy-studio-chips-queue'), 'Queue button missing in chips bar');
+
+        chips.addToQueue('Step 1: run tests');
+        chips.addToQueue('Step 2: update changelog');
+        assert.strictEqual(chips.getQueue().length, 2);
+
+        // Reorder test
+        const secondId = chips.getQueue()[1].id;
+        chips.moveInQueue(secondId, -1);
+        assert.strictEqual(chips.getQueue()[0].text, 'Step 2: update changelog');
+        chips.moveInQueue(secondId, 1);
+        assert.strictEqual(chips.getQueue()[0].text, 'Step 1: run tests');
+
+        // 1. Busy agent (Stop button visible) -> must wait without sending
+        const stopBtn = makeEl('button');
+        stopBtn.textContent = 'Stop';
+        document.body.appendChild(stopBtn);
+        chips.setQueueAutoRun(true);
+        assert.strictEqual(chips.tickQueue(10000), 'waiting-busy');
+        assert.strictEqual(submittedCount, 0);
+        stopBtn.remove();
+
+        // 2. Approval button visible -> must auto-pause with pauseReason='attention'
+        const approveBtn = makeEl('button');
+        approveBtn.textContent = 'Allow once';
+        document.body.appendChild(approveBtn);
+        assert.strictEqual(chips.tickQueue(12000), 'paused-attention');
+        assert.strictEqual(chips.getQueueState().autoRun, false);
+        assert.strictEqual(chips.getQueueState().pauseReason, 'attention');
+        approveBtn.remove();
+
+        // 3. Idle agent -> arms on first tick, sends after 1800ms stable idle
+        chips.setQueueAutoRun(true);
+        assert.strictEqual(chips.tickQueue(20000), 'arming');
+        assert.strictEqual(chips.tickQueue(21900), 'sent');
+        assert.strictEqual(submittedCount, 1);
+        assert.strictEqual(textarea.value, 'Step 1: run tests');
+        assert.strictEqual(chips.getQueue().length, 1);
+
+        // 4. Secret Guard blocks leaked token in queued prompt
+        textarea.value = '';
+        chips.clearQueue();
+        const fakeKey = 'ghp_' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8';
+        chips.addToQueue(`Use token ${fakeKey}`);
+        chips.setQueueAutoRun(true);
+        assert.strictEqual(chips.tickQueue(30000), 'arming');
+        assert.strictEqual(chips.tickQueue(32000), 'paused-secret');
+        assert.strictEqual(chips.getQueueState().pauseReason, 'secret');
+        assert.strictEqual(chips.getQueue().length, 1);
+    });
+
+    await test('Cockpit computes Tool Activity bars, Context Burn-Rate/Spikes, and Daily Token Budget alerts', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const { document } = env;
+        const tel = env.window.__antigravity_studio_telemetry;
+        const st = env.window.__antigravity_studio_settings;
+        assert.ok(tel && typeof tel.computeContextPacing === 'function', 'Context pacing helper missing');
+        assert.ok(typeof tel.computeDailyBudgetStatus === 'function', 'Daily budget helper missing');
+
+        const mockData = {
+            ok: true,
+            convId: '12345678-1234-1234-1234-123456789abc',
+            model: 'gemini-pro',
+            contextLimit: 200000,
+            contextPct: 60,
+            burnRateTokPerMin: 12000,
+            lastTurnTsMs: Date.now() - 30000,
+            last: {
+                contextTokens: 120000,
+                inputTokens: 15000,
+                cacheReadTokens: 105000,
+                outputTokens: 1200,
+                cacheHitPct: 87,
+                tokPerSec: 65,
+                durationSec: 4.2,
+                stepIndex: 5
+            },
+            session: { turns: 5, toolCalls: 10, avgCacheHitPct: 85, avgTokPerSec: 60 },
+            breakdown: { userPrompts: 3, compactions: 0, toolErrors: 1 },
+            cost: { estCostUsd: 0.42, cacheSavedUsd: 1.15 },
+            topTools: [
+                { name: 'read_file', count: 6 },
+                { name: 'edit_file', count: 3 },
+                { name: 'run_command', count: 1 }
+            ],
+            turns: [
+                { stepIndex: 5, contextTokens: 120000, deltaCtx: 30000, inputTokens: 15000, cacheReadTokens: 105000, outputTokens: 1200, cacheHitPct: 87, tokPerSec: 65 },
+                { stepIndex: 4, contextTokens: 90000, deltaCtx: 10000, inputTokens: 10000, cacheReadTokens: 80000, outputTokens: 800, cacheHitPct: 88, tokPerSec: 60 }
+            ]
+        };
+
+        const pacing = tel.computeContextPacing(mockData, 120000, 200000);
+        assert.strictEqual(pacing.avgDeltaPerTurn, 20000);
+        assert.strictEqual(pacing.turnsToCompact, 4); // (194000 - 120000) / 20000 = 3.7 -> 4
+        assert.strictEqual(pacing.spikeCount, 1);
+        assert.strictEqual(pacing.maxSpike.stepIndex, 5);
+
+        const mockHeatmap = { ok: true, days: [], summary: { todayTokens: 850000, todayTurns: 12 } };
+        st.update({ dailyTokenBudget: '1m' });
+        const budget = tel.computeDailyBudgetStatus(mockHeatmap);
+        assert.strictEqual(budget.enabled, true);
+        assert.strictEqual(budget.level, 'warn');
+        assert.strictEqual(budget.pct, 85);
+
+        tel.setHeatmapData(mockHeatmap);
+        tel.setData(mockData);
+        tel.toggle();
+
+        const pill = document.getElementById('antigravity-studio-stats-pill');
+        assert.strictEqual(pill.getAttribute('data-budget'), 'warn');
+        const pop = document.getElementById('antigravity-studio-stats-pop');
+        assert.ok(pop.textContent.includes('Context spike'), 'Expected context spike warning in Context tab');
+        assert.ok(pop.textContent.includes('Daily Token Budget'), 'Expected daily budget card in Context tab');
+        assert.ok(pop.textContent.includes('read_file ×6'), 'Expected top tool activity in Context tab');
+
+        tel.setTab('turns');
+        assert.ok(pop.textContent.includes('read_file') && pop.textContent.includes('60%'), 'Expected proportional tool bars in Turns tab');
+    });
+
     await test('Secret Guard detects leaked tokens and masks them safely', () => {
         const env = loadBundleInSandbox(bundleCode, 'en');
         const sg = env.window.__antigravity_studio_secrets;

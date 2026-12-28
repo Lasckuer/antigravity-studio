@@ -2,6 +2,19 @@
 
 All notable changes to **Antigravity Studio** will be documented in this file.
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- **Prompt Queue (Auto-Run Chaining in `Alt+Shift+Q`):**
+  - Added a dedicated **Queue** trigger with live status dot (`queued` / `running` / `attention`) in the native quick-chips bar and a 3rd **Queue** tab inside the anchored popover.
+  - Queue up to 20 follow-up prompts locally (`Ctrl+Enter` to add, reorder `↑`, 1-click send now, start/pause auto-run).
+  - Safe auto-send engine waits for stable idle (`>= 1.8s`) and an empty composer, and automatically pauses if the agent requires command approval/attention or if **Secret Guard** flags a leaked key in the next queued prompt.
+- **0-CDP Cockpit Analytics Upgrade (`session-stats.js`):**
+  - **Context Burn-Rate & Turns-to-Compact Forecast:** projects remaining turns until 97% auto-compaction based on recent positive turn deltas.
+  - **Context Spike Alerts:** flags turns consuming `>= 10%` of the context window (or `>= 25k` tokens) in both the Context overview banner and the Turns ledger.
+  - **Tool Activity Breakdown:** shows top session tools inline in the Context tab and proportional horizontal tool bars (`×N (%)`) in the Turns tab.
+  - **Daily Token Budget Alert:** configurable daily threshold (`Off` / `1M` / `3M` / `5M` / `10M` / `25M`) in **Settings → Models & Usage** with 80% / 100% progress bar and subtle topbar pill highlight.
+
 ## [1.0.1] - 2026-12-27
 
 ### Changed

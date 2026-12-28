@@ -5,6 +5,13 @@
 
 const AGY_SNIPPETS_STORAGE_KEY = 'antigravity_studio_snippets_v1';
 const AGY_SCRATCHPAD_STORAGE_KEY = 'antigravity_studio_scratchpad_v1';
+const AGY_QUEUE_STORAGE_KEY = 'antigravity_studio_queue_v1';
+
+const AGY_QUEUE_STOP_BTN_RE = /^(?:stop|cancel|interrupt|abort|остановить|отменить|прервать)(?:\s+(?:generating|generation|response|turn|agent|run|task|генерацию|ответ|агента))?$/i;
+const AGY_QUEUE_APPROVAL_BTN_RE = /^(?:allow once|always allow|allow this command|run command|approve command|разрешить один раз|всегда разрешать|выполнить команду|подтвердить выполнение)$/i;
+const AGY_QUEUE_ERROR_RE = /\b(?:quota exceeded|rate limit exceeded|request failed)\b|(?:лимит исчерпан|превышен лимит запросов)/i;
+const AGY_QUEUE_SEND_BTN_RE = /\b(?:send|submit)\b|отправ/i;
+const AGY_QUEUE_NON_SEND_RE = /\b(?:stop|cancel|attach|upload|mic|voice|dictat|record)\b|останов|отмен|прикреп|микроф|голос/i;
 
 const AGY_DEFAULT_QUICK_CHIPS = Object.freeze([
     { id: 'builtin-continue', labelRu: 'Продолжай', labelEn: 'Continue', textRu: 'Продолжай', textEn: 'Continue' },
@@ -22,10 +29,16 @@ const AGY_CHIPS_EXCLUDED_ANCESTORS =
 const agyChipsState = {
     enabled: false,
     popOpen: false,
-    activeTab: 'snippets', // 'snippets' | 'scratchpad'
+    activeTab: 'snippets', // 'snippets' | 'scratchpad' | 'queue'
     snippets: [],
     scratchpad: '',
     scratchpadSaveTimer: 0,
+    queue: [],
+    queueAutoRun: false,
+    queuePauseReason: '',
+    queueLastSentAt: 0,
+    queueIdleSince: 0,
+    queueTimer: 0,
     cachedComposer: null,
     cachedCard: null,
     observedCard: null,
@@ -143,6 +156,361 @@ function syncScratchpadDotOnBar() {
     if (padBtn) {
         padBtn.setAttribute('data-has-note', agyChipsState.scratchpad.trim().length > 0 ? '1' : '0');
     }
+}
+
+function loadPromptQueue() {
+    try {
+        const raw = typeof readPersistentKey === 'function' ? readPersistentKey(AGY_QUEUE_STORAGE_KEY) : null;
+        if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+                agyChipsState.queue = arr
+                    .filter((item) => item && typeof item.text === 'string' && item.text.trim())
+                    .slice(0, 20)
+                    .map((item) => ({
+                        id: String(item.id || ('q-' + Math.random().toString(36).slice(2, 8))),
+                        text: item.text.trim().slice(0, 4000),
+                        createdAt: Number(item.createdAt) || Date.now()
+                    }));
+                return agyChipsState.queue;
+            }
+        }
+    } catch {}
+    agyChipsState.queue = [];
+    return agyChipsState.queue;
+}
+
+function savePromptQueue() {
+    if (typeof writePersistentKey === 'function') {
+        writePersistentKey(AGY_QUEUE_STORAGE_KEY, JSON.stringify(agyChipsState.queue));
+    }
+}
+
+function stopPromptQueueTimer() {
+    if (agyChipsState.queueTimer) {
+        clearInterval(agyChipsState.queueTimer);
+        agyChipsState.queueTimer = 0;
+    }
+}
+
+function syncPromptQueueTimer() {
+    if (agyChipsState.enabled && agyChipsState.queueAutoRun && agyChipsState.queue.length > 0) {
+        if (!agyChipsState.queueTimer && typeof setInterval === 'function') {
+            agyChipsState.queueTimer = setInterval(() => {
+                if (typeof document !== 'undefined' && document.hidden) return;
+                tickPromptQueue();
+            }, 900);
+            if (agyChipsState.queueTimer && typeof agyChipsState.queueTimer.unref === 'function') {
+                agyChipsState.queueTimer.unref();
+            }
+        }
+    } else {
+        stopPromptQueueTimer();
+    }
+}
+
+function syncQueueButtonOnBar() {
+    if (!agyChipsState.barEl || typeof agyChipsState.barEl.querySelector !== 'function') return;
+    const qBtn = agyChipsState.barEl.querySelector('#agy-studio-chips-queue');
+    if (!qBtn) return;
+    const isRu = typeof isRussianMode === 'function' ? isRussianMode() : (typeof isEnglishMode === 'function' ? !isEnglishMode() : true);
+    const cnt = agyChipsState.queue.length;
+    const lbl = qBtn.querySelector('.agy-qc-queue-lbl');
+    if (lbl) {
+        lbl.textContent = cnt > 0
+            ? (isRu ? `Очередь (${cnt})` : `Queue (${cnt})`)
+            : (isRu ? 'Очередь' : 'Queue');
+    }
+    const qState = agyChipsState.queueAutoRun && cnt > 0
+        ? 'running'
+        : (agyChipsState.queuePauseReason ? 'attention' : (cnt > 0 ? 'queued' : 'idle'));
+    qBtn.setAttribute('data-queue-state', qState);
+}
+
+function addPromptToQueue(text) {
+    const body = String(text || '').trim().slice(0, 4000);
+    if (!body) return false;
+    agyChipsState.queue.push({
+        id: 'q-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+        text: body,
+        createdAt: Date.now()
+    });
+    if (agyChipsState.queue.length > 20) {
+        agyChipsState.queue = agyChipsState.queue.slice(-20);
+    }
+    savePromptQueue();
+    syncQueueButtonOnBar();
+    syncPromptQueueTimer();
+    if (agyChipsState.popOpen) renderQuickChipsPopover();
+    return true;
+}
+
+function removePromptFromQueue(id) {
+    const before = agyChipsState.queue.length;
+    agyChipsState.queue = agyChipsState.queue.filter((item) => item.id !== id);
+    if (agyChipsState.queue.length !== before) {
+        if (agyChipsState.queue.length === 0) {
+            agyChipsState.queueAutoRun = false;
+            agyChipsState.queuePauseReason = '';
+            agyChipsState.queueIdleSince = 0;
+        }
+        savePromptQueue();
+        syncQueueButtonOnBar();
+        syncPromptQueueTimer();
+        if (agyChipsState.popOpen) renderQuickChipsPopover();
+        return true;
+    }
+    return false;
+}
+
+function movePromptInQueue(id, delta) {
+    const idx = agyChipsState.queue.findIndex((item) => item.id === id);
+    if (idx < 0) return false;
+    const nextIdx = Math.max(0, Math.min(agyChipsState.queue.length - 1, idx + delta));
+    if (nextIdx === idx) return false;
+    const [moved] = agyChipsState.queue.splice(idx, 1);
+    agyChipsState.queue.splice(nextIdx, 0, moved);
+    savePromptQueue();
+    if (agyChipsState.popOpen) renderQuickChipsPopover();
+    return true;
+}
+
+function clearPromptQueue() {
+    agyChipsState.queue = [];
+    agyChipsState.queueAutoRun = false;
+    agyChipsState.queuePauseReason = '';
+    agyChipsState.queueIdleSince = 0;
+    savePromptQueue();
+    syncQueueButtonOnBar();
+    syncPromptQueueTimer();
+    if (agyChipsState.popOpen) renderQuickChipsPopover();
+}
+
+function setPromptQueueAutoRun(active) {
+    const next = Boolean(active) && agyChipsState.queue.length > 0;
+    agyChipsState.queueAutoRun = next;
+    if (next) {
+        agyChipsState.queuePauseReason = '';
+        agyChipsState.queueIdleSince = 0;
+    }
+    syncQueueButtonOnBar();
+    syncPromptQueueTimer();
+    if (agyChipsState.popOpen) renderQuickChipsPopover();
+    return agyChipsState.queueAutoRun;
+}
+
+function readComposerPlainText(el) {
+    if (!el) return '';
+    if (typeof readEditableText === 'function') return String(readEditableText(el) || '');
+    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return String(el.value || '');
+    return String(el.textContent || '');
+}
+
+function findComposerSendButton(card) {
+    if (!card || typeof card.querySelectorAll !== 'function') return null;
+    const btns = card.querySelectorAll('button, [role="button"]');
+    for (let i = btns.length - 1; i >= 0; i--) {
+        const b = btns[i];
+        if (!b || b.disabled) continue;
+        if (b.getAttribute && b.getAttribute('aria-disabled') === 'true') continue;
+        if (!isQuickChipsNodeVisible(b)) continue;
+        const type = String((b.getAttribute && b.getAttribute('type')) || '').toLowerCase();
+        const sig = [
+            b.getAttribute && b.getAttribute('aria-label'),
+            b.getAttribute && b.getAttribute('title'),
+            b.getAttribute && b.getAttribute('data-testid'),
+            b.textContent && b.textContent.length < 28 ? b.textContent : ''
+        ].filter(Boolean).join(' ');
+        if (AGY_QUEUE_NON_SEND_RE.test(sig)) continue;
+        if (type === 'submit' || AGY_QUEUE_SEND_BTN_RE.test(sig)) return b;
+    }
+    return null;
+}
+
+function submitPromptToComposer(text, targetOverride) {
+    const chunk = String(text || '').trim();
+    if (!chunk) return false;
+    const composer = targetOverride || findVisibleChatComposer();
+    if (!composer) return false;
+    if (!insertTextIntoComposer(chunk, composer)) return false;
+
+    const card = (typeof resolveComposerCard === 'function' ? resolveComposerCard(composer) : composer.parentElement) || composer;
+    const fireSubmit = () => {
+        const sendBtn = findComposerSendButton(card);
+        if (sendBtn && typeof sendBtn.click === 'function') {
+            try { sendBtn.click(); return true; } catch {}
+        }
+        try {
+            if (typeof composer.dispatchEvent === 'function') {
+                const ev = typeof KeyboardEvent === 'function'
+                    ? new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })
+                    : { type: 'keydown', key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, cancelable: true };
+                composer.dispatchEvent(ev);
+                return true;
+            }
+        } catch {}
+        return false;
+    };
+
+    if (typeof setTimeout === 'function' && typeof window !== 'undefined' && typeof window.KeyboardEvent === 'function') {
+        const t = setTimeout(fireSubmit, 90);
+        if (t && typeof t.unref === 'function') t.unref();
+    } else {
+        fireSubmit();
+    }
+    return true;
+}
+
+function detectQueueAgentState() {
+    if (typeof agyPulseState !== 'undefined' && agyPulseState && agyPulseState.enabled) {
+        if (agyPulseState.state === 'attention') return 'attention';
+        if (agyPulseState.state === 'thinking' || agyPulseState.state === 'streaming' || agyPulseState.state === 'tool') {
+            return 'busy';
+        }
+    }
+    if (typeof document === 'undefined' || !document.querySelectorAll) return 'idle';
+
+    const alerts = document.querySelectorAll('[role="alert"]');
+    for (let i = 0; i < alerts.length; i++) {
+        const al = alerts[i];
+        if (!al || !isQuickChipsNodeVisible(al)) continue;
+        if (al.closest && al.closest(AGY_CHIPS_EXCLUDED_ANCESTORS)) continue;
+        if (AGY_QUEUE_ERROR_RE.test(String(al.textContent || ''))) return 'attention';
+    }
+
+    let hasStop = false;
+    const buttons = document.querySelectorAll('button, [role="button"]');
+    const limit = Math.min(buttons.length, 220);
+    for (let i = 0; i < limit; i++) {
+        const btn = buttons[i];
+        if (!btn || btn.disabled || !isQuickChipsNodeVisible(btn)) continue;
+        if (btn.getAttribute && btn.getAttribute('aria-disabled') === 'true') continue;
+        if (btn.closest && btn.closest('nav, aside, header, [role="tablist"], [role="menubar"], [role="dialog"], #antigravity-studio-chips-bar, #antigravity-studio-chips-pop')) continue;
+        const sigs = [
+            (btn.textContent || '').trim(),
+            (btn.getAttribute && btn.getAttribute('aria-label')) || '',
+            (btn.getAttribute && btn.getAttribute('title')) || ''
+        ];
+        for (let s = 0; s < sigs.length; s++) {
+            const sig = sigs[s];
+            if (!sig || sig.length > 56) continue;
+            if (AGY_QUEUE_APPROVAL_BTN_RE.test(sig)) return 'attention';
+            if (AGY_QUEUE_STOP_BTN_RE.test(sig)) hasStop = true;
+        }
+    }
+    if (hasStop) return 'busy';
+
+    const busyNode = document.querySelector && document.querySelector('[data-testid="conversation-view"] [aria-busy="true"]');
+    if (busyNode && isQuickChipsNodeVisible(busyNode)) return 'busy';
+
+    return 'idle';
+}
+
+function sendQueuedPromptNow(id) {
+    const idx = agyChipsState.queue.findIndex((item) => item.id === id);
+    if (idx < 0) return false;
+    const item = agyChipsState.queue[idx];
+    const composer = findVisibleChatComposer();
+    if (!composer) return false;
+    if (!submitPromptToComposer(item.text, composer)) return false;
+    agyChipsState.queue.splice(idx, 1);
+    agyChipsState.queueLastSentAt = Date.now();
+    agyChipsState.queueIdleSince = 0;
+    if (agyChipsState.queue.length === 0) {
+        agyChipsState.queueAutoRun = false;
+        agyChipsState.queuePauseReason = '';
+    }
+    savePromptQueue();
+    syncQueueButtonOnBar();
+    syncPromptQueueTimer();
+    if (agyChipsState.popOpen) renderQuickChipsPopover();
+    return true;
+}
+
+function tickPromptQueue(nowOverride) {
+    const now = typeof nowOverride === 'number' ? nowOverride : Date.now();
+    if (!agyChipsState.enabled || !agyChipsState.queueAutoRun || agyChipsState.queue.length === 0) {
+        if (agyChipsState.queue.length === 0 && agyChipsState.queueAutoRun) {
+            agyChipsState.queueAutoRun = false;
+        }
+        stopPromptQueueTimer();
+        syncQueueButtonOnBar();
+        return 'stopped';
+    }
+
+    if (isQuickChipsSettingsOpen()) {
+        agyChipsState.queueIdleSince = 0;
+        return 'waiting-settings';
+    }
+
+    const agentState = detectQueueAgentState();
+    if (agentState === 'attention') {
+        agyChipsState.queueAutoRun = false;
+        agyChipsState.queuePauseReason = 'attention';
+        agyChipsState.queueIdleSince = 0;
+        stopPromptQueueTimer();
+        syncQueueButtonOnBar();
+        if (agyChipsState.popOpen) renderQuickChipsPopover();
+        return 'paused-attention';
+    }
+    if (agentState === 'busy') {
+        agyChipsState.queueIdleSince = 0;
+        return 'waiting-busy';
+    }
+
+    if (agyChipsState.queueLastSentAt && (now - agyChipsState.queueLastSentAt) < 2500) {
+        return 'cooldown';
+    }
+
+    const composer = findVisibleChatComposer();
+    if (!composer) {
+        agyChipsState.queueIdleSince = 0;
+        return 'waiting-composer';
+    }
+    if (readComposerPlainText(composer).trim().length > 0) {
+        agyChipsState.queueIdleSince = 0;
+        return 'waiting-composer';
+    }
+
+    if (!agyChipsState.queueIdleSince) {
+        agyChipsState.queueIdleSince = now;
+        return 'arming';
+    }
+    if ((now - agyChipsState.queueIdleSince) < 1800) {
+        return 'arming';
+    }
+
+    const nextItem = agyChipsState.queue[0];
+    const cfg = typeof getAgySettings === 'function' ? getAgySettings() : {};
+    if (cfg.secretGuard !== false && typeof scanSecrets === 'function') {
+        const secrets = scanSecrets(nextItem.text);
+        if (Array.isArray(secrets) && secrets.length > 0) {
+            agyChipsState.queueAutoRun = false;
+            agyChipsState.queuePauseReason = 'secret';
+            agyChipsState.queueIdleSince = 0;
+            stopPromptQueueTimer();
+            syncQueueButtonOnBar();
+            if (agyChipsState.popOpen) renderQuickChipsPopover();
+            return 'paused-secret';
+        }
+    }
+
+    if (!submitPromptToComposer(nextItem.text, composer)) {
+        return 'waiting-composer';
+    }
+
+    agyChipsState.queue.shift();
+    agyChipsState.queueLastSentAt = now;
+    agyChipsState.queueIdleSince = 0;
+    if (agyChipsState.queue.length === 0) {
+        agyChipsState.queueAutoRun = false;
+        agyChipsState.queuePauseReason = '';
+    }
+    savePromptQueue();
+    syncQueueButtonOnBar();
+    syncPromptQueueTimer();
+    if (agyChipsState.popOpen) renderQuickChipsPopover();
+    return 'sent';
 }
 
 function addQuickSnippet(label, text) {
@@ -391,6 +759,26 @@ function buildQuickChipsCss() {
 #antigravity-studio-chips-bar .agy-qc-tool[data-has-note="1"] .agy-qc-note-dot {
     display: inline-block;
 }
+#antigravity-studio-chips-bar .agy-qc-queue-dot {
+    display: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+#antigravity-studio-chips-bar .agy-qc-tool[data-queue-state="queued"] .agy-qc-queue-dot {
+    display: inline-block;
+    background: var(--agy-accent, #8ab4f8);
+}
+#antigravity-studio-chips-bar .agy-qc-tool[data-queue-state="running"] .agy-qc-queue-dot {
+    display: inline-block;
+    background: #34d399;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.75);
+}
+#antigravity-studio-chips-bar .agy-qc-tool[data-queue-state="attention"] .agy-qc-queue-dot {
+    display: inline-block;
+    background: #fbbf24;
+}
 [data-agy-color-scheme="light"] #antigravity-studio-chips-bar .agy-qc-btn {
     border-color: rgba(30, 41, 59, 0.14);
     background: rgba(255, 255, 255, 0.72);
@@ -570,6 +958,65 @@ function buildQuickChipsCss() {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+#antigravity-studio-chips-pop .agy-qcp-queue-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+    background: var(--secondary, rgba(255, 255, 255, 0.04));
+    font-size: 11.5px;
+}
+#antigravity-studio-chips-pop .agy-qcp-queue-bar[data-state="running"] {
+    border-color: rgba(52, 211, 153, 0.35);
+    background: rgba(16, 185, 129, 0.08);
+}
+#antigravity-studio-chips-pop .agy-qcp-queue-bar[data-state="attention"] {
+    border-color: rgba(251, 191, 36, 0.42);
+    background: rgba(245, 158, 11, 0.09);
+    color: #fde68a;
+}
+#antigravity-studio-chips-pop .agy-qcp-queue-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--muted-foreground, #8e9196);
+    flex-shrink: 0;
+}
+#antigravity-studio-chips-pop .agy-qcp-queue-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--foreground, #f1f3f4);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#antigravity-studio-chips-pop .agy-qcp-mini-acts {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+#antigravity-studio-chips-pop .agy-qcp-mini-btn {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted-foreground, #8e9196);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+#antigravity-studio-chips-pop .agy-qcp-mini-btn:hover {
+    background: var(--secondary, rgba(255, 255, 255, 0.10));
+    color: var(--foreground, #ffffff);
+}
 #antigravity-studio-chips-pop .agy-qcp-del {
     appearance: none;
     width: 22px;
@@ -745,7 +1192,7 @@ function positionQuickChipsPopover() {
     const bar = agyChipsState.barEl;
     const anchorSel = agyChipsState.activeTab === 'scratchpad'
         ? '#agy-studio-chips-scratchpad'
-        : '#agy-studio-chips-more';
+        : (agyChipsState.activeTab === 'queue' ? '#agy-studio-chips-queue' : '#agy-studio-chips-more');
     const trigger = bar && !bar.hidden && typeof bar.querySelector === 'function'
         ? (bar.querySelector(anchorSel) || bar)
         : null;
@@ -875,6 +1322,7 @@ function syncBarActiveTriggerStates() {
     if (!bar || typeof bar.querySelector !== 'function') return;
     const moreBtn = bar.querySelector('#agy-studio-chips-more');
     const padBtn = bar.querySelector('#agy-studio-chips-scratchpad');
+    const queueBtn = bar.querySelector('#agy-studio-chips-queue');
     if (moreBtn) {
         const active = agyChipsState.popOpen && agyChipsState.activeTab === 'snippets';
         moreBtn.setAttribute('data-active', active ? '1' : '0');
@@ -884,6 +1332,11 @@ function syncBarActiveTriggerStates() {
         const active = agyChipsState.popOpen && agyChipsState.activeTab === 'scratchpad';
         padBtn.setAttribute('data-active', active ? '1' : '0');
         padBtn.setAttribute('aria-expanded', active ? 'true' : 'false');
+    }
+    if (queueBtn) {
+        const active = agyChipsState.popOpen && agyChipsState.activeTab === 'queue';
+        queueBtn.setAttribute('data-active', active ? '1' : '0');
+        queueBtn.setAttribute('aria-expanded', active ? 'true' : 'false');
     }
 }
 
@@ -974,6 +1427,33 @@ function renderQuickChipsBar() {
     });
     bar.appendChild(pad);
 
+    const qBtn = document.createElement('button');
+    qBtn.type = 'button';
+    qBtn.id = 'agy-studio-chips-queue';
+    qBtn.className = 'agy-qc-btn agy-qc-tool';
+    qBtn.title = isRu ? 'Очередь промптов (автоподача после ответа)' : 'Prompt Queue (auto-send next step)';
+    qBtn.appendChild(makeChipsSvgIcon('0 0 16 16', [
+        'M3 4.5h7.5',
+        'M3 8h6',
+        'M3 11.5h5',
+        'M11.5 9l2.5 2-2.5 2V9Z'
+    ], 12));
+    const qLbl = document.createElement('span');
+    qLbl.className = 'agy-qc-queue-lbl';
+    qLbl.textContent = isRu ? 'Очередь' : 'Queue';
+    qBtn.appendChild(qLbl);
+    const qDot = document.createElement('span');
+    qDot.className = 'agy-qc-queue-dot';
+    qDot.setAttribute('aria-hidden', 'true');
+    qBtn.appendChild(qDot);
+    qBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openQuickChipsTab('queue');
+    });
+    bar.appendChild(qBtn);
+
+    syncQueueButtonOnBar();
     syncBarActiveTriggerStates();
     positionQuickChipsBar();
 }
@@ -1044,7 +1524,8 @@ function renderQuickChipsPopover() {
     tabs.setAttribute('role', 'tablist');
     [
         ['snippets', isRu ? `Сниппеты (${agyChipsState.snippets.length})` : `Snippets (${agyChipsState.snippets.length})`],
-        ['scratchpad', isRu ? 'Черновик' : 'Scratchpad']
+        ['scratchpad', isRu ? 'Черновик' : 'Scratchpad'],
+        ['queue', isRu ? `Очередь (${agyChipsState.queue.length})` : `Queue (${agyChipsState.queue.length})`]
     ].forEach(([tid, tlbl]) => {
         const tb = document.createElement('button');
         tb.type = 'button';
@@ -1145,6 +1626,189 @@ function renderQuickChipsPopover() {
         pop.appendChild(ta);
         pop.appendChild(meta);
         pop.appendChild(acts);
+    } else if (agyChipsState.activeTab === 'queue') {
+        const qStatusBar = document.createElement('div');
+        qStatusBar.className = 'agy-qcp-queue-bar';
+        const qState = agyChipsState.queueAutoRun && agyChipsState.queue.length > 0
+            ? 'running'
+            : (agyChipsState.queuePauseReason ? 'attention' : 'paused');
+        qStatusBar.setAttribute('data-state', qState);
+
+        const qStatusTxt = document.createElement('span');
+        if (qState === 'running') {
+            qStatusTxt.textContent = isRu
+                ? 'Автоподача активна · ждём ответ…'
+                : 'Auto-run active · waiting for idle…';
+        } else if (agyChipsState.queuePauseReason === 'attention') {
+            qStatusTxt.textContent = isRu
+                ? 'Пауза: агент ждёт подтверждения'
+                : 'Paused: agent needs attention';
+        } else if (agyChipsState.queuePauseReason === 'secret') {
+            qStatusTxt.textContent = isRu
+                ? 'Пауза: Секрет-щит обнаружил ключ'
+                : 'Paused: Secret Guard flagged a key';
+        } else {
+            qStatusTxt.textContent = isRu
+                ? 'На паузе · шаги отправляются по очереди'
+                : 'Paused · prompts send sequentially';
+        }
+        qStatusBar.appendChild(qStatusTxt);
+        pop.appendChild(qStatusBar);
+
+        const qActs = document.createElement('div');
+        qActs.className = 'agy-qcp-actions';
+        const runBtn = document.createElement('button');
+        runBtn.type = 'button';
+        runBtn.id = 'agy-studio-queue-toggle-btn';
+        runBtn.className = 'agy-qcp-primary';
+        runBtn.disabled = agyChipsState.queue.length === 0;
+        runBtn.appendChild(makeChipsSvgIcon(
+            '0 0 16 16',
+            agyChipsState.queueAutoRun ? ['M5.5 3.5v9', 'M10.5 3.5v9'] : ['M5 3.5l7 4.5-7 4.5v-9Z'],
+            12
+        ));
+        const runLbl = document.createElement('span');
+        runLbl.textContent = agyChipsState.queueAutoRun
+            ? (isRu ? 'Пауза' : 'Pause')
+            : (isRu ? 'Запустить автоподачу' : 'Start auto-run');
+        runBtn.appendChild(runLbl);
+        runBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            setPromptQueueAutoRun(!agyChipsState.queueAutoRun);
+        });
+
+        const clrQBtn = document.createElement('button');
+        clrQBtn.type = 'button';
+        clrQBtn.className = 'agy-qcp-secondary';
+        clrQBtn.disabled = agyChipsState.queue.length === 0;
+        clrQBtn.textContent = isRu ? 'Очистить' : 'Clear';
+        clrQBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            clearPromptQueue();
+        });
+        qActs.appendChild(runBtn);
+        qActs.appendChild(clrQBtn);
+        pop.appendChild(qActs);
+
+        const qList = document.createElement('div');
+        qList.className = 'agy-qcp-list';
+        if (agyChipsState.queue.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'agy-qcp-empty';
+            empty.textContent = isRu
+                ? 'Добавьте следующие шаги — они уйдут автоматически, когда агент освободится.'
+                : 'Queue follow-up prompts — they send automatically once the agent finishes.';
+            qList.appendChild(empty);
+        } else {
+            for (let i = 0; i < agyChipsState.queue.length; i++) {
+                const item = agyChipsState.queue[i];
+                const row = document.createElement('div');
+                row.className = 'agy-qcp-item';
+
+                const idxSpan = document.createElement('span');
+                idxSpan.className = 'agy-qcp-queue-idx';
+                idxSpan.textContent = `#${i + 1}`;
+
+                const txtSpan = document.createElement('span');
+                txtSpan.className = 'agy-qcp-queue-text';
+                txtSpan.textContent = item.text.replace(/\s+/g, ' ').trim();
+                txtSpan.title = item.text;
+
+                const mini = document.createElement('div');
+                mini.className = 'agy-qcp-mini-acts';
+
+                const sendNow = document.createElement('button');
+                sendNow.type = 'button';
+                sendNow.className = 'agy-qcp-mini-btn';
+                sendNow.title = isRu ? 'Отправить сейчас' : 'Send now';
+                sendNow.setAttribute('aria-label', sendNow.title);
+                sendNow.appendChild(makeChipsSvgIcon('0 0 16 16', ['M3 8h10', 'M9 4l4 4-4 4'], 12));
+                sendNow.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    sendQueuedPromptNow(item.id);
+                });
+                mini.appendChild(sendNow);
+
+                if (i > 0) {
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'agy-qcp-mini-btn';
+                    upBtn.title = isRu ? 'Поднять выше' : 'Move up';
+                    upBtn.setAttribute('aria-label', upBtn.title);
+                    upBtn.appendChild(makeChipsSvgIcon('0 0 16 16', ['M8 12.5v-9', 'M4.5 7L8 3.5 11.5 7'], 12));
+                    upBtn.addEventListener('click', (ev) => {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        movePromptInQueue(item.id, -1);
+                    });
+                    mini.appendChild(upBtn);
+                }
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'agy-qcp-del';
+                delBtn.title = isRu ? 'Удалить' : 'Remove';
+                delBtn.setAttribute('aria-label', delBtn.title);
+                delBtn.appendChild(makeChipsSvgIcon('0 0 16 16', ['M4.5 4.5l7 7', 'M11.5 4.5l-7 7'], 12));
+                delBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    removePromptFromQueue(item.id);
+                });
+                mini.appendChild(delBtn);
+
+                row.appendChild(idxSpan);
+                row.appendChild(txtSpan);
+                row.appendChild(mini);
+                qList.appendChild(row);
+            }
+        }
+        pop.appendChild(qList);
+
+        const qForm = document.createElement('div');
+        qForm.className = 'agy-qcp-form';
+        const qInput = document.createElement('textarea');
+        qInput.id = 'agy-studio-queue-input';
+        qInput.className = 'agy-qcp-textarea';
+        qInput.rows = 2;
+        qInput.placeholder = isRu ? 'Следующий промпт в очередь (Ctrl+Enter)…' : 'Next queued prompt (Ctrl+Enter)…';
+
+        const qAddBtn = document.createElement('button');
+        qAddBtn.type = 'button';
+        qAddBtn.className = 'agy-qcp-primary';
+        qAddBtn.disabled = true;
+        qAddBtn.appendChild(makeChipsSvgIcon('0 0 16 16', ['M8 3.25v9.5', 'M3.25 8h9.5'], 13));
+        const qAddLbl = document.createElement('span');
+        qAddLbl.textContent = isRu ? 'Добавить в очередь' : 'Add to queue';
+        qAddBtn.appendChild(qAddLbl);
+
+        const syncQAdd = () => { qAddBtn.disabled = !qInput.value.trim(); };
+        const submitQueueItem = () => {
+            if (addPromptToQueue(qInput.value)) {
+                qInput.value = '';
+                syncQAdd();
+            }
+        };
+        qInput.addEventListener('input', syncQAdd);
+        qInput.addEventListener('keydown', (ev) => {
+            if (ev && (ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+                ev.preventDefault();
+                ev.stopPropagation();
+                submitQueueItem();
+            }
+        });
+        qAddBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            submitQueueItem();
+        });
+
+        qForm.appendChild(qInput);
+        qForm.appendChild(qAddBtn);
+        pop.appendChild(qForm);
     } else {
         const list = document.createElement('div');
         list.className = 'agy-qcp-list';
@@ -1267,17 +1931,20 @@ function openQuickChipsTab(tabId) {
         closeQuickChipsPopover();
         return;
     }
-    agyChipsState.activeTab = tabId === 'scratchpad' ? 'scratchpad' : 'snippets';
+    agyChipsState.activeTab = (tabId === 'scratchpad' || tabId === 'queue') ? tabId : 'snippets';
     agyChipsState.popOpen = true;
     renderQuickChipsPopover();
     agyChipsState.popEl.hidden = false;
     agyChipsState.popEl.removeAttribute('hidden');
     syncBarActiveTriggerStates();
     positionQuickChipsPopover();
-    if (agyChipsState.activeTab === 'scratchpad' && typeof document !== 'undefined') {
-        const ta = document.getElementById('agy-studio-scratchpad-input');
-        if (ta && typeof ta.focus === 'function') {
-            try { ta.focus(); } catch {}
+    if (typeof document !== 'undefined') {
+        const focusId = agyChipsState.activeTab === 'scratchpad'
+            ? 'agy-studio-scratchpad-input'
+            : (agyChipsState.activeTab === 'queue' ? 'agy-studio-queue-input' : '');
+        const el = focusId ? document.getElementById(focusId) : null;
+        if (el && typeof el.focus === 'function') {
+            try { el.focus(); } catch {}
         }
     }
 }
@@ -1301,6 +1968,8 @@ function syncQuickChipsState(enabled) {
 
     if (!agyChipsState.enabled) {
         if (agyChipsState.scratchpadSaveTimer) flushScratchpadPersist();
+        agyChipsState.queueAutoRun = false;
+        stopPromptQueueTimer();
         agyChipsState.cachedComposer = null;
         agyChipsState.cachedCard = null;
         disconnectCardResizeObserver();
@@ -1432,6 +2101,7 @@ function mountQuickChips() {
     if (!isTop) return;
     loadQuickSnippets();
     loadScratchpadText();
+    loadPromptQueue();
     const cfg = typeof getAgySettings === 'function' ? getAgySettings() : {};
     syncQuickChipsState(cfg.quickChips !== false);
 }
@@ -1443,6 +2113,19 @@ if (typeof window !== 'undefined') {
         removeSnippet: removeQuickSnippet,
         getScratchpad: () => agyChipsState.scratchpad,
         setScratchpad: (t) => setScratchpadText(t, true),
+        getQueue: () => agyChipsState.queue.slice(),
+        addToQueue: addPromptToQueue,
+        removeFromQueue: removePromptFromQueue,
+        moveInQueue: movePromptInQueue,
+        clearQueue: clearPromptQueue,
+        setQueueAutoRun: setPromptQueueAutoRun,
+        sendQueuedNow: sendQueuedPromptNow,
+        getQueueState: () => ({
+            autoRun: agyChipsState.queueAutoRun,
+            pauseReason: agyChipsState.queuePauseReason,
+            count: agyChipsState.queue.length
+        }),
+        tickQueue: tickPromptQueue,
         insert: insertTextIntoComposer,
         togglePopover: toggleQuickChipsPopover,
         openTab: openQuickChipsTab,

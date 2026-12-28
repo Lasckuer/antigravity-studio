@@ -56,7 +56,7 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 <details>
 <summary><b>Pin a version · Update manually · Re-apply after IDE update · Factory rollback</b></summary>
 
-- **Pin a specific release:** `install.ps1 -Tag v1.0.1` (Windows) or `install.sh --tag v1.0.1` (macOS/Linux).
+- **Pin a specific release:** `install.ps1 -Tag v1.1.0` (Windows) or `install.sh --tag v1.1.0` (macOS/Linux).
 - **Manual update:** `node "$env:USERPROFILE\.antigravity-studio\update.cjs"` (Windows) / `node ~/.antigravity-studio/update.cjs` (macOS/Linux).
 - **After an official Antigravity update:** your themes, snippets, scratchpad, bookmarks, wallpapers, and custom CSS stay safely in Electron `app_storage.json`. Relaunch via your hooked shortcut or run `node ~/.antigravity-studio/patcher.cjs --restart`.
 - **Clean factory uninstall (restores `app.asar.bak` and original shortcuts):**
@@ -79,15 +79,15 @@ No foreign sidebar tabs, no floating corner buttons, and zero interference with 
 | **Voice** | Hide composer voice microphone button |
 | **Keyboard shortcuts** | Built-in Antigravity Studio hotkey reference |
 | **Notifications** | Sidebar running beam & taskbar unread `(N)` badge |
-| **Models & Usage** | 0-CDP Context & Token Cockpit, Live Prompt Token Meter, Hide upgrade promo banner |
+| **Models & Usage** | 0-CDP Context & Token Cockpit, Daily Token Budget Alert, Live Prompt Token Meter, Hide upgrade promo banner |
 | **Permissions** | Secret Guard, AI Command Shield, Smart Privacy Curtain |
 
 ---
 
 ### 📊 0-CDP Context & Token Cockpit
 Docked cleanly into Antigravity's top titlebar with zero CDP ports and zero background daemons — reads local `transcript.jsonl` asynchronously:
-- **1:1 Context Ring & 5-Min KV-Cache Timer:** live fill percentage synced directly with Antigravity's context indicator plus real-time cache warmth countdown and `tok/s`.
-- **4 Analytical Views:** **Context X-Ray** (cache / input / output / thinking composition), **Turns** (step-by-step request ledger), **Models** (per-model & API cost breakdown), and **30 Days** (activity heatmap + trends).
+- **1:1 Context Ring, Burn-Rate & 5-Min KV-Cache Timer:** live fill percentage synced directly with Antigravity's context indicator, projected turns to 97% compaction, context spike alerts, real-time cache warmth countdown, and `tok/s`.
+- **4 Analytical Views:** **Context X-Ray** (cache / input / output / thinking composition + top tool activity + optional daily token budget bar), **Turns** (proportional tool activity bars + spike-highlighted request ledger), **Models** (per-model & API cost breakdown), and **30 Days** (activity heatmap + trends).
 - **Quick Actions:** 1-click `/compact` composer insert, recent sessions switcher, and offline `CSV` / `JSON` export.
 
 ---
@@ -107,7 +107,7 @@ Docked cleanly into Antigravity's top titlebar with zero CDP ports and zero back
 ---
 
 ### 🧭 Chat & Productivity Tools
-- **Quick Chips, Snippets & Scratchpad (`Alt+Shift+Q`):** frameless native inline chip bar floating cleanly above the chat composer, dedicated **Snippets** and **Scratchpad** triggers with draft indicator dot, anchored popover with `Ctrl+Enter` insert, and automatic hiding over Settings or covering overlays.
+- **Quick Chips, Snippets, Scratchpad & Prompt Queue (`Alt+Shift+Q`):** frameless native inline chip bar floating cleanly above the chat composer, dedicated **Snippets**, **Scratchpad**, and **Prompt Queue** triggers (sequential auto-run with idle detection, attention pause, and Secret Guard protection), anchored popover with `Ctrl+Enter`, and automatic hiding over Settings or covering overlays.
 - **Turn Minimap:** subtle right-edge vertical map of prompts, heavy responses, errors (`⚠`), and bookmarks (`★`).
 - **Sandboxed Live Code Preview (`👁`):** offline `SVG` / `HTML` preview (`<iframe sandbox="">` with `default-src 'none'`), collapsible `JSON` tree, and sortable `CSV` table.
 - **Chat Bookmarks & Markdown Export (`Alt+Shift+B` / `Alt+Shift+M`):** pin important messages per conversation and export clean `.md` transcripts locally.

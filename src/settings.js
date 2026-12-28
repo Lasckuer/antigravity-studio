@@ -40,10 +40,12 @@ const AGY_DEFAULT_SETTINGS = Object.freeze({
     timeOfDayTheme: false,
     chatBookmarks: true,
     sessionStats: true,
+    dailyTokenBudget: 'off', // 'off' | '1m' | '3m' | '5m' | '10m' | '25m'
     autoCheckUpdates: true
 });
 
 const VALID_UI_LANGS = new Set(['auto', 'en', 'ru']);
+const VALID_DAILY_BUDGETS = new Set(['off', '1m', '3m', '5m', '10m', '25m']);
 const VALID_FONT_SCALES = new Set(['90', '100', '110', '120']);
 const VALID_THEMES = new Set(['default', 'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night', 'warm-paper', 'frost-light']);
 const VALID_ACCENTS = new Set(['blue', 'violet', 'emerald', 'amber', 'rose', 'cyan']);
@@ -290,6 +292,9 @@ function sanitizeAgySettings(raw) {
     const ambientIntensity = typeof src.ambientIntensity === 'string' && VALID_AMBIENT_INTENSITIES.has(src.ambientIntensity)
         ? src.ambientIntensity
         : 'medium';
+    const dailyTokenBudget = typeof src.dailyTokenBudget === 'string' && VALID_DAILY_BUDGETS.has(src.dailyTokenBudget)
+        ? src.dailyTokenBudget
+        : 'off';
     return {
         uiLang,
         secretGuard: src.secretGuard === undefined ? true : Boolean(src.secretGuard),
@@ -322,6 +327,7 @@ function sanitizeAgySettings(raw) {
         timeOfDayTheme: Boolean(src.timeOfDayTheme),
         chatBookmarks: src.chatBookmarks === undefined ? true : Boolean(src.chatBookmarks),
         sessionStats: src.sessionStats === undefined ? true : Boolean(src.sessionStats),
+        dailyTokenBudget,
         autoCheckUpdates: src.autoCheckUpdates === undefined ? true : Boolean(src.autoCheckUpdates)
     };
 }

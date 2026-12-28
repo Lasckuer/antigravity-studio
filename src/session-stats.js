@@ -4,6 +4,13 @@
 // 30-Day Heatmap + Trends, Recent Sessions switcher, 1-click /compact, and offline JSON/CSV export.
 
 const AGY_KV_CACHE_TTL_MS = 5 * 60 * 1000;
+const AGY_DAILY_BUDGET_TOKENS = Object.freeze({
+    '1m': 1000000,
+    '3m': 3000000,
+    '5m': 5000000,
+    '10m': 10000000,
+    '25m': 25000000
+});
 
 const agySessionStatsState = {
     enabled: false,
@@ -13,6 +20,7 @@ const agySessionStatsState = {
     pinnedConvId: '',
     lastData: null,
     heatmapData: null,
+    lastBudgetFetchMs: 0,
     pillEl: null,
     pillRingArcEl: null,
     pillPctEl: null,
@@ -76,6 +84,66 @@ function computeKvCacheWarmth(lastTurnTsMs, nowMs) {
     if (remain <= 0) return { state: 'cold', remainMs: 0, label: '0:00', pct: 0 };
     if (remain <= 60000) return { state: 'cooling', remainMs: remain, label: `${mm}:${ss}`, pct };
     return { state: 'warm', remainMs: remain, label: `${mm}:${ss}`, pct };
+}
+
+function computeContextPacing(data, ctxTokens, ctxLimit) {
+    const limit = Math.max(1000, Number(ctxLimit) || 512000);
+    const used = Math.max(0, Number(ctxTokens) || 0);
+    const compactAt = Math.round(limit * 0.97);
+    const tokensToCompact = Math.max(0, compactAt - used);
+    const spikeThreshold = Math.max(25000, Math.round(limit * 0.10));
+    const turns = Array.isArray(data && data.turns) ? data.turns : [];
+
+    const posDeltas = [];
+    let spikeCount = 0;
+    let maxSpike = null;
+
+    for (let i = 0; i < turns.length; i++) {
+        const t = turns[i];
+        const d = Number(t && t.deltaCtx) || 0;
+        if (d > 0) {
+            if (posDeltas.length < 10) posDeltas.push(d);
+            if (d >= spikeThreshold) {
+                spikeCount++;
+                if (!maxSpike || d > maxSpike.deltaCtx) {
+                    maxSpike = { stepIndex: t.stepIndex || (turns.length - i), deltaCtx: d };
+                }
+            }
+        }
+    }
+
+    const avgDeltaPerTurn = posDeltas.length > 0
+        ? Math.round(posDeltas.reduce((a, b) => a + b, 0) / posDeltas.length)
+        : 0;
+    let turnsToCompact = null;
+    if (tokensToCompact <= 0) {
+        turnsToCompact = 0;
+    } else if (avgDeltaPerTurn > 0) {
+        turnsToCompact = Math.min(999, Math.max(1, Math.round(tokensToCompact / avgDeltaPerTurn)));
+    }
+
+    return {
+        tokensToCompact,
+        avgDeltaPerTurn,
+        turnsToCompact,
+        spikeThreshold,
+        spikeCount,
+        maxSpike
+    };
+}
+
+function computeDailyBudgetStatus(heatmapData, budgetIdOverride) {
+    const rawId = budgetIdOverride !== undefined
+        ? String(budgetIdOverride || 'off')
+        : String((typeof getAgySettings === 'function' ? getAgySettings().dailyTokenBudget : 'off') || 'off');
+    const limit = AGY_DAILY_BUDGET_TOKENS[rawId] || 0;
+    if (!limit) {
+        return { enabled: false, id: 'off', limit: 0, used: 0, pct: 0, level: 'off' };
+    }
+    const used = Math.max(0, Number(heatmapData && heatmapData.summary && heatmapData.summary.todayTokens) || 0);
+    const pct = Math.round((used / limit) * 1000) / 10;
+    const level = pct >= 100 ? 'over' : (pct >= 80 ? 'warn' : 'ok');
+    return { enabled: true, id: rawId, limit, used, pct, level };
 }
 
 function detectActiveConvUuid() {
@@ -328,6 +396,13 @@ function buildSessionStatsCss() {
 }
 #antigravity-studio-stats-pill[data-level="warn"] .agy-ctx-ring-arc { stroke: #fbbf24; }
 #antigravity-studio-stats-pill[data-level="crit"] .agy-ctx-ring-arc { stroke: #f87171; }
+#antigravity-studio-stats-pill[data-budget="warn"] {
+    border-color: rgba(251, 191, 36, 0.55);
+}
+#antigravity-studio-stats-pill[data-budget="over"] {
+    border-color: rgba(248, 113, 113, 0.72);
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25), 0 2px 10px rgba(0, 0, 0, 0.28);
+}
 #antigravity-studio-stats-pill .agy-ctx-pct {
     font-weight: 600;
     color: var(--foreground, #f8fafc);
@@ -661,6 +736,65 @@ function buildSessionStatsCss() {
 }
 #antigravity-studio-stats-pop .agy-ck-delta-pos { color: #fbbf24; font-size: 10.5px; }
 #antigravity-studio-stats-pop .agy-ck-delta-neg { color: #34d399; font-size: 10.5px; }
+#antigravity-studio-stats-pop .agy-ck-turn-row[data-spike="1"] {
+    border-color: rgba(251, 191, 36, 0.42);
+    background: rgba(251, 191, 36, 0.05);
+}
+#antigravity-studio-stats-pop .agy-ck-spike-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(251, 191, 36, 0.34);
+    background: rgba(251, 191, 36, 0.08);
+    color: #fde68a;
+    font-size: 11px;
+}
+#antigravity-studio-stats-pop .agy-ck-tool-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+#antigravity-studio-stats-pop .agy-ck-tool-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+#antigravity-studio-stats-pop .agy-ck-tool-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--foreground, #e2e8f0);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+}
+#antigravity-studio-stats-pop .agy-ck-tool-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+#antigravity-studio-stats-pop .agy-ck-tool-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--agy-accent, #8ab4f8), rgba(var(--agy-accent-rgb, 138, 180, 248), 0.55));
+}
+#antigravity-studio-stats-pop .agy-ck-tool-cnt {
+    color: var(--muted-foreground, #9aa0a6);
+    font-size: 10.5px;
+    text-align: right;
+}
+[data-agy-color-scheme="light"] #antigravity-studio-stats-pop .agy-ck-spike-banner {
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+}
+[data-agy-color-scheme="light"] #antigravity-studio-stats-pop .agy-ck-tool-track {
+    background: rgba(15, 23, 42, 0.09);
+}
 #antigravity-studio-stats-pop .agy-ck-turn-detail {
     padding-top: 5px;
     border-top: 1px solid var(--border, rgba(255, 255, 255, 0.07));
@@ -1013,8 +1147,16 @@ function renderSessionStatsUi() {
 
     const level = ctxPct >= 82 ? 'crit' : (ctxPct >= 60 ? 'warn' : 'ok');
     const warmth = computeKvCacheWarmth(data.lastTurnTsMs || data.updatedAtMs);
+    const pacing = computeContextPacing(data, ctxTokens, ctxLimit);
+    const budget = computeDailyBudgetStatus(agySessionStatsState.heatmapData);
+
+    if (budget.enabled && (!agySessionStatsState.heatmapData || (Date.now() - agySessionStatsState.lastBudgetFetchMs > 60000))) {
+        agySessionStatsState.lastBudgetFetchMs = Date.now();
+        refreshActivityHeatmap();
+    }
 
     pill.setAttribute('data-level', level);
+    pill.setAttribute('data-budget', budget.enabled ? budget.level : 'off');
     if (agySessionStatsState.pillRingArcEl && agySessionStatsState.pillRingArcEl.setAttribute) {
         const dashOffset = Math.max(0, 47.12 * (1 - Math.min(100, ctxPct) / 100));
         agySessionStatsState.pillRingArcEl.setAttribute('stroke-dashoffset', dashOffset.toFixed(2));
@@ -1040,9 +1182,15 @@ function renderSessionStatsUi() {
     if (agySessionStatsState.pillTextEl) {
         agySessionStatsState.pillTextEl.textContent = parts.join(' · ');
     }
+    const paceHint = pacing.turnsToCompact !== null
+        ? (isRu ? ` · ~${pacing.turnsToCompact} х. до 97%` : ` · ~${pacing.turnsToCompact}t to 97%`)
+        : '';
+    const budgetHint = budget.enabled
+        ? (isRu ? ` · Бюджет дня: ${formatStatTokens(budget.used)}/${formatStatTokens(budget.limit)} (${Math.round(budget.pct)}%)` : ` · Daily budget: ${formatStatTokens(budget.used)}/${formatStatTokens(budget.limit)} (${Math.round(budget.pct)}%)`)
+        : '';
     pill.title = isRu
-        ? `Контекст ${formatStatTokens(ctxTokens)} / ${formatStatTokens(ctxLimit)} (${Math.round(ctxPct)}%) · KV-кэш ${warmth.label} (5 мин TTL) · Кэш-хит ${last.cacheHitPct || 0}%`
-        : `Context ${formatStatTokens(ctxTokens)} / ${formatStatTokens(ctxLimit)} (${Math.round(ctxPct)}%) · KV-cache ${warmth.label} (5m TTL) · Cache hit ${last.cacheHitPct || 0}%`;
+        ? `Контекст ${formatStatTokens(ctxTokens)} / ${formatStatTokens(ctxLimit)} (${Math.round(ctxPct)}%)${paceHint} · KV-кэш ${warmth.label} (5 мин TTL) · Кэш-хит ${last.cacheHitPct || 0}%${budgetHint}`
+        : `Context ${formatStatTokens(ctxTokens)} / ${formatStatTokens(ctxLimit)} (${Math.round(ctxPct)}%)${paceHint} · KV-cache ${warmth.label} (5m TTL) · Cache hit ${last.cacheHitPct || 0}%${budgetHint}`;
     pill.hidden = false;
     pill.removeAttribute('hidden');
 
@@ -1211,9 +1359,12 @@ function renderSessionStatsUi() {
         gFoot.className = 'agy-ck-row-between';
         const gLeft = document.createElement('span');
         gLeft.className = 'agy-ck-sub';
+        const paceTxt = pacing.turnsToCompact !== null
+            ? (isRu ? ` · ~${pacing.turnsToCompact} ход.` : ` · ~${pacing.turnsToCompact} turns`)
+            : '';
         gLeft.textContent = isRu
-            ? `Запас до 97%: ${formatStatTokens(tokensToCompact)}${bd.compactions ? ` · Сжатий: ${bd.compactions}` : ''}`
-            : `To 97% compact: ${formatStatTokens(tokensToCompact)}${bd.compactions ? ` · Compactions: ${bd.compactions}` : ''}`;
+            ? `Запас до 97%: ${formatStatTokens(tokensToCompact)}${paceTxt}${bd.compactions ? ` · Сжатий: ${bd.compactions}` : ''}`
+            : `To 97% compact: ${formatStatTokens(tokensToCompact)}${paceTxt}${bd.compactions ? ` · Compactions: ${bd.compactions}` : ''}`;
         const gRight = document.createElement('span');
         gRight.className = 'agy-ck-sub';
         gRight.title = isRu
@@ -1244,7 +1395,82 @@ function renderSessionStatsUi() {
             gaugeCard.appendChild(offRow);
         }
         gaugeCard.appendChild(gFoot);
+        if (pacing.maxSpike) {
+            const spBanner = document.createElement('div');
+            spBanner.className = 'agy-ck-spike-banner';
+            const spL = document.createElement('span');
+            spL.textContent = isRu
+                ? `⚠ Скачок контекста: +${formatStatTokens(pacing.maxSpike.deltaCtx)} (шаг #${pacing.maxSpike.stepIndex})`
+                : `⚠ Context spike: +${formatStatTokens(pacing.maxSpike.deltaCtx)} (step #${pacing.maxSpike.stepIndex})`;
+            const spR = document.createElement('span');
+            spR.textContent = pacing.avgDeltaPerTurn > 0
+                ? (isRu ? `ср. +${formatStatTokens(pacing.avgDeltaPerTurn)}/ход` : `avg +${formatStatTokens(pacing.avgDeltaPerTurn)}/t`)
+                : '';
+            spBanner.appendChild(spL);
+            spBanner.appendChild(spR);
+            gaugeCard.appendChild(spBanner);
+        }
         pop.appendChild(gaugeCard);
+
+        // Daily Token Budget Guard Card (when enabled in Settings -> Models & Usage)
+        if (budget.enabled) {
+            const bCard = document.createElement('div');
+            bCard.className = 'agy-ck-card';
+            const bTop = document.createElement('div');
+            bTop.className = 'agy-ck-row-between';
+            const bSec = document.createElement('span');
+            bSec.className = 'agy-ck-sec';
+            bSec.textContent = isRu ? 'Дневной бюджет токенов' : 'Daily Token Budget';
+            const bVal = document.createElement('span');
+            bVal.className = 'agy-ck-sub';
+            bVal.textContent = `${formatStatTokens(budget.used)} / ${formatStatTokens(budget.limit)} (${Math.round(budget.pct)}%)`;
+            bTop.appendChild(bSec);
+            bTop.appendChild(bVal);
+
+            const bTrack = document.createElement('div');
+            bTrack.className = 'agy-ck-bar-track';
+            const bFill = document.createElement('div');
+            bFill.className = 'agy-ck-bar-fill';
+            bFill.setAttribute('data-level', budget.level === 'over' ? 'crit' : (budget.level === 'warn' ? 'warn' : 'ok'));
+            bFill.style.width = `${Math.max(2, Math.min(100, budget.pct))}%`;
+            bTrack.appendChild(bFill);
+
+            bCard.appendChild(bTop);
+            bCard.appendChild(bTrack);
+            pop.appendChild(bCard);
+        }
+
+        // Compact Tool Activity Summary right inside Context tab
+        const ctxTopTools = Array.isArray(data.topTools) ? data.topTools.slice(0, 4) : [];
+        if (ctxTopTools.length > 0) {
+            const toolStrip = document.createElement('div');
+            toolStrip.className = 'agy-ck-card';
+            const th = document.createElement('div');
+            th.className = 'agy-ck-row-between';
+            const tl = document.createElement('span');
+            tl.className = 'agy-ck-sec';
+            tl.textContent = isRu ? 'Активность инструментов' : 'Tool Activity';
+            const tr = document.createElement('span');
+            tr.className = 'agy-ck-sub';
+            const errCnt = (bd && bd.toolErrors) || 0;
+            tr.textContent = errCnt > 0
+                ? (isRu ? `Вызовов: ${sess.toolCalls || 0} · Ошибок: ${errCnt}` : `Calls: ${sess.toolCalls || 0} · Errors: ${errCnt}`)
+                : (isRu ? `Вызовов: ${sess.toolCalls || 0}` : `Calls: ${sess.toolCalls || 0}`);
+            th.appendChild(tl);
+            th.appendChild(tr);
+
+            const tc = document.createElement('div');
+            tc.className = 'agy-ck-chips';
+            for (let i = 0; i < ctxTopTools.length; i++) {
+                const ch = document.createElement('span');
+                ch.className = 'agy-ck-chip';
+                ch.textContent = `${ctxTopTools[i].name} ×${ctxTopTools[i].count}`;
+                tc.appendChild(ch);
+            }
+            toolStrip.appendChild(th);
+            toolStrip.appendChild(tc);
+            pop.appendChild(toolStrip);
+        }
 
         // Context X-Ray Composition Card
         const cacheTok = Number(bd.cacheReadTokens !== undefined ? bd.cacheReadTokens : last.cacheReadTokens) || 0;
@@ -1435,16 +1661,35 @@ function renderSessionStatsUi() {
                 : (isRu ? `Всего: ${sess.toolCalls || 0}` : `Total: ${sess.toolCalls || 0}`);
             tHead.appendChild(tSec);
             tHead.appendChild(tSub);
-            const chips = document.createElement('div');
-            chips.className = 'agy-ck-chips';
-            for (let i = 0; i < topTools.length; i++) {
-                const ch = document.createElement('span');
-                ch.className = 'agy-ck-chip';
-                ch.textContent = `${topTools[i].name} ×${topTools[i].count}`;
-                chips.appendChild(ch);
+            const bars = document.createElement('div');
+            bars.className = 'agy-ck-tool-bars';
+            const maxToolCnt = Math.max(1, ...topTools.slice(0, 6).map((x) => Number(x.count) || 0));
+            const totalToolCalls = Math.max(1, Number(sess.toolCalls) || topTools.reduce((s, x) => s + (Number(x.count) || 0), 0));
+            for (let i = 0; i < Math.min(6, topTools.length); i++) {
+                const item = topTools[i];
+                const cnt = Number(item.count) || 0;
+                const tr = document.createElement('div');
+                tr.className = 'agy-ck-tool-row';
+                const nm = document.createElement('span');
+                nm.className = 'agy-ck-tool-name';
+                nm.textContent = item.name;
+                nm.title = item.name;
+                const tk = document.createElement('div');
+                tk.className = 'agy-ck-tool-track';
+                const fl = document.createElement('div');
+                fl.className = 'agy-ck-tool-fill';
+                fl.style.width = `${Math.max(6, Math.round((cnt / maxToolCnt) * 100))}%`;
+                tk.appendChild(fl);
+                const cv = document.createElement('span');
+                cv.className = 'agy-ck-tool-cnt';
+                cv.textContent = `×${cnt} (${Math.round((cnt / totalToolCalls) * 100)}%)`;
+                tr.appendChild(nm);
+                tr.appendChild(tk);
+                tr.appendChild(cv);
+                bars.appendChild(tr);
             }
             tCard.appendChild(tHead);
-            tCard.appendChild(chips);
+            tCard.appendChild(bars);
             pop.appendChild(tCard);
         }
 
@@ -1458,10 +1703,12 @@ function renderSessionStatsUi() {
             const key = `${st.stepIndex || i}-${st.createdAt || i}`;
             const isOpen = agySessionStatsState.expandedStepKey === key;
 
+            const isSpike = typeof st.deltaCtx === 'number' && st.deltaCtx >= pacing.spikeThreshold;
             const row = document.createElement('button');
             row.type = 'button';
             row.className = 'agy-ck-turn-row';
             row.setAttribute('data-open', isOpen ? '1' : '0');
+            if (isSpike) row.setAttribute('data-spike', '1');
             row.addEventListener('click', (ev) => {
                 ev.preventDefault();
                 ev.stopPropagation();
@@ -1483,7 +1730,7 @@ function renderSessionStatsUi() {
             if (typeof st.deltaCtx === 'number' && st.deltaCtx !== 0) {
                 const dl = document.createElement('span');
                 dl.className = st.deltaCtx > 0 ? 'agy-ck-delta-pos' : 'agy-ck-delta-neg';
-                dl.textContent = formatSignedTokens(st.deltaCtx);
+                dl.textContent = `${isSpike ? '⚠ ' : ''}${formatSignedTokens(st.deltaCtx)}`;
                 right.appendChild(dl);
             }
             const meta = document.createElement('span');
@@ -1962,6 +2209,8 @@ if (typeof window !== 'undefined') {
             renderSessionStatsUi();
         },
         computeKvCacheWarmth,
+        computeContextPacing,
+        computeDailyBudgetStatus,
         readOfficialContextSummary,
         insertSlashCompact: insertSlashCompactIntoComposer,
         exportCsv: () => exportTelemetryCsv(agySessionStatsState.lastData, agySessionStatsState.heatmapData),
