@@ -13,7 +13,7 @@ All notable changes to **Antigravity Studio** will be documented in this file.
   - Safely replaces duplicated stock *Appearance* controls via CSS attributes (`data-agy-native-replaced="1"`, without mutating React DOM nodes) — hides stock *Theme*, *Font*, *Font Size* rows and separate *Light theme* / *Dark theme* HEX cards while preserving native *Language*, *Contrast*, *Seasonal*, *Conversation Steps*, and *Conversation Width*.
   - Moves stock **Advanced settings** to the bottom of *Appearance* via CSS flex ordering (`data-agy-native-advanced="1"`) and groups power-user Studio controls (*Time-of-day atmosphere*, *Specular glass rims*, *Optical post-FX*, `AGY-STYLE:...`, and *Live Custom CSS*) inside it so they expand/collapse in sync.
   - Added `85%` step to Chat font size (`85% / 90% / 100% / 110% / 120%`).
-- **Redesigned Visual README & 16-Theme SVG Showcase:** added vector [assets/themes-palette.svg](./assets/themes-palette.svg), auto-adaptive Dark/Light hero preview, Stock vs Studio comparison table, Account Safety architecture diagram, and copy-paste `AGY-STYLE:...` starter codes.
+- **Redesigned Visual README & 16-Theme Showcase:** added full localized EN/RU README screenshots, animated `.webp` previews, Stock vs Studio comparison table, Account Safety architecture diagram, and copy-paste `AGY-STYLE:...` starter codes.
 
 ### Changed
 - **Removed Stock Antigravity Duplicates:** removed `src/turn-minimap.js` (now 16 studio modules) and `chatWidth` setting/DOM scanner since Google Antigravity 2.x ships native right-edge turn dots and *Chat layout → Conversation width*.

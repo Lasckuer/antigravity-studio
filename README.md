@@ -18,52 +18,55 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-A78BFA?style=flat-square&labelColor=0B1120" alt="MIT License" /></a>
 </p>
 
-[**Install**](#-30-second-quick-install) · [**16 Themes**](#01--16-theme-preset-bundles--optical-engine) · [**AI Backdrops & FX**](#02--ai-reactive-backdrops--interactive-composer-fx) · [**Cockpit & Security**](#03--0-cdp-context-cockpit-prompt-queue--security) · [**Why Studio?**](#04--why-antigravity-studio-stock-vs-studio) · [**Safety**](#-account-safety--zero-network-architecture) · [**Changelog**](./CHANGELOG.md)
+[**Install**](#-30-second-quick-install) · [**16 Themes**](#01--16-theme-preset-bundles--daylight-suite) · [**AI Backdrops & FX**](#02--ai-reactive-backdrops--interactive-composer-fx) · [**Cockpit & Settings**](#03--0-cdp-context-cockpit-native-settings--ram-saver) · [**Security**](#04--local-security-privacy-shield--zero-network) · [**Why Studio?**](#-why-antigravity-studio-stock-vs-studio) · [**Changelog**](./CHANGELOG.md)
 
 <br />
 
-<!-- Automatically matches GitHub's active Dark or Light theme -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/preview-aether-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="./assets/preview-aether-light.png" />
-  <img src="./assets/antigravity-signature.webp" width="100%" alt="Antigravity Studio — Dark & Light Preview" />
-</picture>
+<img src="./assets/antigravity-studio-preview-en.webp" width="100%" alt="Antigravity Studio Live Animated Preview (English)" />
 
-<sub><i>Auto-adapts to your GitHub theme · Zero DOM translator overhead · 100% compatible with all 30 native Antigravity languages</i></sub>
+<sub><i>Live animated walkthrough · Zero DOM translator overhead · 100% compatible with all 30 native Antigravity languages</i></sub>
 
 </div>
 
-> **Independent Open-Source Project:** Antigravity Studio is a local MIT customization suite and is not affiliated with or endorsed by Google LLC. Zero API proxying, zero credential access, zero telemetry — see [Account Safety & Zero-Network Architecture](#-account-safety--zero-network-architecture).
+> **Independent Open-Source Project:** Antigravity Studio is a local MIT customization suite and is not affiliated with or endorsed by Google LLC. Zero API proxying, zero credential access, zero telemetry — see [Security & Zero-Network Architecture](#04--local-security-privacy-shield--zero-network).
 
 ---
 
-## 01 · 16 Theme Preset Bundles & Optical Engine
+## 01 · 16 Theme Preset Bundles & Daylight Suite
 
 <p align="center">
-  <img src="./assets/themes-palette.svg" width="100%" alt="Antigravity Studio — 16 Theme Preset Bundles (11 Dark/Glass + 5 Light)" />
+  <img src="./assets/readme/en/03-themes-gallery-16.png" width="100%" alt="Antigravity Studio — All 16 Theme Preset Bundles" />
 </p>
 
-- **Full native UI & syntax recoloring in 1 click:** Clicking any preset applies a cohesive bundle — native Tailwind/shadcn tokens (`--background`, `--card`, `--sidebar`, `--secondary`, `--border`, `--primary`, segmented pill switches, Prism syntax), signature typography, theme-tinted backdrop, ambient particles, and matching composer border FX.
+- **Full native UI & syntax recoloring in 1 click:** Clicking any preset applies a complete curated atmosphere — native Tailwind/shadcn tokens (`--background`, `--card`, `--sidebar`, `--secondary`, `--border`, `--primary`, segmented pill switches, Prism syntax), signature typography, theme-tinted backdrop, ambient particles, and matching composer border FX.
 - **11 Dark & Glass + 5 Daylight palettes:** Features refractive **Liquid Glass**, **Vesper**, **Tokyo Night**, **Catppuccin Mocha**, **Kanagawa**, **Rosé Pine**, **Midnight Nebula**, **Emerald Dark**, **Obsidian Glass**, **Warm Night**, plus 5 daylight themes (**Warm Paper**, **Frost Light**, **Catppuccin Latte**, **Rosé Pine Dawn**, **Kanagawa Lotus**).
-- **Clean native Settings replacement:** Replaces duplicated stock *Appearance* controls safely (hiding stock Theme, Font, Font Size & separate Light/Dark HEX cards while keeping native Language, Contrast, Seasonal & Conversation Width) and tucks power-user controls neatly inside **Advanced settings** at the bottom.
+
+<p align="center">
+  <img src="./assets/readme/en/06-daylight-suite.png" width="100%" alt="5 Daylight Palettes — Warm Paper, Frost Light, Catppuccin Latte, Rosé Pine Dawn, Kanagawa Lotus" />
+</p>
+
+<details>
+<summary><b>🌓 Dark &amp; Light Full-Screen Hero Comparison (auto-matches your GitHub theme)</b></summary>
+
+<br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/en/01-hero-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/en/02-hero-light.png" />
+  <img src="./assets/readme/en/01-hero-dark.png" width="100%" alt="Antigravity Studio Dark & Light Hero" />
+</picture>
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <strong>Warm Paper · Daylight Suite</strong><br />
-      <sub>Optical paper canvas · Counter-inverted media · Crisp light Studio popovers</sub><br /><br />
-      <img src="./assets/preview-v2-warm-paper-3d.png" width="100%" alt="Warm Paper Daylight Theme" />
-    </td>
-    <td width="50%" align="center">
-      <strong>Frost Light · High-Clarity Daylight</strong><br />
-      <sub>Cool daylight frost · Native segmented switches · Local UI/Code fonts</sub><br /><br />
-      <img src="./assets/preview-v2-frost-light.png" width="100%" alt="Frost Light Theme" />
-    </td>
+    <td width="50%"><img src="./assets/readme/en/01-hero-dark.png" width="100%" alt="Dark Mode Hero" /></td>
+    <td width="50%"><img src="./assets/readme/en/02-hero-light.png" width="100%" alt="Light Mode Hero" /></td>
   </tr>
 </table>
 
+</details>
+
 <details>
-<summary><b>📋 Ready-to-Paste 1-Click Style Codes (<code>AGY-STYLE:...</code>) — copy &amp; apply in Advanced settings</b></summary>
+<summary><b>📋 Ready-to-Paste 1-Click Style Codes (<code>AGY-STYLE:...</code>) — apply in Advanced settings</b></summary>
 
 Paste any code below into **Settings → Appearance → Advanced settings → Style Code**:
 
@@ -93,53 +96,70 @@ AGY-STYLE:eyJ2IjoyLCJzIjp7InRoZW1lIjoidG9reW8tbmlnaHQiLCJ3YWxscGFwZXIiOiJzeW50aC
 
 ## 02 · AI-Reactive Backdrops & Interactive Composer FX
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <strong>Neural Matrix · Always-On Digital Rain</strong><br />
-      <sub>Classic falling glyphs in theme colors · Smooth AI color, radar &amp; scan-beam morphs</sub><br /><br />
-      <img src="./assets/preview-neural-matrix-3d.png" width="100%" alt="Neural Matrix Live AI Wallpaper" />
-    </td>
-    <td width="50%" align="center">
-      <strong>Liquid Prism &amp; Synth Grid Worlds</strong><br />
-      <sub>7 procedural Canvas2D scenes or your own local PNG / GIF / MP4 / WebM</sub><br /><br />
-      <img src="./assets/preview-liquid-prism.png" width="100%" alt="Liquid Prism Wallpaper" />
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="./assets/readme/en/04-backdrops-neural-matrix.png" width="100%" alt="Neural Matrix — Always-On AI-Reactive Canvas2D Digital Rain" />
+</p>
 
-- **AI-Reactive 3D Hyperspace Warp & Always-On Neural Matrix:** Both scenes track real agent activity (`thinking`, `tool` file reading/analysis, `streaming` at live `tok/s`, `attention`) with continuous RGB color morphing, zero cursor wobble, zero false triggers on Settings/chat switches, and uninterrupted motion even while typing follow-up prompts mid-turn.
-- **5 Interactive Composer Border FX (`composerFx`):** Choose `Prism Spin`, `Liquid Refract` (pointer-tracked crystal highlight), `Cyber Scan` (orbital laser comet + HUD corner brackets), `Ember Trace` (dual warm molten arcs), or `Soft Breathe` — complete with typing rhythm pulse and Enter launch wave.
-- **Optical Post-FX & Local Media:** Add 5 ambient particle layers (`Fireflies`, `Stardust`, `Constellation`, `Petals`, `Aurora`), cursor-tracked **Specular Glass** rims, **Neon Bloom / CRT Retro**, or upload any local **PNG / GIF / MP4 / WebM** file (100% offline, auto-pauses when hidden).
+<p align="center">
+  <img src="./assets/readme/en/05-backdrops-synth-and-prism.png" width="100%" alt="Procedural Backdrops — Synth Grid, Liquid Prism, Vesper, Midnight Nebula, Rosé Pine & Warm Night" />
+</p>
 
-<details>
-<summary><b>🌌 Preview Synth Grid &amp; Full Dark/Light Showcase</b></summary>
-
-<table>
-  <tr>
-    <td width="50%"><img src="./assets/preview-synth-grid.png" width="100%" alt="Synth Grid" /></td>
-    <td width="50%"><img src="./assets/antigravity-signature.webp" width="100%" alt="Full Showcase" /></td>
-  </tr>
-</table>
-
-</details>
+- **AI-Reactive 3D Hyperspace Warp & Always-On Neural Matrix:** Both scenes track real agent activity (`thinking`, `tool` file reading/analysis, `streaming` at live `tok/s`, `attention`) with continuous RGB color morphing, calm cursor-free framing, zero false triggers on Settings/chat switches, and uninterrupted motion even while typing follow-up prompts mid-turn.
+- **5 Interactive Composer Border FX (`composerFx`):** Choose `Prism Spin`, `Liquid Refract` (pointer-tracked crystal highlight), `Cyber Scan` (orbital laser comet + HUD corner brackets), `Ember Trace` (dual warm molten arcs), or `Soft Breathe` — complete with live typing rhythm pulse and Enter launch wave.
+- **7 Procedural Scenes + Local Media:** Built-in Canvas2D scenes (`Aether Cipher`, `Optical Prism`, `Neural Matrix`, `Hyperspace Warp (AI)`, `Liquid Prism`, `Deep Nebula`, `Synth Grid`) or any local **PNG / GIF / MP4 / WebM** file, plus 5 ambient particle FX, cursor-tracked **Specular Glass** rims, and **Neon Bloom / CRT Retro** (100% offline, auto-pauses when hidden).
 
 ---
 
-## 03 · 0-CDP Context Cockpit, Prompt Queue & Security
+## 03 · 0-CDP Context Cockpit, Native Settings & RAM Saver
 
 <p align="center">
-  <img src="./assets/preview-secret-guard-3d.png" width="100%" alt="Secret Guard, Privacy Curtain & 0-CDP Telemetry" />
+  <img src="./assets/readme/en/07-cockpit-0cdp.png" width="100%" alt="0-CDP Context & Token Cockpit — Context X-Ray, 30-Day Heatmap, Models & Turns" />
 </p>
 
 - **0-CDP Topbar Context & Token Cockpit:** Docks cleanly in the titlebar and reads local `transcript.jsonl` asynchronously — 1:1 context fill ring, **Context Burn-Rate & turns-to-compact forecast**, **Context Spike alerts**, 5-minute KV-cache TTL countdown, proportional **Tool Activity bars**, configurable **Daily Token Budget Alert** (`1M–25M`), 30-day activity heatmap, 1-click `/compact`, and offline `CSV`/`JSON` export.
 - **Prompt Queue, Quick Chips & Scratchpad (`Alt+Shift+Q`):** Native frameless chip bar floating cleanly above the composer with separate **Snippets**, **Scratchpad**, and **Prompt Queue** triggers (sequential auto-run on stable idle with automatic safety pauses for approval dialogs or Secret Guard alerts).
-- **Local Security & Privacy Shield:** **Secret Guard** catches leaked API keys, GitHub/AWS/Slack/Telegram tokens, JWTs & private keys before sending (1-click `[REDACTED]`); **AI Command Shield** flags destructive shell/Git/SQL blocks; **Smart Privacy Curtain** (`Alt+Shift+H`) selectively blurs paths, IPs, emails & tokens via zero-DOM `CSS.highlights`.
-- **Chat Utilities:** Sandboxed inline **Live Code Preview** (`SVG`/`HTML` with `default-src 'none'`, collapsible `JSON` tree, sortable `CSV` table), **Chat Bookmarks & Markdown Export** (`Alt+Shift+B` / `Alt+Shift+M`), **Prompt Token Meter** with noisy log/ANSI compression, long code block folding (48+ lines), prompt navigation (`Alt+↑`/`Alt+↓`), and **Sidebar Running Beam** + `(N)` badge.
+- **Productivity Utilities:** Sandboxed inline **Live Code Preview** (`SVG`/`HTML` with `default-src 'none'`, collapsible `JSON` tree, sortable `CSV` table), **Chat Bookmarks & Markdown Export** (`Alt+Shift+B` / `Alt+Shift+M`), **Prompt Token Meter** with noisy log/ANSI compression, long code block folding (48+ lines), prompt navigation (`Alt+↑`/`Alt+↓`), and **Sidebar Running Beam** + `(N)` badge.
+
+<p align="center">
+  <img src="./assets/readme/en/08-native-settings-suite.png" width="100%" alt="Unified Native 7-Tab Settings — General, Clean Appearance & Bottom Advanced Settings" />
+</p>
+
+- **Unified 7-Tab Native Settings:** Replaces duplicated stock *Appearance* controls safely (hiding stock Theme, Font, Font Size & Light/Dark HEX cards while preserving Language, Contrast, Seasonal & Conversation Width) and moves power-user controls (*Time-of-day*, *Specular Glass*, *Neon/CRT*, `AGY-STYLE:...`, *Live Custom CSS*) under **Advanced settings** at the bottom.
+- **Built-in Memory Saver (on by default):** Applies CSS `content-visibility: auto` to off-screen messages in long conversations, renders live backdrops at `1x` DPR (~36% lower GPU VRAM), skips unnecessary `backdrop-filter` blur layers on opaque dark themes, and automatically calls `webFrame.clearCache()` when the window stays minimized for over 2 minutes.
 
 ---
 
-## 04 · Why Antigravity Studio? (Stock vs Studio)
+## 04 · Local Security, Privacy Shield & Zero-Network
+
+<p align="center">
+  <img src="./assets/readme/en/09-security-and-privacy.png" width="100%" alt="Local Security & Privacy — Secret Guard, AI Command Shield & Smart Privacy Curtain" />
+</p>
+
+- **Secret Guard:** Scans your prompt locally before sending and flags leaked API keys, GitHub/AWS/Slack/Telegram tokens, JWTs & private keys with 1-click `[REDACTED]` masking.
+- **AI Command Shield:** Highlights destructive shell (`rm -rf`), Git (`force-push`), and SQL (`DROP TABLE`) commands inside agent code blocks before you run them.
+- **Smart Privacy Curtain (`Alt+Shift+H`):** Selectively blurs local file paths, IP addresses, emails, and tokens via zero-DOM `CSS.highlights` — ideal for demos and screen sharing.
+
+> [!NOTE]
+> **Zero Google Account Risk · Zero CDP Ports · Zero Outbound UI Traffic**
+>
+> - **No API proxying, relay, or account sharing:** Never reads OAuth tokens, cookies, or intercepts model requests — Antigravity communicates directly with Google servers as shipped.
+> - **Zero open ports or background daemons:** `0` `--remote-debugging-port` flags, `0` local servers, `0` resident background processes.
+> - **Zero unsafe sinks in UI bundle (enforced by CI):** `0` `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Function`, or `innerHTML` across all 16 modules.
+> - **Minimal 3-file ASAR patch + Boot Fuse:** Touches only `dist/preload.js`, `dist/utils.js`, and `dist/ipcHandlers.js` with an untouched factory backup (`app.asar.bak`) and independent error boundaries around every module.
+
+```mermaid
+flowchart LR
+  BAK["app.asar.bak\n(Factory Backup)"] -. "1-command --unpatch" .-> ASAR["app.asar\n(Minimal 3-File Patch)"]
+  ASAR --> PRE["dist/preload.js\n(Storage, RAM Saver & 16-Module Boot Fuse)"]
+  ASAR --> UTL["dist/utils.js\n(Subframe Theme Sync)"]
+  ASAR --> IPC["dist/ipcHandlers.js\n(Allowlisted Stats & SHA-256 Updater)"]
+  PRE --> UI["100% Local Renderer UI\n0 CDP · 0 Network · 0 eval · 0 innerHTML"]
+  IPC --> LOG["Local transcript.jsonl\n(Async 0-CDP Cockpit Read)"]
+```
+
+---
+
+## ⚖️ Why Antigravity Studio? (Stock vs Studio)
 
 | Area | Stock Antigravity 2.x | With Antigravity Studio |
 | :--- | :--- | :--- |
@@ -147,8 +167,8 @@ AGY-STYLE:eyJ2IjoyLCJzIjp7InRoZW1lIjoidG9reW8tbmlnaHQiLCJ3YWxscGFwZXIiOiJzeW50aC
 | **Context & Token Telemetry** | Basic context meter only | **0-CDP Cockpit**: burn-rate, turns-to-compact, spike alerts, 5m KV-cache timer, tool bars, daily budget alert, 30-day heatmap & CSV/JSON export |
 | **Prompt Workflow** | Single prompt box | **Prompt Queue** (safe auto-run), native **Quick Chips**, persistent **Scratchpad**, **Prompt Token Meter**, **Bookmarks** & **Markdown export** |
 | **Security & Screen Sharing** | Manual check before sending / sharing | **Secret Guard** (`[REDACTED]` in 1 click), **AI Command Shield** & zero-DOM **Privacy Curtain** (`Alt+Shift+H`) |
-| **Long-Session RAM Usage** | Keeps off-screen turns & image caches resident | **Built-in Memory Saver**: `content-visibility: auto` on off-screen messages, `1x` backdrop canvas DPR, zero unnecessary blur layers & auto `webFrame.clearCache()` while minimized |
-| **Settings UX** | Separate Appearance / Light / Dark blocks | **Unified Native 7-Tab Integration** — replaces duplicated Appearance controls cleanly and groups power-user tools under bottom **Advanced settings** |
+| **Long-Session RAM Usage** | Keeps off-screen turns & image caches resident | **Built-in Memory Saver**: `content-visibility: auto`, `1x` backdrop DPR, zero wasted blur layers & auto `webFrame.clearCache()` while minimized |
+| **Settings UX** | Separate Appearance / Light / Dark blocks | **Unified Native 7-Tab Integration** — replaces duplicated Appearance controls cleanly and tucks power-user tools under bottom **Advanced settings** |
 
 ---
 
@@ -191,29 +211,7 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 
 ---
 
-## 🔒 Account Safety & Zero-Network Architecture
-
-> [!NOTE]
-> **Zero Google Account Risk · Zero CDP Ports · Zero Outbound UI Traffic**
->
-> - **No API proxying, relay, or account sharing:** Antigravity Studio never intercepts auth tokens, cookies, or model requests — Antigravity talks directly to Google servers exactly as shipped.
-> - **Zero open ports or background daemons:** `0` `--remote-debugging-port` flags, `0` local HTTP/WebSocket servers, `0` resident background processes.
-> - **Zero unsafe sinks in UI bundle (enforced by CI):** `0` `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Function`, or `innerHTML` assignments across all 16 modules.
-> - **Minimal 3-file ASAR patch + Boot Fuse:** Touches only `dist/preload.js`, `dist/utils.js`, and `dist/ipcHandlers.js` with an untouched factory backup (`app.asar.bak`) and independent error boundaries around every module.
-
-```mermaid
-flowchart LR
-  BAK["app.asar.bak\n(Factory Backup)"] -. "1-command --unpatch" .-> ASAR["app.asar\n(Minimal 3-File Patch)"]
-  ASAR --> PRE["dist/preload.js\n(Storage, RAM Saver & 16-Module Boot Fuse)"]
-  ASAR --> UTL["dist/utils.js\n(Subframe Theme Sync)"]
-  ASAR --> IPC["dist/ipcHandlers.js\n(Allowlisted Stats & SHA-256 Updater)"]
-  PRE --> UI["100% Local Renderer UI\n0 CDP · 0 Network · 0 eval · 0 innerHTML"]
-  IPC --> LOG["Local transcript.jsonl\n(Async 0-CDP Cockpit Read)"]
-```
-
----
-
-## ⌨️ Keyboard Shortcuts & Native Settings Map
+## ⌨️ Keyboard Shortcuts & Development
 
 | Shortcut | Action |
 | :--- | :--- |
