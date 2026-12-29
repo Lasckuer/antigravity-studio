@@ -2087,14 +2087,24 @@ function syncNativeSegmentedPills(sectionsWrap) {
         if (el.getAttribute('data-agy-themed-seg') === '1') continue;
         const role = (el.getAttribute && el.getAttribute('role')) || '';
         const cls = String(el.className || '');
+        // Skip multi-card grid radio groups (e.g. "Макет интерфейса": Knowledge Work / Software Development cards)
+        if (/\bgrid\b/.test(cls)) continue;
         const isSegShell = role === 'radiogroup' || role === 'tablist' || /\brounded-(?:full|lg|xl|2xl|md|\[)/.test(cls);
         if (!isSegShell) continue;
 
         const items = el.querySelectorAll ? Array.from(el.querySelectorAll('button, [role="radio"], [role="tab"]')) : [];
         if (items.length < 2 || items.length > 5) continue;
-        // Skip big cards/rows that contain a title + buttons: segmented tracks contain ONLY their option buttons' text
+        // Skip big multi-line radio cards (compact segmented pills are short 1-line options <= 54px tall)
+        if (typeof el.getBoundingClientRect === 'function') {
+            try {
+                const r = el.getBoundingClientRect();
+                if (r && r.height > 54) continue;
+            } catch {}
+        }
+        // Skip big cards/rows that contain a title + buttons or long card descriptions
         const ownText = String(el.textContent || '').replace(/\s+/g, ' ').trim();
         const btnText = items.map((b) => String(b.textContent || '').replace(/\s+/g, ' ').trim()).join(' ').trim();
+        if (btnText.length > 72) continue;
         if (ownText.length > btnText.length + 6) continue;
         // Do not tag an outer wrapper if an immediate child is already the tighter pill track
         if (el.children && el.children.length === 1 && el.children[0].querySelectorAll && el.children[0].querySelectorAll('button, [role="radio"], [role="tab"]').length === items.length) {

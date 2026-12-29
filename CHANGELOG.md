@@ -2,6 +2,26 @@
 
 All notable changes to **Antigravity Studio** will be documented in this file.
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- **Built-in Memory Saver (`memorySaver`, enabled by default in Settings → General):**
+  - Applies CSS `content-visibility: auto; contain-intrinsic-size: auto 180px;` to off-screen conversation turns so Chromium releases layout/paint buffers and GPU tiles in long chats.
+  - Exposes safe `window.__antigravity_studio_memory.clearCache()` via `webFrame.clearCache()` in `dist/preload.js` and automatically flushes renderer image/asset caches & FX sprite caches when the window stays minimized/hidden for over 2 minutes.
+  - Reduced live backdrop Canvas2D DPR to `1x` (~36% less GPU VRAM on HiDPI displays) and disabled expensive `backdrop-filter: blur()` layers on opaque dark themes (keeping frosted blur only for `Liquid Glass` and `Obsidian Glass`).
+- **Unified Native Appearance Overhaul & Bottom Advanced Settings:**
+  - Safely replaces duplicated stock *Appearance* controls via CSS attributes (`data-agy-native-replaced="1"`, without mutating React DOM nodes) — hides stock *Theme*, *Font*, *Font Size* rows and separate *Light theme* / *Dark theme* HEX cards while preserving native *Language*, *Contrast*, *Seasonal*, *Conversation Steps*, and *Conversation Width*.
+  - Moves stock **Advanced settings** to the bottom of *Appearance* via CSS flex ordering (`data-agy-native-advanced="1"`) and groups power-user Studio controls (*Time-of-day atmosphere*, *Specular glass rims*, *Optical post-FX*, `AGY-STYLE:...`, and *Live Custom CSS*) inside it so they expand/collapse in sync.
+  - Added `85%` step to Chat font size (`85% / 90% / 100% / 110% / 120%`).
+- **Redesigned Visual README & 16-Theme SVG Showcase:** added vector [assets/themes-palette.svg](./assets/themes-palette.svg), auto-adaptive Dark/Light hero preview, Stock vs Studio comparison table, Account Safety architecture diagram, and copy-paste `AGY-STYLE:...` starter codes.
+
+### Changed
+- **Removed Stock Antigravity Duplicates:** removed `src/turn-minimap.js` (now 16 studio modules) and `chatWidth` setting/DOM scanner since Google Antigravity 2.x ships native right-edge turn dots and *Chat layout → Conversation width*.
+- **Calm, Cursor-Free Living Backdrops:** removed mouse parallax and cursor illumination listeners from all live backdrops (`Aether Cipher`, `Optical Prism`, `Neural Matrix`, `Hyperspace Warp`) for a steadier workspace and lower CPU usage.
+
+### Fixed
+- **Clean Segmented Pill Theming Without Grid Borders:** restricted dark-theme segmented switch styling strictly to compact tagged pill tracks (`data-agy-themed-seg="1"`), preventing unwanted square outer frames around multi-card grid radio groups (such as *Interface layout* cards).
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

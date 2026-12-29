@@ -173,7 +173,7 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 <details>
 <summary><b>Pin version · Update manually · Re-apply after IDE update · Diagnostics · Factory uninstall</b></summary>
 
-- **Pin a specific release:** `install.ps1 -Tag v1.2.0` (Windows) or `install.sh --tag v1.2.0` (macOS/Linux).
+- **Pin a specific release:** `install.ps1 -Tag v1.3.0` (Windows) or `install.sh --tag v1.3.0` (macOS/Linux).
 - **Manual update:** `node "$env:USERPROFILE\.antigravity-studio\update.cjs"` (Windows) or `node ~/.antigravity-studio/update.cjs` (macOS/Linux).
 - **After an official Antigravity update:** all themes, snippets, scratchpad, bookmarks, wallpapers & custom CSS persist safely in Electron `app_storage.json`. Launch via your hooked shortcut or run `node ~/.antigravity-studio/patcher.cjs --restart`.
 - **Offline diagnostics:** `node "$env:USERPROFILE\.antigravity-studio\patcher.cjs" --doctor` (Windows) / `node ~/.antigravity-studio/patcher.cjs --doctor` (macOS/Linux).

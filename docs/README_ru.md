@@ -173,7 +173,7 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 <details>
 <summary><b>Закрепить версию · Обновить вручную · После апдейта IDE · Диагностика · Заводской откат</b></summary>
 
-- **Конкретный релиз:** `install.ps1 -Tag v1.2.0` (Windows) или `install.sh --tag v1.2.0` (macOS/Linux).
+- **Конкретный релиз:** `install.ps1 -Tag v1.3.0` (Windows) или `install.sh --tag v1.3.0` (macOS/Linux).
 - **Обновление вручную:** `node "$env:USERPROFILE\.antigravity-studio\update.cjs"` (Windows) или `node ~/.antigravity-studio/update.cjs` (macOS/Linux).
 - **После официального апдейта Antigravity:** все темы, сниппеты, черновик, закладки, обои и CSS сохраняются в Electron `app_storage.json`. Запустите IDE через ярлык или выполните `node ~/.antigravity-studio/patcher.cjs --restart`.
 - **Офлайн-диагностика:** `node "$env:USERPROFILE\.antigravity-studio\patcher.cjs" --doctor` (Windows) / `node ~/.antigravity-studio/patcher.cjs --doctor` (macOS/Linux).

@@ -513,13 +513,25 @@ async function run() {
         advBtn.textContent = 'Расширенные настройки';
         advSection.appendChild(advBtn);
 
+        const layoutRadioGrid = makeEl('div');
+        layoutRadioGrid.setAttribute('role', 'radiogroup');
+        layoutRadioGrid.className = 'grid grid-cols-2 gap-4';
+        const lr1 = makeEl('button');
+        lr1.textContent = 'Работа со знаниями Упрощенный интерфейс для исследований и написания текстов';
+        const lr2 = makeEl('button');
+        lr2.textContent = 'Разработка ПО Полный интерфейс для программирования и управления агентами';
+        layoutRadioGrid.appendChild(lr1);
+        layoutRadioGrid.appendChild(lr2);
+
         stack.appendChild(stockAppCard);
+        stack.appendChild(layoutRadioGrid);
         stack.appendChild(lightHeading);
         stack.appendChild(lightCard);
         stack.appendChild(advSection);
 
         env.window.__antigravity_studio_settings.update({ theme: 'tokyo-night' });
         activate('Appearance');
+        assert.strictEqual(layoutRadioGrid.getAttribute('data-agy-themed-seg'), null, 'Multi-card grid radiogroups must not receive a square segmented border');
         assert.strictEqual(langRow.getAttribute('data-agy-native-replaced'), null, 'Stock Language row must remain visible');
         assert.strictEqual(contrastRow.getAttribute('data-agy-native-replaced'), null, 'Stock Contrast row must remain visible');
         assert.strictEqual(seasonRow.getAttribute('data-agy-native-replaced'), null, 'Stock Seasonal row must remain visible');

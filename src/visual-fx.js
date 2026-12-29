@@ -1232,18 +1232,13 @@ main,
     background-color: transparent !important;
     border: none !important;
 }
-/* Theme native segmented pill switches (marked by native-settings + universal ARIA fallback) */
-[data-agy-themed-seg="1"],
-[role="radiogroup"]:not(.agy-ns-seg) {
+/* Theme native compact segmented pill switches (explicitly tagged by native-settings — never grid card radiogroups) */
+[data-agy-themed-seg="1"] {
     background-color: ${tSidebar} !important;
     border-color: ${theme.border} !important;
     box-shadow: inset 0 0 0 1px ${theme.border} !important;
 }
-[data-agy-themed-seg-active="1"],
-[role="radiogroup"]:not(.agy-ns-seg) [aria-checked="true"],
-[role="radiogroup"]:not(.agy-ns-seg) [data-state="checked"],
-[role="radiogroup"]:not(.agy-ns-seg) [aria-pressed="true"],
-[role="radiogroup"]:not(.agy-ns-seg) [aria-selected="true"] {
+[data-agy-themed-seg-active="1"] {
     background-color: ${tSec} !important;
     color: ${tText} !important;
     border-color: ${theme.border} !important;
@@ -2525,9 +2520,6 @@ function renderOpticalPrismFrame(nowMs) {
 
     const invW = 1 / w;
     const invH = 1 / h;
-    const hasMouse = agyWallpaperState.mouseActive;
-    const mx = agyWallpaperState.mouseX;
-    const my = agyWallpaperState.mouseY;
 
     for (let y = 9; y < h; y += stepY) {
         const ny = y * invH;
@@ -2546,17 +2538,6 @@ function renderOpticalPrismFrame(nowMs) {
             // Subtle column shimmer
             const colMod = 0.68 + 0.32 * Math.sin(x * 0.055 + t * 0.85 + ny * 2.4);
             let lum = (caustic * 0.78 * verticalMask + bottomDome * 0.62) * colMod;
-
-            // Mouse optical proximity illumination
-            if (hasMouse) {
-                const mdx = x - mx;
-                const mdy = y - my;
-                const md2 = mdx * mdx + mdy * mdy;
-                if (md2 < 52900) { // 230px
-                    const mFalloff = 1 - Math.sqrt(md2) / 230;
-                    lum += mFalloff * mFalloff * 0.68;
-                }
-            }
 
             // Expanding click wave ripples propagating through the glyph matrix
             for (let r = 0; r < ripples.length; r++) {
@@ -2618,7 +2599,7 @@ function renderAetherCipherFrame(nowMs) {
     const pal = resolveWallpaperPalette(agyWallpaperState.accent, agyWallpaperState.themeId);
     const isLight = Boolean(agyWallpaperState.isLight);
     const t = ((nowMs || 0) - (agyWallpaperState.startTs || 0)) * 0.001;
-    const mxShift = agyWallpaperState.mouseActive ? ((agyWallpaperState.mouseX / w) - 0.5) * w * 0.05 : 0;
+    const mxShift = 0;
 
     // 1. Base atmospheric canvas (pure #ffffff for multiply light mode; satin graphite-navy depth for dark mode)
     ctx.save();
@@ -3187,15 +3168,6 @@ function mountWallpaperLayer(cfg) {
             resizeOpticalPrismCanvas();
             if (prefersReducedMotion()) renderLiveWallpaperFrame(getPerfNow());
         };
-        agyWallpaperState.onMouseMove = (ev) => {
-            if (!ev) return;
-            agyWallpaperState.mouseX = ev.clientX;
-            agyWallpaperState.mouseY = ev.clientY;
-            agyWallpaperState.mouseActive = true;
-        };
-        agyWallpaperState.onMouseLeave = () => {
-            agyWallpaperState.mouseActive = false;
-        };
         agyWallpaperState.onMouseDown = (ev) => {
             if (!ev) return;
             // Do not fire background shockwave ripples when clicking buttons, settings, inputs, or sidebar items
@@ -3220,8 +3192,6 @@ function mountWallpaperLayer(cfg) {
 
         if (typeof window !== 'undefined') {
             window.addEventListener('resize', agyWallpaperState.onResize, { passive: true });
-            window.addEventListener('mousemove', agyWallpaperState.onMouseMove, { passive: true });
-            window.addEventListener('mouseleave', agyWallpaperState.onMouseLeave, { passive: true });
             window.addEventListener('mousedown', agyWallpaperState.onMouseDown, { passive: true });
         }
         document.addEventListener('visibilitychange', agyWallpaperState.onVisibility);

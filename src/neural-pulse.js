@@ -361,9 +361,6 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
 
     const invW = 1 / w;
     const invH = 1 / h;
-    const hasMouse = Boolean(wpState && wpState.mouseActive);
-    const mx = wpState ? wpState.mouseX : -9999;
-    const my = wpState ? wpState.mouseY : -9999;
 
     const radarCx = w * 0.50;
     const radarCy = h * 0.52;
@@ -442,16 +439,6 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
                     const edgeGlow = (1 - edgeDist / 0.22);
                     const beat = 0.65 + 0.35 * Math.sin(t * 3.8);
                     lum += edgeGlow * edgeGlow * mAttn * beat * 0.85;
-                }
-            }
-
-            if (hasMouse) {
-                const mdx = x - mx;
-                const mdy = y - my;
-                const md2 = mdx * mdx + mdy * mdy;
-                if (md2 < 36100) {
-                    const mFalloff = 1 - Math.sqrt(md2) / 190;
-                    lum += mFalloff * mFalloff * 0.38;
                 }
             }
 
