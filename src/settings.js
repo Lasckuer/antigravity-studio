@@ -51,7 +51,8 @@ const VALID_DAILY_BUDGETS = new Set(['off', '1m', '3m', '5m', '10m', '25m']);
 const VALID_FONT_SCALES = new Set(['90', '100', '110', '120']);
 const VALID_THEMES = new Set([
     'default', 'liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night',
-    'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night', 'warm-paper', 'frost-light'
+    'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night',
+    'warm-paper', 'frost-light', 'catppuccin-latte', 'rose-pine-dawn', 'kanagawa-lotus'
 ]);
 const VALID_ACCENTS = new Set(['blue', 'violet', 'emerald', 'amber', 'rose', 'cyan']);
 const VALID_WALLPAPERS = new Set([

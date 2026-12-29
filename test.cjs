@@ -635,18 +635,33 @@ async function run() {
         assert.ok(pop.textContent.includes('read_file') && pop.textContent.includes('60%'), 'Expected proportional tool bars in Turns tab');
     });
 
-    await test('Visual Pack supports 13 themes (incl. Liquid Glass & cult palettes), Hyperspace Warp, Specular Glass & CRT/Bloom', () => {
+    await test('Visual Pack supports 16 themes (full CSS token overrides + 5 light themes), Hyperspace Warp, Specular Glass & CRT/Bloom', () => {
         const env = loadBundleInSandbox(bundleCode, 'en');
         const { document } = env;
         const fx = env.window.__antigravity_studio_fx;
         const st = env.window.__antigravity_studio_settings;
         const pulse = env.window.__antigravity_studio_pulse;
 
-        assert.strictEqual(fx.THEMES.length, 13, `Expected 13 themes, got ${fx.THEMES.length}`);
-        for (const tid of ['liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night']) {
+        assert.strictEqual(fx.THEMES.length, 16, `Expected 16 themes, got ${fx.THEMES.length}`);
+        for (const tid of ['liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night', 'catppuccin-latte', 'rose-pine-dawn', 'kanagawa-lotus']) {
             assert.ok(fx.THEMES.includes(tid), `Missing theme: ${tid}`);
         }
         assert.ok(fx.WALLPAPERS.includes('hyperspace-warp'), 'Missing hyperspace-warp wallpaper');
+
+        // Verify dark theme overrides native Antigravity CSS variables (--background, --color-background, --sidebar, --card, --foreground)
+        st.update({ theme: 'kanagawa' });
+        const kanaCss = document.getElementById('antigravity-studio-visual-style').textContent;
+        assert.ok(kanaCss.includes('--background: #1f1f28 !important'), 'Kanagawa must override --background');
+        assert.ok(kanaCss.includes('--color-background: #1f1f28 !important'), 'Kanagawa must override --color-background');
+        assert.ok(kanaCss.includes('--sidebar: #16161d !important'), 'Kanagawa must override --sidebar');
+        assert.ok(kanaCss.includes('--card: #252532 !important'), 'Kanagawa must override --card');
+        assert.ok(kanaCss.includes('--foreground: #dcd7ba !important'), 'Kanagawa must override --foreground');
+
+        // Verify new Light themes set light color scheme
+        for (const ltid of ['warm-paper', 'frost-light', 'catppuccin-latte', 'rose-pine-dawn', 'kanagawa-lotus']) {
+            st.update({ theme: ltid });
+            assert.strictEqual(document.documentElement.getAttribute('data-agy-color-scheme'), 'light', `${ltid} must enable light color scheme`);
+        }
 
         // Liquid Glass auto-enables specular glass rims and refractive CSS
         st.update({ theme: 'liquid-glass', wallpaper: 'hyperspace-warp', crtBloom: 'crt-retro' });
@@ -668,6 +683,68 @@ async function run() {
         assert.strictEqual(st.get().theme, 'liquid-glass');
         assert.strictEqual(st.get().wallpaper, 'hyperspace-warp');
         assert.strictEqual(st.get().crtBloom, 'crt-retro');
+
+        // Verify AI-reactive pulse stays IDLE on hidden Stop / bare Cancel / Settings open, and ONLY triggers on real visible Stop + stream
+        const hiddenStop = env.makeEl('button');
+        hiddenStop.textContent = 'Stop';
+        hiddenStop.hidden = true;
+        document.body.appendChild(hiddenStop);
+        const bareCancel = env.makeEl('button');
+        bareCancel.textContent = 'Cancel';
+        document.body.appendChild(bareCancel);
+        pulse.sync();
+        assert.strictEqual(pulse.getState().state, 'idle', 'Hidden Stop or bare Cancel must not trigger AI backdrop animation');
+
+        // Real visible Stop button activates thinking, and stream tick escalates to streaming
+        hiddenStop.hidden = false;
+        pulse.sync();
+        assert.strictEqual(pulse.getState().state, 'thinking', 'Visible Stop button should activate thinking state');
+        pulse.recordStreamTick(24, Date.now(), true);
+        pulse.sync();
+        assert.strictEqual(pulse.getState().state, 'streaming', 'Live stream while Stop is visible should activate streaming state');
+
+        // Opening Settings immediately forces backdrop back to calm idle
+        const settingsSb = env.makeEl('aside');
+        settingsSb.setAttribute('data-testid', 'settings-sidebar');
+        document.body.appendChild(settingsSb);
+        pulse.sync();
+        assert.strictEqual(pulse.getState().state, 'idle', 'Opening Settings must keep AI backdrop calm (idle)');
+        settingsSb.remove();
+        hiddenStop.remove();
+        bareCancel.remove();
+
+        // Active spinner + file reading/analyzing status inside conversation-view activates thinking -> tool
+        const conv = env.makeEl('div');
+        conv.setAttribute('data-testid', 'conversation-view');
+        const spinWrap = env.makeEl('div');
+        const spin = env.makeEl('span');
+        spin.className = 'animate-spin';
+        const statusTxt = env.makeEl('span');
+        statusTxt.textContent = 'Thinking...';
+        spinWrap.appendChild(spin);
+        spinWrap.appendChild(statusTxt);
+        conv.appendChild(spinWrap);
+        document.body.appendChild(conv);
+
+        pulse.sync();
+        assert.strictEqual(pulse.getState().state, 'thinking', 'Spinner with Thinking status must activate thinking state');
+        statusTxt.textContent = 'Reading src/visual-fx.js';
+        pulse.sync();
+        assert.strictEqual(pulse.getState().state, 'tool', 'Spinner with Reading/Analyzing status must activate tool state');
+        conv.remove();
+
+        // 1-click Theme Preset Bundle switches theme + curated backdrop + accent + fonts + optical FX together
+        fx.applyPreset('emerald-terminal');
+        assert.strictEqual(st.get().theme, 'emerald-terminal');
+        assert.strictEqual(st.get().accent, 'emerald');
+        assert.strictEqual(st.get().wallpaper, 'neural-matrix');
+        assert.strictEqual(st.get().crtBloom, 'crt-retro');
+
+        fx.applyPreset('tokyo-night');
+        assert.strictEqual(st.get().theme, 'tokyo-night');
+        assert.strictEqual(st.get().wallpaper, 'synth-grid');
+        assert.strictEqual(st.get().crtBloom, 'neon-bloom');
+        assert.ok(document.getElementById('antigravity-studio-visual-style').textContent.includes('font-family'), 'Theme preset should apply signature typography');
     });
 
     await test('Secret Guard detects leaked tokens and masks them safely', () => {

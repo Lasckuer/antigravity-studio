@@ -49,14 +49,16 @@ const AGY_PULSE_THEMES = Object.freeze({
 const AGY_MATRIX_RAIN_GLYPHS = '01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ░▒:+·';
 const AGY_MATRIX_BASE_GLYPHS = ['·', '˙', ':', '∘', '+', '░'];
 
-const PULSE_STOP_BTN_RE = /^(?:stop|cancel|interrupt|abort|остановить|отменить|прервать)(?:\s+(?:generating|generation|response|turn|agent|run|task|генерацию|ответ|агента))?$/i;
+const PULSE_STOP_BTN_RE = /^(?:(?:stop|interrupt|abort|остановить|прервать)(?:\s+(?:generating|generation|response|turn|agent|run|task|execution|генерацию|ответ|агента|выполнение))?|(?:cancel|отменить)\s+(?:generating|generation|response|turn|agent|run|task|request|генерацию|ответ|агента|запрос))$/i;
+const PULSE_COMPOSER_CANCEL_RE = /^(?:stop|cancel|abort|interrupt|остановить|отмена|отменить|прервать)\b/i;
 const PULSE_APPROVAL_BTN_RE = /^(?:allow once|always allow|allow this command|run command|approve command|разрешить один раз|всегда разрешать|выполнить команду|подтвердить выполнение)$/i;
-const PULSE_TOOL_TEXT_RE = /\b(?:running command|executing command|running tool|searching codebase)\b|(?:выполнение команды|выполняет команду|запуск команды)/i;
+const PULSE_TOOL_TEXT_RE = /\b(?:running|executing|reading|read\s|analyzing|analysing|exploring|searching|scanning|inspecting|editing|writing|updating|viewing|checking|listing|grepping|finding|command|tool\s|file\s)\b|(?:выполн|запуск|чтени|читает|читаю|анализ|изуча|поиск|ищет|просмотр|редактир|изменя|проверя|обновля|запис|команд|инструмент)/i;
+const PULSE_THINK_TEXT_RE = /\b(?:thinking|thought\s+for|reasoning|planning|working|generating)\b|(?:думает|обдумыв|размышля|планиру|генериру|в\s+работе)/i;
 const PULSE_ERROR_TEXT_RE = /\b(?:quota exceeded|rate limit exceeded|request failed)\b|(?:лимит исчерпан|превышен лимит запросов)/i;
 
 const PULSE_HYSTERESIS_HOLD_MS = 1000;
-const PULSE_STREAM_GRACE_MS = 2200;
-const PULSE_NAV_COOLDOWN_MS = 1200;
+const PULSE_STREAM_GRACE_MS = 1800;
+const PULSE_NAV_COOLDOWN_MS = 1800;
 
 const agyPulseState = {
     enabled: false,
@@ -96,12 +98,46 @@ function isPulseIgnoredNode(node) {
     const el = node.nodeType === 1 ? node : node.parentElement;
     if (!el || !el.closest) return false;
     return !!el.closest(
-        '#antigravity-studio-switcher-wrap, #antigravity-studio-panel, #antigravity-studio-collector, ' +
-        '#antigravity-studio-secret-banner, #antigravity-studio-pulse-edge, #antigravity-studio-token-meter, ' +
-        '#antigravity-studio-privacy-pill, #antigravity-studio-composer-aura, #antigravity-studio-fx-layer, ' +
-        '#antigravity-studio-wallpaper-layer, #antigravity-studio-aurora-layer, ' +
+        '[id^="antigravity-studio-"], [data-agy-native-settings="1"], #agy-ns-dropdown-popover, ' +
+        '[data-testid="settings-sidebar"], [data-testid^="settings-nav-item-"], ' +
         '.monaco-editor, .xterm, .terminal-container'
     );
+}
+
+function isPulseElVisible(el) {
+    if (!el || el.nodeType !== 1 || el.isConnected === false) return false;
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+        if (cur.hidden) return false;
+        if (cur.style && (cur.style.display === 'none' || cur.style.visibility === 'hidden' || cur.style.opacity === '0')) {
+            return false;
+        }
+        if (cur.getAttribute && (cur.getAttribute('aria-hidden') === 'true' || cur.getAttribute('data-state') === 'inactive')) {
+            return false;
+        }
+        const cls = String(cur.className || '');
+        if (/(?:^|\s)hidden(?:\s|$)/.test(cls)) return false;
+        cur = cur.parentElement;
+    }
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && typeof el.getBoundingClientRect === 'function') {
+        try {
+            const bodyRect = document.body && document.body.getBoundingClientRect ? document.body.getBoundingClientRect() : null;
+            if (bodyRect && bodyRect.width > 0) {
+                const cs = window.getComputedStyle(el);
+                if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0)) return false;
+                const r = el.getBoundingClientRect();
+                if (!r || r.width <= 0 || r.height <= 0) return false;
+            }
+        } catch {}
+    }
+    return true;
+}
+
+function isPulseSettingsOpen() {
+    if (typeof document === 'undefined' || !document.querySelector) return false;
+    const sb = document.querySelector('[data-testid="settings-sidebar"]');
+    if (sb && isPulseElVisible(sb)) return true;
+    return false;
 }
 
 function hasFadeInWordSpan(node) {
@@ -123,14 +159,14 @@ function isHistoryContainerMount(node) {
     if (!node || node.nodeType !== 1) return false;
     if (typeof node.getAttribute === 'function') {
         const tid = node.getAttribute('data-testid') || '';
-        if (tid === 'user-message-content' || tid === 'agent-response') return true;
+        if (tid === 'conversation-view' || tid === 'user-message-content' || tid === 'agent-response') return true;
         const side = node.getAttribute('data-bubble-side') || '';
         if (side === 'user' || side === 'agent') return true;
     }
     if (typeof node.querySelectorAll === 'function') {
         try {
             const turns = node.querySelectorAll('[data-testid="user-message-content"], [data-testid="agent-response"], [data-bubble-side="agent"]');
-            if (turns && turns.length >= 2) return true;
+            if (turns && turns.length >= 1) return true;
         } catch {}
     }
     return false;
@@ -142,13 +178,10 @@ function isInsideAgentResponse(node) {
     if (isPulseIgnoredNode(el)) return false;
     const tag = el.tagName;
     if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SCRIPT' || tag === 'STYLE' || el.isContentEditable) return false;
-    if (el.closest('textarea, input, [contenteditable="true"], [data-testid="user-message-content"], [data-bubble-side="user"], [role="menu"], [role="listbox"], [role="tree"], [role="tablist"], aside, nav, header, footer')) {
+    if (el.closest('textarea, input, [contenteditable="true"], [data-testid="user-message-content"], [data-bubble-side="user"], [role="menu"], [role="listbox"], [role="tree"], [role="tablist"], [role="dialog"], aside, nav, header, footer')) {
         return false;
     }
-    return !!el.closest(
-        '[data-testid="agent-response"], [data-bubble-side="agent"], .prose, .markdown-body, ' +
-        '.rendered-markdown, [class*="markdown"], [class*="message"], [class*="response"], [class*="assistant"]'
-    );
+    return !!el.closest('[data-testid="agent-response"], [data-bubble-side="agent"]');
 }
 
 function parseRgbTuple(rgbStr, fallback) {
@@ -620,12 +653,13 @@ function setNeuralPulseState(nextState, meta) {
 // Records either a native Antigravity fade-in word-stream burst (immediate=true) or an incremental code/text delta
 function recordStreamTick(chars, now, immediate) {
     if (chars <= 0) return false;
-    if (!immediate && now < agyPulseState.navCooldownUntil) return false;
+    if (now < agyPulseState.navCooldownUntil) return false;
 
     const ticks = agyPulseState.streamTicks;
     if (immediate) {
-        // Antigravity 2.0 native <span style="animation: fade-in ..."> word stream -> 100% live AI output!
-        ticks.push({ ts: now, chars: Math.min(chars, 260), native: true });
+        if (chars > 120) return false;
+        // Antigravity 2.0 native <span style="animation: fade-in ..."> word stream
+        ticks.push({ ts: now, chars, native: true });
         agyPulseState.lastStreamAt = now;
         agyPulseState.lastActiveAt = now;
         return true;
@@ -685,11 +719,104 @@ function readButtonLabelSignals(btn) {
         const aria = (btn.getAttribute('aria-label') || '').trim();
         const title = (btn.getAttribute('title') || '').trim();
         const orig = (btn.getAttribute('data-original-text') || '').trim();
+        const tid = (btn.getAttribute('data-testid') || '').trim();
         if (aria && aria.length <= 56) parts.push(aria);
         if (title && title.length <= 56) parts.push(title);
         if (orig && orig.length <= 48) parts.push(orig);
+        if (tid && tid.length <= 56) parts.push(tid);
     }
     return parts;
+}
+
+function detectActiveChatSignals() {
+    let hasStopBtn = false;
+    let hasApprovalBtn = false;
+    let hasErrorAlert = false;
+    let hasSpinner = false;
+    let hasToolActivity = false;
+    let hasThinkingText = false;
+
+    if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') {
+        return { hasStopBtn, hasApprovalBtn, hasErrorAlert, hasSpinner, hasToolActivity, hasThinkingText };
+    }
+
+    const composerCard = typeof resolveComposerCard === 'function' ? resolveComposerCard(null) : null;
+    const buttons = document.querySelectorAll('button, [role="button"]');
+    const limit = Math.min(buttons.length, 240);
+    for (let i = 0; i < limit; i++) {
+        const btn = buttons[i];
+        if (!btn || isPulseIgnoredNode(btn) || !isPulseElVisible(btn)) continue;
+        if (btn.disabled || (typeof btn.getAttribute === 'function' && btn.getAttribute('aria-disabled') === 'true')) continue;
+        if (btn.closest && btn.closest('nav, aside, header, [role="tablist"], [role="menubar"], [role="dialog"]')) continue;
+        const inComposer = Boolean(composerCard && composerCard.contains && composerCard.contains(btn));
+        const signals = readButtonLabelSignals(btn);
+        for (let s = 0; s < signals.length; s++) {
+            const sig = signals[s];
+            if (PULSE_APPROVAL_BTN_RE.test(sig)) {
+                hasApprovalBtn = true;
+            } else if (PULSE_STOP_BTN_RE.test(sig) || (inComposer && (PULSE_COMPOSER_CANCEL_RE.test(sig) || /\b(?:stop|cancel|abort)\b/i.test(sig)))) {
+                hasStopBtn = true;
+            }
+        }
+    }
+
+    const alerts = document.querySelectorAll('[role="alert"]');
+    for (let i = 0; i < alerts.length; i++) {
+        const al = alerts[i];
+        if (!al || isPulseIgnoredNode(al) || !isPulseElVisible(al)) continue;
+        const t = (al.textContent || '').trim();
+        if (t && PULSE_ERROR_TEXT_RE.test(t)) {
+            hasErrorAlert = true;
+            break;
+        }
+    }
+
+    // Active conversation spinners, thinking rows, and file-reading / tool progress indicators
+    const convView = document.querySelector && document.querySelector('[data-testid="conversation-view"]');
+    const scope = (convView && isPulseElVisible(convView)) ? convView : document.body;
+    if (scope && typeof scope.querySelectorAll === 'function') {
+        const liveNodes = scope.querySelectorAll(
+            '.animate-spin, .animate-pulse, [role="progressbar"], [aria-busy="true"], [role="status"], ' +
+            '[data-testid*="tool"], [data-testid*="thinking"], [data-testid*="reasoning"], [data-status="running"], [data-state="running"]'
+        );
+        const slim = Math.min(liveNodes.length, 60);
+        for (let i = 0; i < slim; i++) {
+            const node = liveNodes[i];
+            if (!node || isPulseIgnoredNode(node) || !isPulseElVisible(node)) continue;
+            if (node.closest && node.closest('aside, nav, header, [role="dialog"]')) continue;
+
+            const cls = String(node.className || '');
+            const role = (node.getAttribute && node.getAttribute('role')) || '';
+            const busy = node.getAttribute && node.getAttribute('aria-busy') === 'true';
+            const stAttr = (node.getAttribute && (node.getAttribute('data-status') || node.getAttribute('data-state'))) || '';
+            const isSpinOrBusy = /\banimate-spin\b/.test(cls) || role === 'progressbar' || busy || stAttr === 'running';
+            if (isSpinOrBusy) hasSpinner = true;
+
+            const ctxEl = (node.parentElement && !isPulseIgnoredNode(node.parentElement)) ? node.parentElement : node;
+            const txt = String(ctxEl.textContent || node.textContent || '').slice(0, 160);
+            if (txt) {
+                if (PULSE_TOOL_TEXT_RE.test(txt)) {
+                    hasToolActivity = true;
+                } else if (PULSE_THINK_TEXT_RE.test(txt)) {
+                    hasThinkingText = true;
+                }
+            }
+        }
+    }
+
+    // Active selected chat row in sidebar marked running by sidebar-pulse
+    if (!hasStopBtn && !hasSpinner && document.querySelector) {
+        const activeRunningRow = document.querySelector(
+            '[data-agy-sidebar-beam="running"][aria-current="page"], ' +
+            '[data-agy-sidebar-beam="running"][aria-selected="true"], ' +
+            '[data-agy-sidebar-beam="running"][data-active="true"]'
+        );
+        if (activeRunningRow && isPulseElVisible(activeRunningRow)) {
+            hasSpinner = true;
+        }
+    }
+
+    return { hasStopBtn, hasApprovalBtn, hasErrorAlert, hasSpinner, hasToolActivity, hasThinkingText };
 }
 
 function detectAgentDomState() {
@@ -700,73 +827,26 @@ function detectAgentDomState() {
     const curState = agyPulseState.state;
     const heldMs = now - agyPulseState.stateChangedAt;
 
-    // 1. Live streaming check (native fade-in word spans bypass nav cooldown!)
-    const stream = evaluateLiveStream(now);
-    if (stream.isStreaming) {
-        return setNeuralPulseState('streaming', { tokPerSec: stream.tokPerSec });
-    }
-
-    if (now < agyPulseState.navCooldownUntil) {
+    if (isPulseSettingsOpen() || now < agyPulseState.navCooldownUntil) {
+        agyPulseState.streamTicks = [];
         if (curState !== 'idle') return setNeuralPulseState('idle');
         return 'idle';
     }
 
-    let hasStopBtn = false;
-    let hasApprovalBtn = false;
-    let hasErrorAlert = false;
+    const sig = detectActiveChatSignals();
 
-    if (typeof document.querySelectorAll === 'function') {
-        const buttons = document.querySelectorAll('button, [role="button"]');
-        const limit = Math.min(buttons.length, 220);
-        for (let i = 0; i < limit; i++) {
-            const btn = buttons[i];
-            if (!btn || isPulseIgnoredNode(btn)) continue;
-            if (btn.disabled || (typeof btn.getAttribute === 'function' && btn.getAttribute('aria-disabled') === 'true')) continue;
-            if (btn.closest && btn.closest('nav, aside, header, [role="tablist"], [role="menubar"], [role="dialog"]')) continue;
-            const signals = readButtonLabelSignals(btn);
-            for (let s = 0; s < signals.length; s++) {
-                const sig = signals[s];
-                if (PULSE_STOP_BTN_RE.test(sig)) {
-                    hasStopBtn = true;
-                } else if (PULSE_APPROVAL_BTN_RE.test(sig)) {
-                    hasApprovalBtn = true;
-                }
-            }
-        }
-
-        const alerts = document.querySelectorAll('[role="alert"]');
-        for (let i = 0; i < alerts.length; i++) {
-            const al = alerts[i];
-            if (!al || isPulseIgnoredNode(al)) continue;
-            const t = (al.textContent || '').trim();
-            if (t && PULSE_ERROR_TEXT_RE.test(t)) {
-                hasErrorAlert = true;
-                break;
-            }
-        }
-    }
-
-    if (hasApprovalBtn || hasErrorAlert) {
+    if (sig.hasApprovalBtn || sig.hasErrorAlert) {
         return setNeuralPulseState('attention');
     }
 
-    if (hasStopBtn) {
-        let hasToolStatus = false;
-        if (typeof document.querySelectorAll === 'function') {
-            const statusNodes = document.querySelectorAll('[role="status"], [data-testid*="tool"], [aria-busy="true"]');
-            const slim = Math.min(statusNodes.length, 40);
-            for (let i = 0; i < slim; i++) {
-                const node = statusNodes[i];
-                if (!node || isPulseIgnoredNode(node)) continue;
-                const txt = (node.textContent || '').slice(0, 140);
-                if (PULSE_TOOL_TEXT_RE.test(txt)) {
-                    hasToolStatus = true;
-                    break;
-                }
-            }
+    const isActiveRun = sig.hasStopBtn || sig.hasSpinner;
+    if (isActiveRun) {
+        const stream = evaluateLiveStream(now);
+        if (stream.isStreaming) {
+            return setNeuralPulseState('streaming', { tokPerSec: stream.tokPerSec });
         }
 
-        if (hasToolStatus) {
+        if (sig.hasToolActivity) {
             if (curState === 'streaming' && heldMs < PULSE_HYSTERESIS_HOLD_MS) return curState;
             return setNeuralPulseState('tool');
         }
@@ -776,7 +856,8 @@ function detectAgentDomState() {
         return setNeuralPulseState('thinking');
     }
 
-    if (curState !== 'idle' && now - agyPulseState.lastActiveAt >= 1400) {
+    agyPulseState.streamTicks = [];
+    if (curState !== 'idle' && now - agyPulseState.lastActiveAt >= 900) {
         return setNeuralPulseState('idle');
     }
 
@@ -892,10 +973,13 @@ function syncNeuralPulseState(enabled) {
 
     agyPulseState.onNavClick = (ev) => {
         const t = ev && ev.target;
-        if (!t || !t.closest || isPulseIgnoredNode(t)) return;
-        if (t.closest('aside, nav, [role="tree"], [role="tablist"], [role="tab"], [role="listitem"]')) {
+        if (!t || !t.closest) return;
+        if (t.closest('aside, nav, [role="tree"], [role="tablist"], [role="tab"], [role="listitem"], [data-testid="settings-sidebar"], [data-testid^="settings-nav-item-"], [data-agy-native-settings="1"]')) {
             agyPulseState.navCooldownUntil = Date.now() + PULSE_NAV_COOLDOWN_MS;
             agyPulseState.streamTicks = [];
+            if (agyPulseState.state !== 'idle' && !agyPulseState.manualOverride) {
+                setNeuralPulseState('idle');
+            }
         }
     };
     document.addEventListener('click', agyPulseState.onNavClick, true);
@@ -904,6 +988,11 @@ function syncNeuralPulseState(enabled) {
         agyPulseState.observer = new MutationObserver((mutations) => {
             if (!agyPulseState.enabled || agyPulseState.manualOverride) return;
             const now = Date.now();
+            if (isPulseSettingsOpen()) {
+                agyPulseState.streamTicks = [];
+                if (agyPulseState.state !== 'idle') setNeuralPulseState('idle');
+                return;
+            }
             let nativeFadeChars = 0;
             let fallbackChars = 0;
             let mountedHistoryTurns = 0;
@@ -923,41 +1012,44 @@ function syncNeuralPulseState(enabled) {
                     for (let j = 0; j < m.addedNodes.length; j++) {
                         const n = m.addedNodes[j];
                         if (!n || isPulseIgnoredNode(n)) continue;
-                        // 1. Ground-truth Antigravity 2.0 streamed word spans (<span style="animation: fade-in ...">)
-                        if (n.nodeType === 1 && hasFadeInWordSpan(n)) {
-                            const txt = n.textContent || '';
-                            nativeFadeChars += Math.max(4, txt.length);
-                            continue;
-                        }
-                        // 2. Detect bulk chat history mount (project/conversation switch)
+                        // 1. Check bulk chat history / conversation mount FIRST so chat switching NEVER triggers streaming
                         if (n.nodeType === 1 && isHistoryContainerMount(n)) {
                             mountedHistoryTurns++;
                             continue;
                         }
-                        // 3. Fallback incremental streaming inside an already-mounted agent response (e.g. code blocks)
-                        if (targetInAgent) {
-                            const txt = n.textContent || '';
-                            if (txt.length > 0) fallbackChars += txt.length;
+                        if (!targetInAgent) continue;
+                        // 2. Ground-truth Antigravity 2.0 streamed word spans strictly inside an already-mounted agent response
+                        if (n.nodeType === 1 && hasFadeInWordSpan(n)) {
+                            const txt = (n.textContent || '').trim();
+                            if (txt.length > 0 && txt.length <= 80) {
+                                nativeFadeChars += Math.max(4, txt.length);
+                            }
+                            continue;
                         }
+                        // 3. Fallback incremental streaming inside an already-mounted agent response (e.g. code blocks)
+                        const txt = n.textContent || '';
+                        if (txt.length > 0 && txt.length <= 160) fallbackChars += txt.length;
                     }
                 }
             }
 
-            // Native fade-in word spans ALWAYS indicate live AI streaming!
+            // Mounting conversation turns = switching projects/chats -> cooldown & drop to idle
+            if (mountedHistoryTurns >= 1) {
+                agyPulseState.navCooldownUntil = now + PULSE_NAV_COOLDOWN_MS;
+                agyPulseState.streamTicks = [];
+                if (agyPulseState.state !== 'idle') setNeuralPulseState('idle');
+                return;
+            }
+
+            if (now < agyPulseState.navCooldownUntil) return;
+
             if (nativeFadeChars > 0) {
                 recordStreamTick(nativeFadeChars, now, true);
                 detectAgentDomState();
                 return;
             }
 
-            // Mounting entire conversation turns = switching projects/chats -> cooldown & ignore
-            if (mountedHistoryTurns >= 2) {
-                agyPulseState.navCooldownUntil = now + 900;
-                agyPulseState.streamTicks = [];
-                return;
-            }
-
-            if (fallbackChars > 0 && now >= agyPulseState.navCooldownUntil) {
+            if (fallbackChars > 0) {
                 recordStreamTick(fallbackChars, now, false);
             }
             if (sawRelevant) {
@@ -977,10 +1069,8 @@ function syncNeuralPulseState(enabled) {
     agyPulseState.tickTimer = setInterval(() => {
         if (!agyPulseState.enabled || agyPulseState.manualOverride) return;
         if (typeof document !== 'undefined' && document.hidden) return;
-        if (agyPulseState.state !== 'idle') {
-            detectAgentDomState();
-        }
-    }, 650);
+        detectAgentDomState();
+    }, 750);
 
     if (isTop) updatePulseDom();
 }

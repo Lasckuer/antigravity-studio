@@ -1212,59 +1212,88 @@ function buildAppearanceTabSections(cfg, isRu) {
         isRu ? 'Темы и фон' : 'Themes & Backdrop'
     );
 
-    const themeGrid = document.createElement('div');
-    themeGrid.className = 'agy-ns-theme-grid';
     const themeIds = typeof AGY_THEME_PRESETS !== 'undefined'
         ? Object.keys(AGY_THEME_PRESETS)
         : ['default', 'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night', 'warm-paper', 'frost-light'];
-    for (let i = 0; i < themeIds.length; i++) {
-        const tid = themeIds[i];
-        const preset = typeof getThemePreset === 'function'
-            ? getThemePreset(tid)
-            : { id: tid, label: tid, labelEn: tid, hint: '', hintEn: '', preview: ['#0c0d10', '#1a1c23', '#8ab4f8'] };
-        const cardBtn = document.createElement('button');
-        cardBtn.type = 'button';
-        cardBtn.className = 'agy-ns-theme-card';
-        cardBtn.setAttribute('data-active', (cfg.theme || 'default') === tid ? '1' : '0');
-        cardBtn.setAttribute('data-agy-ns-theme', tid);
 
-        const dots = document.createElement('span');
-        dots.className = 'agy-ns-dots';
-        const cols = preset.preview || ['#0c0d10', '#1a1c23', '#8ab4f8'];
-        for (let c = 0; c < cols.length; c++) {
-            const dot = document.createElement('span');
-            dot.className = 'agy-ns-dot';
-            dot.style.background = cols[c];
-            dots.appendChild(dot);
+    const buildThemeGrid = (ids) => {
+        const grid = document.createElement('div');
+        grid.className = 'agy-ns-theme-grid';
+        for (let i = 0; i < ids.length; i++) {
+            const tid = ids[i];
+            const preset = typeof getThemePreset === 'function'
+                ? getThemePreset(tid)
+                : { id: tid, label: tid, labelEn: tid, hint: '', hintEn: '', preview: ['#0c0d10', '#1a1c23', '#8ab4f8'] };
+            const cardBtn = document.createElement('button');
+            cardBtn.type = 'button';
+            cardBtn.className = 'agy-ns-theme-card';
+            cardBtn.setAttribute('data-active', (cfg.theme || 'default') === tid ? '1' : '0');
+            cardBtn.setAttribute('data-agy-ns-theme', tid);
+
+            const dots = document.createElement('span');
+            dots.className = 'agy-ns-dots';
+            const cols = preset.preview || ['#0c0d10', '#1a1c23', '#8ab4f8'];
+            for (let c = 0; c < cols.length; c++) {
+                const dot = document.createElement('span');
+                dot.className = 'agy-ns-dot';
+                dot.style.background = cols[c];
+                dots.appendChild(dot);
+            }
+            const meta = document.createElement('span');
+            meta.className = 'agy-ns-card-meta';
+            const nm = document.createElement('span');
+            nm.className = 'agy-ns-card-name';
+            nm.textContent = isRu ? preset.label : (preset.labelEn || preset.label);
+            const ht = document.createElement('span');
+            ht.className = 'agy-ns-card-hint';
+            ht.textContent = isRu ? preset.hint : (preset.hintEn || preset.hint);
+            meta.appendChild(nm);
+            meta.appendChild(ht);
+
+            cardBtn.appendChild(dots);
+            cardBtn.appendChild(meta);
+            cardBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (typeof applyThemePresetBundle === 'function') {
+                    applyThemePresetBundle(tid);
+                } else {
+                    updateAgySettings({ theme: tid }, true);
+                }
+            });
+            grid.appendChild(cardBtn);
         }
-        const meta = document.createElement('span');
-        meta.className = 'agy-ns-card-meta';
-        const nm = document.createElement('span');
-        nm.className = 'agy-ns-card-name';
-        nm.textContent = isRu ? preset.label : (preset.labelEn || preset.label);
-        const ht = document.createElement('span');
-        ht.className = 'agy-ns-card-hint';
-        ht.textContent = isRu ? preset.hint : (preset.hintEn || preset.hint);
-        meta.appendChild(nm);
-        meta.appendChild(ht);
+        return grid;
+    };
 
-        cardBtn.appendChild(dots);
-        cardBtn.appendChild(meta);
-        cardBtn.addEventListener('click', (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            updateAgySettings({ theme: tid }, true);
-        });
-        themeGrid.appendChild(cardBtn);
-    }
-    const themeGridRow = makeNativeRow(
-        isRu ? 'Палитра темы' : 'Theme preset',
-        isRu ? '13 светлых, тёмных и стеклянных палитр (Liquid Glass, Vesper, Kanagawa, Catppuccin, Rosé Pine, Tokyo Night)' : '13 dark, glass, and daylight palettes (Liquid Glass, Vesper, Kanagawa, Catppuccin, Rosé Pine, Tokyo Night)',
+    const darkIds = themeIds.filter((id) => {
+        const p = typeof getThemePreset === 'function' ? getThemePreset(id) : null;
+        return !p || !p.isLight;
+    });
+    const lightIds = themeIds.filter((id) => {
+        const p = typeof getThemePreset === 'function' ? getThemePreset(id) : null;
+        return Boolean(p && p.isLight);
+    });
+
+    const darkRow = makeNativeRow(
+        isRu ? 'Тёмные и стеклянные темы' : 'Dark & Glass themes',
+        isRu ? 'Полная перекраска сайдбара, чата, карточек, текста и синтаксиса кода' : 'Full UI recoloring across sidebar, chat, cards, text, and code syntax',
         null,
         'agy-ns-row-col'
     );
-    themeGridRow.appendChild(themeGrid);
-    themeSec.card.appendChild(themeGridRow);
+    darkRow.appendChild(buildThemeGrid(darkIds));
+    themeSec.card.appendChild(darkRow);
+
+    if (lightIds.length > 0) {
+        const lightRow = makeNativeRow(
+            isRu ? 'Светлые темы' : 'Light themes',
+            isRu ? '5 дневных палитр: Warm Paper, Frost Light, Catppuccin Latte, Rosé Pine Dawn, Kanagawa Lotus' : '5 daylight palettes: Warm Paper, Frost Light, Catppuccin Latte, Rosé Pine Dawn, Kanagawa Lotus',
+            null,
+            'agy-ns-row-col'
+        );
+        lightRow.appendChild(buildThemeGrid(lightIds));
+        themeSec.card.appendChild(lightRow);
+    }
 
     const swatchWrap = document.createElement('div');
     swatchWrap.className = 'agy-ns-swatches';

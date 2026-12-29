@@ -88,38 +88,64 @@ const AGY_THEME_PRESETS = Object.freeze({
         border: 'rgba(255, 255, 255, 0.12)',
         panelBg: 'rgba(20, 22, 28, 0.90)',
         tint: 'transparent',
-        preview: ['#0d0e12', '#1a1c23', '#8ab4f8']
+        preview: ['#0d0e12', '#1a1c23', '#8ab4f8'],
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'none', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
     }),
     'liquid-glass': Object.freeze({
         id: 'liquid-glass',
         label: 'Liquid Glass',
         labelEn: 'Liquid Glass',
-        hint: 'Рефракция и блики',
+        hint: 'Рефракция и призма',
         hintEn: 'Refractive glass',
         isGlass: true,
-        bg: '#070a13',
+        bg: '#070b15',
+        sidebar: 'rgba(10, 15, 28, 0.62)',
+        sidebarSec: 'rgba(56, 189, 248, 0.14)',
+        card: 'rgba(18, 25, 44, 0.56)',
+        secondary: 'rgba(148, 184, 255, 0.11)',
         surface: 'rgba(18, 25, 42, 0.56)',
         surfaceSolid: '#121a2d',
         border: 'rgba(255, 255, 255, 0.20)',
         panelBg: 'rgba(14, 20, 35, 0.68)',
-        codeBg: 'rgba(10, 15, 27, 0.72)',
-        tint: 'radial-gradient(ellipse 75% 50% at 18% -8%, rgba(56, 189, 248, 0.18), transparent 62%), radial-gradient(ellipse 68% 48% at 86% 106%, rgba(167, 139, 250, 0.17), transparent 64%), radial-gradient(ellipse 60% 40% at 50% 45%, rgba(52, 211, 153, 0.05), transparent 70%)',
-        preview: ['#070a13', '#38bdf8', '#c4b5fd']
+        text: '#edf4ff',
+        textMuted: '#94a7c6',
+        primary: '#38bdf8',
+        primaryFg: '#06101c',
+        codeBg: 'rgba(9, 14, 26, 0.74)',
+        fontUi: '"Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif',
+        fontCode: '"Geist Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace',
+        syntax: { kw: '#c4b5fd', str: '#6ee7b7', fn: '#7dd3fc', num: '#fcd34d', cmt: '#64748b' },
+        tint: 'radial-gradient(ellipse 75% 50% at 18% -8%, rgba(56, 189, 248, 0.20), transparent 62%), radial-gradient(ellipse 68% 48% at 86% 106%, rgba(167, 139, 250, 0.19), transparent 64%), radial-gradient(ellipse 60% 40% at 50% 45%, rgba(52, 211, 153, 0.06), transparent 70%)',
+        preview: ['#070a13', '#38bdf8', '#c4b5fd'],
+        bundle: Object.freeze({ accent: 'cyan', wallpaper: 'prism-waves', wallpaperOpacity: '50', specularGlass: true, crtBloom: 'off', composerGlow: true })
     }),
     vesper: Object.freeze({
         id: 'vesper',
         label: 'Vesper',
         labelEn: 'Vesper',
-        hint: 'Уголь и шампань',
-        hintEn: 'Pitch black & gold',
-        bg: '#101010',
-        surface: 'rgba(19, 19, 19, 0.90)',
+        hint: 'OLED уголь и золото',
+        hintEn: 'OLED pitch & gold',
+        bg: '#0b0b0b',
+        sidebar: '#111111',
+        sidebarSec: '#1e1b18',
+        card: '#161616',
+        secondary: '#221f1c',
+        surface: 'rgba(17, 17, 17, 0.94)',
         surfaceSolid: '#161616',
-        border: 'rgba(255, 199, 153, 0.15)',
-        panelBg: 'rgba(17, 17, 17, 0.94)',
-        codeBg: '#141414',
-        tint: 'radial-gradient(ellipse 72% 46% at 50% -14%, rgba(255, 199, 153, 0.09), transparent 68%)',
-        preview: ['#101010', '#ffc799', '#99ffe4']
+        border: 'rgba(255, 199, 153, 0.16)',
+        panelBg: 'rgba(16, 16, 16, 0.96)',
+        text: '#f3f1ed',
+        textMuted: '#9c958b',
+        primary: '#ffc799',
+        primaryFg: '#14110e',
+        codeBg: '#121212',
+        fontUi: '"Geist", "Bahnschrift", "Segoe UI Variable", system-ui, sans-serif',
+        fontHead: '"Cascadia Code", "Geist Mono", Consolas, monospace',
+        fontCode: '"Geist Mono", "Cascadia Code", Consolas, monospace',
+        syntax: { kw: '#ffc799', str: '#99ffe4', fn: '#ffd7b5', num: '#ffae66', cmt: '#6b6560' },
+        tint: 'radial-gradient(ellipse 72% 46% at 50% -14%, rgba(255, 199, 153, 0.11), transparent 68%)',
+        preview: ['#0b0b0b', '#ffc799', '#99ffe4'],
+        bundle: Object.freeze({ accent: 'amber', wallpaper: 'optical-prism', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
     }),
     kanagawa: Object.freeze({
         id: 'kanagawa',
@@ -128,13 +154,26 @@ const AGY_THEME_PRESETS = Object.freeze({
         hint: 'Японская тушь',
         hintEn: 'Sumi-ink & wave',
         bg: '#1f1f28',
-        surface: 'rgba(31, 31, 40, 0.88)',
+        sidebar: '#16161d',
+        sidebarSec: '#2a2a37',
+        card: '#252532',
+        secondary: '#363646',
+        surface: 'rgba(22, 22, 29, 0.92)',
         surfaceSolid: '#2a2a37',
         border: 'rgba(220, 215, 186, 0.15)',
-        panelBg: 'rgba(26, 26, 35, 0.93)',
+        panelBg: 'rgba(26, 26, 35, 0.95)',
+        text: '#dcd7ba',
+        textMuted: '#938aa9',
+        primary: '#7e9cd8',
+        primaryFg: '#16161d',
         codeBg: '#16161d',
-        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(126, 156, 216, 0.14), transparent 68%)',
-        preview: ['#1f1f28', '#7e9cd8', '#d27e99']
+        fontUi: '"IBM Plex Sans", "Segoe UI", system-ui, sans-serif',
+        fontHead: 'Georgia, Cambria, "Times New Roman", serif',
+        fontCode: '"JetBrains Mono", "Cascadia Mono", Consolas, monospace',
+        syntax: { kw: '#957fb8', str: '#98bb6c', fn: '#7e9cd8', num: '#d27e99', cmt: '#727169' },
+        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(126, 156, 216, 0.16), transparent 68%)',
+        preview: ['#1f1f28', '#7e9cd8', '#d27e99'],
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'deep-nebula', wallpaperOpacity: '50', specularGlass: false, crtBloom: 'off', composerGlow: false })
     }),
     'catppuccin-mocha': Object.freeze({
         id: 'catppuccin-mocha',
@@ -143,13 +182,25 @@ const AGY_THEME_PRESETS = Object.freeze({
         hint: 'Бархатная пастель',
         hintEn: 'Velvet pastel',
         bg: '#1e1e2e',
-        surface: 'rgba(30, 30, 46, 0.86)',
+        sidebar: '#181825',
+        sidebarSec: '#313244',
+        card: '#262639',
+        secondary: '#313244',
+        surface: 'rgba(24, 24, 37, 0.92)',
         surfaceSolid: '#29293e',
-        border: 'rgba(203, 166, 247, 0.18)',
-        panelBg: 'rgba(24, 24, 37, 0.92)',
+        border: 'rgba(203, 166, 247, 0.19)',
+        panelBg: 'rgba(24, 24, 37, 0.95)',
+        text: '#cdd6f4',
+        textMuted: '#a6adc8',
+        primary: '#cba6f7',
+        primaryFg: '#11111b',
         codeBg: '#181825',
-        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(203, 166, 247, 0.14), transparent 68%)',
-        preview: ['#1e1e2e', '#cba6f7', '#89b4fa']
+        fontUi: '"Inter", "Trebuchet MS", "Segoe UI", sans-serif',
+        fontCode: '"Fira Code", "Cascadia Code", Consolas, monospace',
+        syntax: { kw: '#cba6f7', str: '#a6e3a1', fn: '#89b4fa', num: '#fab387', cmt: '#6c7086' },
+        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(203, 166, 247, 0.16), transparent 68%)',
+        preview: ['#1e1e2e', '#cba6f7', '#89b4fa'],
+        bundle: Object.freeze({ accent: 'violet', wallpaper: 'prism-waves', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
     }),
     'rose-pine': Object.freeze({
         id: 'rose-pine',
@@ -158,84 +209,163 @@ const AGY_THEME_PRESETS = Object.freeze({
         hint: 'Сумерки и роза',
         hintEn: 'Soho twilight',
         bg: '#191724',
-        surface: 'rgba(31, 29, 46, 0.86)',
+        sidebar: '#14121d',
+        sidebarSec: '#26233a',
+        card: '#211f32',
+        secondary: '#2d2942',
+        surface: 'rgba(25, 23, 36, 0.92)',
         surfaceSolid: '#26233a',
-        border: 'rgba(235, 188, 186, 0.18)',
-        panelBg: 'rgba(25, 23, 36, 0.92)',
+        border: 'rgba(235, 188, 186, 0.19)',
+        panelBg: 'rgba(25, 23, 36, 0.95)',
+        text: '#e0def4',
+        textMuted: '#908caa',
+        primary: '#ebbcba',
+        primaryFg: '#191724',
         codeBg: '#1f1d2e',
-        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(235, 188, 186, 0.14), transparent 68%)',
-        preview: ['#191724', '#ebbcba', '#c4a7e7']
+        fontUi: '"Inter", "Calibri", "Segoe UI", sans-serif',
+        fontHead: '"Palatino Linotype", Georgia, serif',
+        fontCode: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
+        syntax: { kw: '#31748f', str: '#f6c177', fn: '#ebbcba', num: '#c4a7e7', cmt: '#6e6a86' },
+        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(235, 188, 186, 0.16), transparent 68%)',
+        preview: ['#191724', '#ebbcba', '#c4a7e7'],
+        bundle: Object.freeze({ accent: 'rose', wallpaper: 'deep-nebula', wallpaperOpacity: '50', specularGlass: false, crtBloom: 'off', composerGlow: false })
     }),
     'tokyo-night': Object.freeze({
         id: 'tokyo-night',
         label: 'Tokyo Night',
         labelEn: 'Tokyo Night',
-        hint: 'Ночной индиго',
-        hintEn: 'Midnight neon',
+        hint: 'Ночной неон и сетка',
+        hintEn: 'Midnight neon grid',
         bg: '#1a1b26',
-        surface: 'rgba(26, 27, 38, 0.86)',
+        sidebar: '#13141c',
+        sidebarSec: '#28304a',
+        card: '#222536',
+        secondary: '#292e42',
+        surface: 'rgba(19, 20, 28, 0.92)',
         surfaceSolid: '#24283b',
-        border: 'rgba(122, 162, 247, 0.19)',
-        panelBg: 'rgba(22, 22, 30, 0.93)',
+        border: 'rgba(122, 162, 247, 0.21)',
+        panelBg: 'rgba(22, 22, 30, 0.95)',
+        text: '#c0caf5',
+        textMuted: '#7884ad',
+        primary: '#7aa2f7',
+        primaryFg: '#15161e',
         codeBg: '#16161e',
-        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(122, 162, 247, 0.16), transparent 68%)',
-        preview: ['#1a1b26', '#7aa2f7', '#bb9af7']
+        fontUi: '"Geist", "Segoe UI Variable", "Segoe UI", sans-serif',
+        fontHead: '"Bahnschrift", "Segoe UI", sans-serif',
+        fontCode: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
+        syntax: { kw: '#bb9af7', str: '#9ece6a', fn: '#7aa2f7', num: '#ff9e64', cmt: '#565f89' },
+        tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(122, 162, 247, 0.18), transparent 68%)',
+        preview: ['#1a1b26', '#7aa2f7', '#bb9af7'],
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'synth-grid', wallpaperOpacity: '50', specularGlass: true, crtBloom: 'neon-bloom', composerGlow: true })
     }),
     'obsidian-glass': Object.freeze({
         id: 'obsidian-glass',
         label: 'Obsidian Glass',
         labelEn: 'Obsidian Glass',
-        hint: 'Матовое стекло',
-        hintEn: 'Frosted glass',
+        hint: 'Графит и эфир',
+        hintEn: 'Graphite & cipher',
         bg: '#08090d',
-        surface: 'rgba(17, 19, 27, 0.74)',
+        sidebar: 'rgba(13, 15, 22, 0.84)',
+        sidebarSec: 'rgba(255, 255, 255, 0.09)',
+        card: 'rgba(19, 22, 30, 0.78)',
+        secondary: 'rgba(255, 255, 255, 0.075)',
+        surface: 'rgba(17, 19, 27, 0.78)',
         surfaceSolid: '#11131b',
-        border: 'rgba(255, 255, 255, 0.13)',
-        panelBg: 'rgba(14, 16, 23, 0.78)',
-        tint: 'radial-gradient(ellipse 80% 50% at 50% -15%, rgba(255, 255, 255, 0.055), transparent 65%)',
-        preview: ['#08090d', '#191c27', '#cbd5e1']
+        border: 'rgba(255, 255, 255, 0.14)',
+        panelBg: 'rgba(14, 16, 23, 0.86)',
+        text: '#eef1f6',
+        textMuted: '#8d96a8',
+        primary: '#e2e8f0',
+        primaryFg: '#0b0c10',
+        codeBg: '#0e1017',
+        fontUi: '"Inter", "Segoe UI Variable", system-ui, sans-serif',
+        fontCode: '"Geist Mono", "Cascadia Code", Consolas, monospace',
+        tint: 'radial-gradient(ellipse 80% 50% at 50% -15%, rgba(255, 255, 255, 0.07), transparent 65%)',
+        preview: ['#08090d', '#191c27', '#cbd5e1'],
+        bundle: Object.freeze({ accent: 'cyan', wallpaper: 'aether-cipher', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
     }),
     'midnight-nebula': Object.freeze({
         id: 'midnight-nebula',
         label: 'Midnight Nebula',
         labelEn: 'Midnight Nebula',
-        hint: 'Космос и неон',
-        hintEn: 'Deep space',
-        bg: '#070a15',
-        surface: 'rgba(15, 20, 38, 0.78)',
+        hint: 'Космос и гиперпрыжок',
+        hintEn: 'Space & AI warp',
+        bg: '#090c1c',
+        sidebar: '#0c1128',
+        sidebarSec: '#1e2452',
+        card: '#131936',
+        secondary: '#1d254c',
+        surface: 'rgba(15, 20, 42, 0.86)',
         surfaceSolid: '#0f1426',
-        border: 'rgba(154, 172, 255, 0.18)',
-        panelBg: 'rgba(12, 17, 34, 0.82)',
-        tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(124, 58, 237, 0.17), transparent 68%)',
-        preview: ['#070a15', '#161e3c', '#a78bfa']
+        border: 'rgba(167, 139, 250, 0.22)',
+        panelBg: 'rgba(12, 17, 36, 0.92)',
+        text: '#e8ecff',
+        textMuted: '#8f9bc7',
+        primary: '#a78bfa',
+        primaryFg: '#090c1c',
+        codeBg: '#0b1024',
+        fontUi: '"Geist", "Bahnschrift", "Segoe UI", sans-serif',
+        fontCode: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
+        syntax: { kw: '#c084fc', str: '#67e8f9', fn: '#93c5fd', num: '#f472b6', cmt: '#6371a0' },
+        tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(124, 58, 237, 0.22), transparent 68%)',
+        preview: ['#070a15', '#161e3c', '#a78bfa'],
+        bundle: Object.freeze({ accent: 'violet', wallpaper: 'hyperspace-warp', wallpaperOpacity: '50', specularGlass: true, crtBloom: 'neon-bloom', composerGlow: true })
     }),
     'emerald-terminal': Object.freeze({
         id: 'emerald-terminal',
         label: 'Emerald Dark',
         labelEn: 'Emerald Dark',
-        hint: 'Изумрудный',
-        hintEn: 'Emerald glow',
-        bg: '#060f0c',
-        surface: 'rgba(11, 24, 20, 0.80)',
+        hint: 'Матрица и CRT',
+        hintEn: 'Matrix & CRT',
+        bg: '#06110d',
+        sidebar: '#040c09',
+        sidebarSec: '#102b22',
+        card: '#0b1e18',
+        secondary: '#132e25',
+        surface: 'rgba(10, 24, 19, 0.90)',
         surfaceSolid: '#0b1814',
-        border: 'rgba(52, 211, 153, 0.18)',
-        panelBg: 'rgba(9, 20, 17, 0.83)',
-        tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(16, 185, 129, 0.13), transparent 68%)',
-        preview: ['#060f0c', '#10261f', '#34d399']
+        border: 'rgba(52, 211, 153, 0.22)',
+        panelBg: 'rgba(8, 21, 17, 0.94)',
+        text: '#dff6ec',
+        textMuted: '#7cb5a0',
+        primary: '#34d399',
+        primaryFg: '#04120c',
+        codeBg: '#050e0b',
+        fontUi: '"IBM Plex Sans", "Cascadia Mono", "Segoe UI", sans-serif',
+        fontHead: '"Cascadia Code", Consolas, monospace',
+        fontCode: '"Cascadia Code", "Fira Code", Consolas, monospace',
+        syntax: { kw: '#34d399', str: '#a7f3d0', fn: '#67e8f9', num: '#fde68a', cmt: '#4d7c6b' },
+        tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(16, 185, 129, 0.18), transparent 68%)',
+        preview: ['#060f0c', '#10261f', '#34d399'],
+        bundle: Object.freeze({ accent: 'emerald', wallpaper: 'neural-matrix', wallpaperOpacity: '50', specularGlass: false, crtBloom: 'crt-retro', composerGlow: false })
     }),
     'warm-night': Object.freeze({
         id: 'warm-night',
         label: 'Warm Night',
         labelEn: 'Warm Night',
-        hint: 'Тёплый ночной',
-        hintEn: 'Warm amber',
-        bg: '#120f0c',
-        surface: 'rgba(28, 23, 19, 0.82)',
+        hint: 'Эспрессо и янтарь',
+        hintEn: 'Espresso amber',
+        bg: '#15100c',
+        sidebar: '#100c09',
+        sidebarSec: '#2a2016',
+        card: '#201913',
+        secondary: '#2d231a',
+        surface: 'rgba(26, 20, 15, 0.92)',
         surfaceSolid: '#1c1713',
-        border: 'rgba(251, 191, 36, 0.16)',
-        panelBg: 'rgba(24, 19, 16, 0.85)',
-        tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.11), transparent 68%)',
-        preview: ['#120f0c', '#261f18', '#fbbf24']
+        border: 'rgba(251, 191, 36, 0.20)',
+        panelBg: 'rgba(24, 18, 14, 0.95)',
+        text: '#f3eadb',
+        textMuted: '#b09a82',
+        primary: '#fbbf24',
+        primaryFg: '#1a120a',
+        codeBg: '#120e0a',
+        fontUi: '"IBM Plex Sans", "Segoe UI", sans-serif',
+        fontHead: 'Cambria, Georgia, serif',
+        fontCode: '"Fira Code", "Cascadia Code", Consolas, monospace',
+        syntax: { kw: '#fbbf24', str: '#a3e635', fn: '#fdba74', num: '#fb7185', cmt: '#7d6b57' },
+        tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.16), transparent 68%)',
+        preview: ['#120f0c', '#261f18', '#fbbf24'],
+        bundle: Object.freeze({ accent: 'amber', wallpaper: 'aether-cipher', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
     }),
     'warm-paper': Object.freeze({
         id: 'warm-paper',
@@ -251,16 +381,21 @@ const AGY_THEME_PRESETS = Object.freeze({
         panelBg: 'rgba(250, 246, 239, 0.96)',
         text: '#231f1a',
         textMuted: '#5f5549',
+        primary: '#b45309',
         codeBg: '#eae2d2',
-        lightFilter: 'invert(0.925) hue-rotate(180deg) sepia(0.16) saturate(1.06) brightness(1.03) contrast(0.97)',
-        tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(217, 119, 6, 0.07), transparent 68%)',
-        preview: ['#f4efe4', '#e8dfd0', '#b45309']
+        fontUi: '"IBM Plex Sans", "Segoe UI", sans-serif',
+        fontHead: 'Georgia, Cambria, serif',
+        fontCode: '"JetBrains Mono", Consolas, monospace',
+        lightFilter: 'invert(0.925) hue-rotate(180deg) sepia(0.18) saturate(1.06) brightness(1.03) contrast(0.97)',
+        tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(217, 119, 6, 0.09), transparent 68%)',
+        preview: ['#f4efe4', '#e8dfd0', '#b45309'],
+        bundle: Object.freeze({ accent: 'amber', wallpaper: 'aether-cipher', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
     }),
     'frost-light': Object.freeze({
         id: 'frost-light',
         label: 'Frost Light',
         labelEn: 'Frost Light',
-        hint: 'Светлое стекло',
+        hint: 'Ледяной белый',
         hintEn: 'Frosted daylight',
         isLight: true,
         bg: '#edf2f8',
@@ -270,10 +405,85 @@ const AGY_THEME_PRESETS = Object.freeze({
         panelBg: 'rgba(248, 250, 254, 0.96)',
         text: '#131b2b',
         textMuted: '#4c596e',
+        primary: '#2563eb',
         codeBg: '#e5ecf6',
-        lightFilter: 'invert(0.935) hue-rotate(180deg) saturate(1.12) brightness(1.04) contrast(0.98)',
-        tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(37, 99, 235, 0.08), transparent 68%)',
-        preview: ['#edf2f8', '#dfe8f4', '#2563eb']
+        fontUi: '"Inter", "Segoe UI Variable", "Segoe UI", sans-serif',
+        fontCode: '"Geist Mono", "Cascadia Code", Consolas, monospace',
+        lightFilter: 'invert(0.945) hue-rotate(180deg) saturate(1.12) brightness(1.04) contrast(0.98)',
+        tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(37, 99, 235, 0.09), transparent 68%)',
+        preview: ['#edf2f8', '#dfe8f4', '#2563eb'],
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'prism-waves', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
+    }),
+    'catppuccin-latte': Object.freeze({
+        id: 'catppuccin-latte',
+        label: 'Catppuccin Latte',
+        labelEn: 'Catppuccin Latte',
+        hint: 'Светлая пастель',
+        hintEn: 'Daylight pastel',
+        isLight: true,
+        bg: '#eff1f5',
+        surface: 'rgba(239, 241, 245, 0.94)',
+        surfaceSolid: '#e6e9ef',
+        border: 'rgba(114, 135, 253, 0.22)',
+        panelBg: 'rgba(244, 246, 250, 0.97)',
+        text: '#4c4f69',
+        textMuted: '#6c6f85',
+        primary: '#8839ef',
+        codeBg: '#e6e9ef',
+        fontUi: '"Inter", "Trebuchet MS", "Segoe UI", sans-serif',
+        fontCode: '"Fira Code", "Cascadia Code", Consolas, monospace',
+        lightFilter: 'invert(0.935) hue-rotate(192deg) saturate(1.18) brightness(1.04) contrast(0.97)',
+        tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(136, 57, 239, 0.10), transparent 68%)',
+        preview: ['#eff1f5', '#8839ef', '#1e66f5'],
+        bundle: Object.freeze({ accent: 'violet', wallpaper: 'prism-waves', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
+    }),
+    'rose-pine-dawn': Object.freeze({
+        id: 'rose-pine-dawn',
+        label: 'Rosé Pine Dawn',
+        labelEn: 'Rosé Pine Dawn',
+        hint: 'Утренний шёлк',
+        hintEn: 'Blush ivory',
+        isLight: true,
+        bg: '#faf4ed',
+        surface: 'rgba(255, 250, 243, 0.94)',
+        surfaceSolid: '#f2e9e1',
+        border: 'rgba(144, 122, 169, 0.22)',
+        panelBg: 'rgba(255, 250, 243, 0.97)',
+        text: '#575279',
+        textMuted: '#797593',
+        primary: '#d7827e',
+        codeBg: '#f2e9e1',
+        fontUi: '"Inter", "Calibri", "Segoe UI", sans-serif',
+        fontHead: '"Palatino Linotype", Georgia, serif',
+        fontCode: '"JetBrains Mono", Consolas, monospace',
+        lightFilter: 'invert(0.95) hue-rotate(168deg) sepia(0.14) saturate(1.08) brightness(1.05) contrast(0.96)',
+        tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(215, 130, 126, 0.12), transparent 68%)',
+        preview: ['#faf4ed', '#d7827e', '#907aa9'],
+        bundle: Object.freeze({ accent: 'rose', wallpaper: 'deep-nebula', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
+    }),
+    'kanagawa-lotus': Object.freeze({
+        id: 'kanagawa-lotus',
+        label: 'Kanagawa Lotus',
+        labelEn: 'Kanagawa Lotus',
+        hint: 'Рисовая бумага',
+        hintEn: 'Rice paper',
+        isLight: true,
+        bg: '#f2ecbc',
+        surface: 'rgba(242, 236, 188, 0.94)',
+        surfaceSolid: '#e7dba0',
+        border: 'rgba(84, 84, 100, 0.20)',
+        panelBg: 'rgba(246, 241, 206, 0.97)',
+        text: '#3c3836',
+        textMuted: '#665c54',
+        primary: '#4d699b',
+        codeBg: '#e5ddb0',
+        fontUi: '"IBM Plex Sans", "Segoe UI", sans-serif',
+        fontHead: 'Georgia, Cambria, serif',
+        fontCode: '"JetBrains Mono", Consolas, monospace',
+        lightFilter: 'invert(0.915) hue-rotate(180deg) sepia(0.28) saturate(1.12) brightness(1.04) contrast(0.96)',
+        tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(77, 105, 155, 0.10), transparent 68%)',
+        preview: ['#f2ecbc', '#4d699b', '#b35b79'],
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'optical-prism', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
     })
 });
 
@@ -432,6 +642,43 @@ function getAccentPalette(accentId) {
 
 function getThemePreset(themeId) {
     return AGY_THEME_PRESETS[themeId] || AGY_THEME_PRESETS.default;
+}
+
+function hexToRgbCsv(hex, fallback) {
+    if (typeof hex !== 'string') return fallback;
+    const clean = hex.trim().replace(/^#/, '');
+    if (clean.length !== 6) return fallback;
+    const n = parseInt(clean, 16);
+    if (Number.isNaN(n)) return fallback;
+    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+
+function resolveWallpaperPalette(accentId, themeId) {
+    const base = getAccentPalette(accentId);
+    const theme = getThemePreset(themeId);
+    if (!theme || theme.id === 'default' || !Array.isArray(theme.preview)) return base;
+    const p1 = theme.primary || theme.preview[1] || base.hex;
+    const p2 = theme.preview[2] || base.prismB;
+    const p3 = theme.preview[1] || base.prismC;
+    return {
+        id: `${base.id}-${theme.id}`,
+        hex: p1,
+        solid: p1,
+        rgb: hexToRgbCsv(p1, base.rgb),
+        glowRgb: hexToRgbCsv(p2, base.glowRgb),
+        prismB: p2,
+        prismC: p3
+    };
+}
+
+function applyThemePresetBundle(themeId) {
+    const preset = getThemePreset(themeId);
+    const b = preset && preset.bundle ? preset.bundle : null;
+    const patch = Object.assign({ theme: preset.id }, b || {});
+    if (typeof updateAgySettings === 'function') {
+        return updateAgySettings(patch, true);
+    }
+    return patch;
 }
 
 function isProtectedUiNode(el) {
@@ -741,27 +988,122 @@ function buildVisualThemeCss(cfg) {
     ];
 
     if (hasCustomTheme) {
+        const tBg = theme.bg;
+        const tSidebar = theme.sidebar || theme.surface;
+        const tSidebarSec = theme.sidebarSec || theme.surfaceSolid;
+        const tCard = theme.card || theme.surfaceSolid;
+        const tSec = theme.secondary || theme.surfaceSolid;
+        const tText = theme.text || '#e8eaed';
+        const tMuted = theme.textMuted || '#9aa0a6';
+        const tPrim = theme.primary || accent.hex;
+        const tPrimFg = theme.primaryFg || '#0b0e14';
+        const syn = theme.syntax || null;
+
         parts.push(`
+${!isLight ? `/* Full native Antigravity 2.x Tailwind/shadcn design token overrides (beats inline :root theme seeds) */
+:root,
+:root.dark,
+html[data-agy-theme],
+html[data-agy-theme] body,
+html[data-agy-theme] .dark,
+html[data-agy-theme] [data-theme] {
+    --background: ${tBg} !important;
+    --color-background: ${tBg} !important;
+    --foreground: ${tText} !important;
+    --color-foreground: ${tText} !important;
+    --card: ${tCard} !important;
+    --color-card: ${tCard} !important;
+    --card-foreground: ${tText} !important;
+    --color-card-foreground: ${tText} !important;
+    --popover: ${theme.panelBg} !important;
+    --color-popover: ${theme.panelBg} !important;
+    --popover-foreground: ${tText} !important;
+    --color-popover-foreground: ${tText} !important;
+    --primary: ${tPrim} !important;
+    --color-primary: ${tPrim} !important;
+    --primary-foreground: ${tPrimFg} !important;
+    --color-primary-foreground: ${tPrimFg} !important;
+    --secondary: ${tSec} !important;
+    --color-secondary: ${tSec} !important;
+    --secondary-foreground: ${tText} !important;
+    --color-secondary-foreground: ${tText} !important;
+    --muted: ${tSec} !important;
+    --color-muted: ${tSec} !important;
+    --muted-foreground: ${tMuted} !important;
+    --color-muted-foreground: ${tMuted} !important;
+    --accent: ${tSidebarSec} !important;
+    --color-accent: ${tSidebarSec} !important;
+    --accent-foreground: ${tText} !important;
+    --color-accent-foreground: ${tText} !important;
+    --border: ${theme.border} !important;
+    --color-border: ${theme.border} !important;
+    --card-border: ${theme.border} !important;
+    --color-card-border: ${theme.border} !important;
+    --input: ${theme.border} !important;
+    --color-input: ${theme.border} !important;
+    --ring: ${tPrim} !important;
+    --color-ring: ${tPrim} !important;
+    --sidebar: ${tSidebar} !important;
+    --color-sidebar: ${tSidebar} !important;
+    --sidebar-background: ${tSidebar} !important;
+    --color-sidebar-background: ${tSidebar} !important;
+    --sidebar-foreground: ${tText} !important;
+    --color-sidebar-foreground: ${tText} !important;
+    --sidebar-secondary: ${tSidebarSec} !important;
+    --color-sidebar-secondary: ${tSidebarSec} !important;
+    --sidebar-accent: ${tSidebarSec} !important;
+    --color-sidebar-accent: ${tSidebarSec} !important;
+    --sidebar-accent-foreground: ${tText} !important;
+    --color-sidebar-accent-foreground: ${tText} !important;
+    --sidebar-border: ${theme.border} !important;
+    --color-sidebar-border: ${theme.border} !important;
+    --link: ${tPrim} !important;
+    --code-foreground: ${tPrim} !important;
+}` : ''}
+${theme.fontUi && (!cfg.uiFont || cfg.uiFont === 'default') ? `
+body, button, input, textarea, [data-testid="agent-response"], [data-testid="user-message-content"], .prose {
+    font-family: ${theme.fontUi};
+}` : ''}${theme.fontHead && (!cfg.uiFont || cfg.uiFont === 'default') ? `
+h1, h2, h3, .agy-ns-section-title {
+    font-family: ${theme.fontHead};
+}` : ''}${theme.fontCode && (!cfg.codeFont || cfg.codeFont === 'default') ? `
+code, pre, .code-block {
+    font-family: ${theme.fontCode};
+}` : ''}
 html, body {
-    background-color: ${theme.bg} !important;
+    background-color: ${tBg} !important;
     background-image: ${theme.tint} !important;
-    ${isLight ? `color: ${theme.text || '#141923'} !important;` : ''}
+    color: ${tText} !important;
 }
 ${!isLight ? `aside, nav,
+[data-testid="settings-sidebar"],
 [role="dialog"]:not(#antigravity-studio-panel),
 [role="menu"],
 [role="listbox"] {
-    background-color: ${theme.surface} !important;
+    background-color: ${tSidebar} !important;
     backdrop-filter: blur(${hasLiquidGlass ? '24px' : '16px'}) saturate(${hasLiquidGlass ? '190%' : '140%'});
     border-color: ${theme.border} !important;
 }
-main {
+main,
+[data-testid="conversation-view"] {
     background-color: transparent !important;
+}
+.agy-card,
+.agy-ns-card,
+[data-testid="user-message-content"],
+[data-bubble-side="user"] {
+    background-color: ${tCard} !important;
+    border-color: ${theme.border} !important;
 }${theme.codeBg ? `
 pre {
     background-color: ${theme.codeBg} !important;
-    border-color: ${theme.border} !important;
-}` : ''}` : ''}
+    border: 1px solid ${theme.border} !important;
+}` : ''}${syn ? `
+pre .token.keyword, pre .token.tag, pre .token.selector { color: ${syn.kw} !important; }
+pre .token.string, pre .token.attr-value, pre .token.inserted { color: ${syn.str} !important; }
+pre .token.function, pre .token.class-name, pre .token.attr-name { color: ${syn.fn} !important; }
+pre .token.number, pre .token.boolean, pre .token.constant { color: ${syn.num} !important; }
+pre .token.comment, pre .token.prolog { color: ${syn.cmt} !important; }` : ''}` : ''}
 ::selection {
     background: rgba(${accent.rgb}, ${isLight ? '0.26' : '0.30'});
 }
@@ -1863,7 +2205,7 @@ function renderOpticalPrismFrame(nowMs) {
     if (!ctx) return;
     const w = agyWallpaperState.width || 1440;
     const h = agyWallpaperState.height || 810;
-    const pal = getAccentPalette(agyWallpaperState.accent);
+    const pal = resolveWallpaperPalette(agyWallpaperState.accent, agyWallpaperState.themeId);
     const t = ((nowMs || 0) - agyWallpaperState.startTs) * 0.001;
 
     ctx.clearRect(0, 0, w, h);
@@ -2004,7 +2346,7 @@ function renderAetherCipherFrame(nowMs) {
     const h = agyWallpaperState.height || 810;
     if (!ctx || !w || !h) return;
 
-    const pal = getAccentPalette(agyWallpaperState.accent);
+    const pal = resolveWallpaperPalette(agyWallpaperState.accent, agyWallpaperState.themeId);
     const isLight = Boolean(agyWallpaperState.isLight);
     const t = ((nowMs || 0) - (agyWallpaperState.startTs || 0)) * 0.001;
     const mxShift = agyWallpaperState.mouseActive ? ((agyWallpaperState.mouseX / w) - 0.5) * w * 0.05 : 0;
@@ -2262,18 +2604,18 @@ function renderHyperspaceWarpFrame(nowMs) {
     const dt = Math.min(0.08, Math.max(0.001, ((nowMs || 0) - prevTs) * 0.001));
     agyWallpaperState.warpLastTs = nowMs || 0;
 
-    const pal = getAccentPalette(agyWallpaperState.accent);
+    const pal = resolveWallpaperPalette(agyWallpaperState.accent, agyWallpaperState.themeId);
     const pulseOn = typeof agyPulseState !== 'undefined' && agyPulseState && agyPulseState.enabled;
     const aiState = pulseOn ? agyPulseState.state : 'idle';
     const tps = pulseOn ? (Number(agyPulseState.tokPerSec) || 0) : 0;
 
     let targetSpeed = 0.085;
-    if (aiState === 'thinking') targetSpeed = 0.36;
-    else if (aiState === 'streaming') targetSpeed = 1.15 + Math.min(1.45, tps / 52);
-    else if (aiState === 'tool') targetSpeed = 0.62;
-    else if (aiState === 'attention') targetSpeed = 0.15;
+    if (aiState === 'thinking') targetSpeed = 0.48;
+    else if (aiState === 'streaming') targetSpeed = 1.25 + Math.min(1.45, tps / 50);
+    else if (aiState === 'tool') targetSpeed = 0.78;
+    else if (aiState === 'attention') targetSpeed = 0.16;
 
-    const k = 1 - Math.exp(-dt * 2.5);
+    const k = 1 - Math.exp(-dt * 2.8);
     agyWallpaperState.warpSpeed += (targetSpeed - agyWallpaperState.warpSpeed) * k;
     agyWallpaperState.warpMixStream += ((aiState === 'streaming' ? 1 : 0) - agyWallpaperState.warpMixStream) * k;
     agyWallpaperState.warpMixTool += ((aiState === 'tool' ? 1 : 0) - agyWallpaperState.warpMixTool) * k;
@@ -2283,6 +2625,7 @@ function renderHyperspaceWarpFrame(nowMs) {
     const mStream = agyWallpaperState.warpMixStream;
     const mTool = agyWallpaperState.warpMixTool;
     const mAttn = agyWallpaperState.warpMixAttn;
+    const mThink = aiState === 'thinking' ? 1 : 0;
 
     ctx.clearRect(0, 0, w, h);
     ctx.save();
@@ -2294,16 +2637,31 @@ function renderHyperspaceWarpFrame(nowMs) {
     const cy = h * 0.48 + myOff;
     const focal = Math.min(w, h) * 0.56;
 
-    // 1. Central Nebula Tunnel Glow (intensifies smoothly during hyperspace streaming)
+    // 1. Central Nebula Tunnel Glow (intensifies smoothly during thinking, tool analysis & streaming)
     ctx.globalCompositeOperation = 'screen';
-    const tunnelR = Math.max(w, h) * (0.36 + mStream * 0.14);
-    const coreRgb = mAttn > 0.35 ? '251, 113, 133' : (mTool > 0.35 ? '251, 191, 36' : (mStream > 0.35 ? '34, 211, 238' : pal.rgb));
+    const activeEnergy = Math.max(mStream, mTool * 0.85, mThink * 0.65);
+    const tunnelR = Math.max(w, h) * (0.36 + activeEnergy * 0.16);
+    const coreRgb = mAttn > 0.35
+        ? '251, 113, 133'
+        : (mTool > 0.35 ? '251, 191, 36' : (mStream > 0.35 ? '34, 211, 238' : (mThink > 0.35 ? '167, 139, 250' : pal.rgb)));
     const neb = ctx.createRadialGradient(cx, cy, 0, cx, cy, tunnelR);
-    neb.addColorStop(0, `rgba(${coreRgb}, ${(0.12 + mStream * 0.16).toFixed(3)})`);
-    neb.addColorStop(0.45, `rgba(${pal.rgb}, ${(0.06 + mStream * 0.08).toFixed(3)})`);
+    neb.addColorStop(0, `rgba(${coreRgb}, ${(0.12 + activeEnergy * 0.18).toFixed(3)})`);
+    neb.addColorStop(0.45, `rgba(${pal.rgb}, ${(0.06 + activeEnergy * 0.09).toFixed(3)})`);
     neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = neb;
     ctx.fillRect(0, 0, w, h);
+
+    // Subtle expanding radar pulse ring during Thinking & File Reading/Tool Analysis
+    if (mThink > 0.1 || mTool > 0.15) {
+        const pulsePhase = ((nowMs || 0) * 0.00055) % 1;
+        const ringR = 48 + pulsePhase * Math.min(w, h) * 0.48;
+        const ringAlpha = (1 - pulsePhase) * (mTool > 0.15 ? 0.32 : 0.24);
+        ctx.strokeStyle = `rgba(${mTool > 0.15 ? '251, 191, 36' : '167, 139, 250'}, ${ringAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+    }
 
     // 2. 3D Starfield & Chromatic Warp Streaks
     const stars = ensureHyperspaceStars();
@@ -2419,7 +2777,7 @@ function renderLiveWallpaperFrame(ts) {
             agyWallpaperState.height || 810,
             ts,
             agyWallpaperState,
-            getAccentPalette(agyWallpaperState.accent)
+            resolveWallpaperPalette(agyWallpaperState.accent, agyWallpaperState.themeId)
         );
         return;
     }
@@ -2522,7 +2880,12 @@ function mountWallpaperLayer(cfg) {
         };
         agyWallpaperState.onMouseDown = (ev) => {
             if (!ev) return;
-            if (agyWallpaperState.ripples.length >= 6) agyWallpaperState.ripples.shift();
+            // Do not fire background shockwave ripples when clicking buttons, settings, inputs, or sidebar items
+            const t = ev.target;
+            if (t && t.closest && t.closest('button, a, input, textarea, select, [role="button"], [role="switch"], [role="tab"], [role="option"], [data-agy-native-settings="1"], [data-testid="settings-sidebar"], aside, nav, [id^="antigravity-studio-"]')) {
+                return;
+            }
+            if (agyWallpaperState.ripples.length >= 4) agyWallpaperState.ripples.shift();
             agyWallpaperState.ripples.push({ x: ev.clientX, y: ev.clientY, born: getPerfNow(), age: 0 });
         };
         agyWallpaperState.onVisibility = () => {
@@ -2607,7 +2970,8 @@ function mountWallpaperLayer(cfg) {
 
     // Built-in procedural scenic wallpaper (rendered once to canvas — 0% ongoing JS CPU!)
     const existing = document.getElementById('antigravity-studio-wallpaper-layer');
-    if (existing && agyWallpaperState.mode === mode && agyWallpaperState.accent === accent) {
+    const nextThemeId = activeTheme ? activeTheme.id : 'default';
+    if (existing && agyWallpaperState.mode === mode && agyWallpaperState.accent === accent && existing.getAttribute('data-wp-theme') === nextThemeId) {
         return;
     }
 
@@ -2616,6 +2980,7 @@ function mountWallpaperLayer(cfg) {
     layer.id = 'antigravity-studio-wallpaper-layer';
     layer.setAttribute('aria-hidden', 'true');
     layer.setAttribute('data-wp-mode', mode);
+    layer.setAttribute('data-wp-theme', nextThemeId);
     layer.setAttribute('data-wp-animated', '1');
 
     const canvas = document.createElement('canvas');
@@ -2628,7 +2993,7 @@ function mountWallpaperLayer(cfg) {
 
     const ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
     if (ctx) {
-        const pal = getAccentPalette(accent);
+        const pal = resolveWallpaperPalette(accent, nextThemeId);
         if (mode === 'prism-waves') renderPrismWavesWallpaper(ctx, 1600, 900, pal);
         else if (mode === 'deep-nebula') renderDeepNebulaWallpaper(ctx, 1600, 900, pal);
         else if (mode === 'synth-grid') renderSynthGridWallpaper(ctx, 1600, 900, pal);
@@ -3555,6 +3920,7 @@ if (typeof window !== 'undefined') {
             sparkCount: agyFxState.sparks.length
         }),
         apply: () => applyVisualSuite(),
+        applyPreset: applyThemePresetBundle,
         destroy: destroyAmbientFx,
         resolveComposerCard,
         resolveTimeOfDayPalette,
