@@ -30,6 +30,7 @@ const AGY_DEFAULT_SETTINGS = Object.freeze({
     wallpaperBlur: '0', // '0' | '4' | '10' | '18'
     ambientFx: 'none', // 'none' | 'fireflies' | 'stardust' | 'constellation' | 'sakura' | 'aurora'
     ambientIntensity: 'medium', // 'subtle' | 'medium' | 'vivid'
+    composerFx: 'off', // 'off' | 'prism-spin' | 'liquid-refract' | 'cyber-scan' | 'ember-trace' | 'ink-breathe'
     composerGlow: false,
     specularGlass: false,
     crtBloom: 'off', // 'off' | 'neon-bloom' | 'crt-retro'
@@ -63,6 +64,7 @@ const VALID_WALLPAPER_OPACITIES = new Set(['20', '35', '50', '65']);
 const VALID_WALLPAPER_BLURS = new Set(['0', '4', '10', '18']);
 const VALID_AMBIENT_FX = new Set(['none', 'fireflies', 'stardust', 'constellation', 'sakura', 'aurora']);
 const VALID_AMBIENT_INTENSITIES = new Set(['subtle', 'medium', 'vivid']);
+const VALID_COMPOSER_FX = new Set(['off', 'prism-spin', 'liquid-refract', 'cyber-scan', 'ember-trace', 'ink-breathe']);
 const VALID_CRT_BLOOM = new Set(['off', 'neon-bloom', 'crt-retro']);
 
 const AGY_UI_FONT_PRESETS = Object.freeze([
@@ -308,6 +310,12 @@ function sanitizeAgySettings(raw) {
     const crtBloom = typeof src.crtBloom === 'string' && VALID_CRT_BLOOM.has(src.crtBloom)
         ? src.crtBloom
         : 'off';
+    let composerFx = typeof src.composerFx === 'string' && VALID_COMPOSER_FX.has(src.composerFx)
+        ? src.composerFx
+        : (src.composerGlow ? 'prism-spin' : 'off');
+    if (src.composerFx === undefined && src.composerGlow === false) {
+        composerFx = 'off';
+    }
     return {
         uiLang,
         secretGuard: src.secretGuard === undefined ? true : Boolean(src.secretGuard),
@@ -330,7 +338,8 @@ function sanitizeAgySettings(raw) {
         wallpaperBlur,
         ambientFx,
         ambientIntensity,
-        composerGlow: Boolean(src.composerGlow),
+        composerFx,
+        composerGlow: composerFx !== 'off',
         specularGlass: Boolean(src.specularGlass),
         crtBloom,
         cursorGlow: Boolean(src.cursorGlow),
@@ -460,7 +469,7 @@ function importAgySettingsJson(rawText) {
 const AGY_STYLE_CODE_PREFIX = 'AGY-STYLE:';
 const AGY_STYLE_CODE_KEYS = [
     'theme', 'accent', 'wallpaper', 'wallpaperOpacity', 'wallpaperBlur',
-    'ambientFx', 'ambientIntensity', 'composerGlow', 'specularGlass', 'crtBloom', 'cursorGlow', 'typingSparks',
+    'ambientFx', 'ambientIntensity', 'composerFx', 'composerGlow', 'specularGlass', 'crtBloom', 'cursorGlow', 'typingSparks',
     'timeOfDayTheme', 'chatWidth', 'chatFontScale', 'uiFont', 'codeFont',
     'codeLigatures', 'hideMicButton'
 ];

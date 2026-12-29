@@ -1438,12 +1438,22 @@ function buildAppearanceTabSections(cfg, isRu) {
             )
         ));
     }
+    const composerFxList = typeof AGY_COMPOSER_FX_MODES !== 'undefined'
+        ? AGY_COMPOSER_FX_MODES
+        : [{ id: 'off', label: 'Выкл', labelEn: 'Off' }];
+    const activeComposerFx = (cfg.composerFx && cfg.composerFx !== 'off')
+        ? cfg.composerFx
+        : (cfg.composerGlow ? 'prism-spin' : 'off');
     fxSec.card.appendChild(makeNativeRow(
-        isRu ? 'Призма поля ввода' : 'Prism composer aura',
-        isRu ? 'Анимированная неоновая рамка вокруг поля промпта' : 'Animated neon aura around the prompt box',
-        makeNativeSwitch(Boolean(cfg.composerGlow), 'Prism composer aura', () => {
-            updateAgySettings({ composerGlow: !getAgySettings().composerGlow }, true);
-        })
+        isRu ? 'Эффект поля ввода' : 'Composer border FX',
+        isRu ? 'Стиль рамки ввода, реакция на набор текста и световая волна при Enter' : 'Prompt box rim style, live typing pulse, and Enter launch wave',
+        makeNativeDropdown(
+            'agy-ns-composerfx-select',
+            composerFxList.map((m) => ({ value: m.id, label: isRu ? m.label : (m.labelEn || m.label) })),
+            activeComposerFx,
+            'Composer FX',
+            (val) => updateAgySettings({ composerFx: val, composerGlow: val !== 'off' }, true)
+        )
     ));
     fxSec.card.appendChild(makeNativeRow(
         isRu ? 'Световые грани стекла' : 'Specular glass rims',

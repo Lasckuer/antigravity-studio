@@ -89,7 +89,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         panelBg: 'rgba(20, 22, 28, 0.90)',
         tint: 'transparent',
         preview: ['#0d0e12', '#1a1c23', '#8ab4f8'],
-        bundle: Object.freeze({ accent: 'blue', wallpaper: 'none', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'none', wallpaperOpacity: '35', ambientFx: 'none', ambientIntensity: 'medium', composerFx: 'off', composerGlow: false, specularGlass: false, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'liquid-glass': Object.freeze({
         id: 'liquid-glass',
@@ -117,7 +117,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#c4b5fd', str: '#6ee7b7', fn: '#7dd3fc', num: '#fcd34d', cmt: '#64748b' },
         tint: 'radial-gradient(ellipse 75% 50% at 18% -8%, rgba(56, 189, 248, 0.20), transparent 62%), radial-gradient(ellipse 68% 48% at 86% 106%, rgba(167, 139, 250, 0.19), transparent 64%), radial-gradient(ellipse 60% 40% at 50% 45%, rgba(52, 211, 153, 0.06), transparent 70%)',
         preview: ['#070a13', '#38bdf8', '#c4b5fd'],
-        bundle: Object.freeze({ accent: 'cyan', wallpaper: 'prism-waves', wallpaperOpacity: '50', specularGlass: true, crtBloom: 'off', composerGlow: true })
+        bundle: Object.freeze({ accent: 'cyan', wallpaper: 'prism-waves', wallpaperOpacity: '50', ambientFx: 'aurora', ambientIntensity: 'subtle', composerFx: 'liquid-refract', composerGlow: true, specularGlass: true, crtBloom: 'off', cursorGlow: true, typingSparks: false })
     }),
     vesper: Object.freeze({
         id: 'vesper',
@@ -145,7 +145,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#ffc799', str: '#99ffe4', fn: '#ffd7b5', num: '#ffae66', cmt: '#6b6560' },
         tint: 'radial-gradient(ellipse 72% 46% at 50% -14%, rgba(255, 199, 153, 0.11), transparent 68%)',
         preview: ['#0b0b0b', '#ffc799', '#99ffe4'],
-        bundle: Object.freeze({ accent: 'amber', wallpaper: 'optical-prism', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'amber', wallpaper: 'optical-prism', wallpaperOpacity: '35', ambientFx: 'fireflies', ambientIntensity: 'subtle', composerFx: 'ember-trace', composerGlow: true, specularGlass: true, crtBloom: 'off', cursorGlow: false, typingSparks: true })
     }),
     kanagawa: Object.freeze({
         id: 'kanagawa',
@@ -173,7 +173,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#957fb8', str: '#98bb6c', fn: '#7e9cd8', num: '#d27e99', cmt: '#727169' },
         tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(126, 156, 216, 0.16), transparent 68%)',
         preview: ['#1f1f28', '#7e9cd8', '#d27e99'],
-        bundle: Object.freeze({ accent: 'blue', wallpaper: 'deep-nebula', wallpaperOpacity: '50', specularGlass: false, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'deep-nebula', wallpaperOpacity: '50', ambientFx: 'sakura', ambientIntensity: 'subtle', composerFx: 'ink-breathe', composerGlow: true, specularGlass: false, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'catppuccin-mocha': Object.freeze({
         id: 'catppuccin-mocha',
@@ -200,7 +200,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#cba6f7', str: '#a6e3a1', fn: '#89b4fa', num: '#fab387', cmt: '#6c7086' },
         tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(203, 166, 247, 0.16), transparent 68%)',
         preview: ['#1e1e2e', '#cba6f7', '#89b4fa'],
-        bundle: Object.freeze({ accent: 'violet', wallpaper: 'prism-waves', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'violet', wallpaper: 'prism-waves', wallpaperOpacity: '35', ambientFx: 'stardust', ambientIntensity: 'subtle', composerFx: 'prism-spin', composerGlow: true, specularGlass: true, crtBloom: 'off', cursorGlow: true, typingSparks: false })
     }),
     'rose-pine': Object.freeze({
         id: 'rose-pine',
@@ -228,7 +228,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#31748f', str: '#f6c177', fn: '#ebbcba', num: '#c4a7e7', cmt: '#6e6a86' },
         tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(235, 188, 186, 0.16), transparent 68%)',
         preview: ['#191724', '#ebbcba', '#c4a7e7'],
-        bundle: Object.freeze({ accent: 'rose', wallpaper: 'deep-nebula', wallpaperOpacity: '50', specularGlass: false, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'rose', wallpaper: 'deep-nebula', wallpaperOpacity: '50', ambientFx: 'sakura', ambientIntensity: 'subtle', composerFx: 'liquid-refract', composerGlow: true, specularGlass: false, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'tokyo-night': Object.freeze({
         id: 'tokyo-night',
@@ -256,7 +256,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#bb9af7', str: '#9ece6a', fn: '#7aa2f7', num: '#ff9e64', cmt: '#565f89' },
         tint: 'radial-gradient(ellipse 76% 52% at 50% -12%, rgba(122, 162, 247, 0.18), transparent 68%)',
         preview: ['#1a1b26', '#7aa2f7', '#bb9af7'],
-        bundle: Object.freeze({ accent: 'blue', wallpaper: 'synth-grid', wallpaperOpacity: '50', specularGlass: true, crtBloom: 'neon-bloom', composerGlow: true })
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'synth-grid', wallpaperOpacity: '50', ambientFx: 'constellation', ambientIntensity: 'medium', composerFx: 'cyber-scan', composerGlow: true, specularGlass: true, crtBloom: 'neon-bloom', cursorGlow: true, typingSparks: true })
     }),
     'obsidian-glass': Object.freeze({
         id: 'obsidian-glass',
@@ -282,7 +282,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         fontCode: '"Geist Mono", "Cascadia Code", Consolas, monospace',
         tint: 'radial-gradient(ellipse 80% 50% at 50% -15%, rgba(255, 255, 255, 0.07), transparent 65%)',
         preview: ['#08090d', '#191c27', '#cbd5e1'],
-        bundle: Object.freeze({ accent: 'cyan', wallpaper: 'aether-cipher', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'cyan', wallpaper: 'aether-cipher', wallpaperOpacity: '35', ambientFx: 'stardust', ambientIntensity: 'subtle', composerFx: 'liquid-refract', composerGlow: true, specularGlass: true, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'midnight-nebula': Object.freeze({
         id: 'midnight-nebula',
@@ -309,7 +309,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#c084fc', str: '#67e8f9', fn: '#93c5fd', num: '#f472b6', cmt: '#6371a0' },
         tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(124, 58, 237, 0.22), transparent 68%)',
         preview: ['#070a15', '#161e3c', '#a78bfa'],
-        bundle: Object.freeze({ accent: 'violet', wallpaper: 'hyperspace-warp', wallpaperOpacity: '50', specularGlass: true, crtBloom: 'neon-bloom', composerGlow: true })
+        bundle: Object.freeze({ accent: 'violet', wallpaper: 'hyperspace-warp', wallpaperOpacity: '50', ambientFx: 'constellation', ambientIntensity: 'subtle', composerFx: 'prism-spin', composerGlow: true, specularGlass: true, crtBloom: 'neon-bloom', cursorGlow: true, typingSparks: true })
     }),
     'emerald-terminal': Object.freeze({
         id: 'emerald-terminal',
@@ -337,7 +337,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#34d399', str: '#a7f3d0', fn: '#67e8f9', num: '#fde68a', cmt: '#4d7c6b' },
         tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(16, 185, 129, 0.18), transparent 68%)',
         preview: ['#060f0c', '#10261f', '#34d399'],
-        bundle: Object.freeze({ accent: 'emerald', wallpaper: 'neural-matrix', wallpaperOpacity: '50', specularGlass: false, crtBloom: 'crt-retro', composerGlow: false })
+        bundle: Object.freeze({ accent: 'emerald', wallpaper: 'neural-matrix', wallpaperOpacity: '50', ambientFx: 'fireflies', ambientIntensity: 'subtle', composerFx: 'cyber-scan', composerGlow: true, specularGlass: false, crtBloom: 'crt-retro', cursorGlow: false, typingSparks: true })
     }),
     'warm-night': Object.freeze({
         id: 'warm-night',
@@ -365,7 +365,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         syntax: { kw: '#fbbf24', str: '#a3e635', fn: '#fdba74', num: '#fb7185', cmt: '#7d6b57' },
         tint: 'radial-gradient(ellipse 75% 55% at 50% -10%, rgba(245, 158, 11, 0.16), transparent 68%)',
         preview: ['#120f0c', '#261f18', '#fbbf24'],
-        bundle: Object.freeze({ accent: 'amber', wallpaper: 'aether-cipher', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'amber', wallpaper: 'aether-cipher', wallpaperOpacity: '35', ambientFx: 'fireflies', ambientIntensity: 'medium', composerFx: 'ember-trace', composerGlow: true, specularGlass: false, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'warm-paper': Object.freeze({
         id: 'warm-paper',
@@ -389,7 +389,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         lightFilter: 'invert(0.925) hue-rotate(180deg) sepia(0.18) saturate(1.06) brightness(1.03) contrast(0.97)',
         tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(217, 119, 6, 0.09), transparent 68%)',
         preview: ['#f4efe4', '#e8dfd0', '#b45309'],
-        bundle: Object.freeze({ accent: 'amber', wallpaper: 'aether-cipher', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'amber', wallpaper: 'aether-cipher', wallpaperOpacity: '35', ambientFx: 'none', ambientIntensity: 'subtle', composerFx: 'ink-breathe', composerGlow: true, specularGlass: false, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'frost-light': Object.freeze({
         id: 'frost-light',
@@ -412,7 +412,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         lightFilter: 'invert(0.945) hue-rotate(180deg) saturate(1.12) brightness(1.04) contrast(0.98)',
         tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(37, 99, 235, 0.09), transparent 68%)',
         preview: ['#edf2f8', '#dfe8f4', '#2563eb'],
-        bundle: Object.freeze({ accent: 'blue', wallpaper: 'prism-waves', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'prism-waves', wallpaperOpacity: '35', ambientFx: 'stardust', ambientIntensity: 'subtle', composerFx: 'liquid-refract', composerGlow: true, specularGlass: true, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'catppuccin-latte': Object.freeze({
         id: 'catppuccin-latte',
@@ -435,7 +435,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         lightFilter: 'invert(0.935) hue-rotate(192deg) saturate(1.18) brightness(1.04) contrast(0.97)',
         tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(136, 57, 239, 0.10), transparent 68%)',
         preview: ['#eff1f5', '#8839ef', '#1e66f5'],
-        bundle: Object.freeze({ accent: 'violet', wallpaper: 'prism-waves', wallpaperOpacity: '35', specularGlass: true, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'violet', wallpaper: 'prism-waves', wallpaperOpacity: '35', ambientFx: 'sakura', ambientIntensity: 'subtle', composerFx: 'prism-spin', composerGlow: true, specularGlass: true, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'rose-pine-dawn': Object.freeze({
         id: 'rose-pine-dawn',
@@ -459,7 +459,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         lightFilter: 'invert(0.95) hue-rotate(168deg) sepia(0.14) saturate(1.08) brightness(1.05) contrast(0.96)',
         tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(215, 130, 126, 0.12), transparent 68%)',
         preview: ['#faf4ed', '#d7827e', '#907aa9'],
-        bundle: Object.freeze({ accent: 'rose', wallpaper: 'deep-nebula', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'rose', wallpaper: 'deep-nebula', wallpaperOpacity: '35', ambientFx: 'sakura', ambientIntensity: 'subtle', composerFx: 'ink-breathe', composerGlow: true, specularGlass: false, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     }),
     'kanagawa-lotus': Object.freeze({
         id: 'kanagawa-lotus',
@@ -483,7 +483,7 @@ const AGY_THEME_PRESETS = Object.freeze({
         lightFilter: 'invert(0.915) hue-rotate(180deg) sepia(0.28) saturate(1.12) brightness(1.04) contrast(0.96)',
         tint: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(77, 105, 155, 0.10), transparent 68%)',
         preview: ['#f2ecbc', '#4d699b', '#b35b79'],
-        bundle: Object.freeze({ accent: 'blue', wallpaper: 'optical-prism', wallpaperOpacity: '35', specularGlass: false, crtBloom: 'off', composerGlow: false })
+        bundle: Object.freeze({ accent: 'blue', wallpaper: 'optical-prism', wallpaperOpacity: '35', ambientFx: 'sakura', ambientIntensity: 'subtle', composerFx: 'ink-breathe', composerGlow: true, specularGlass: false, crtBloom: 'off', cursorGlow: false, typingSparks: false })
     })
 });
 
@@ -512,9 +512,14 @@ const agyWallpaperState = {
     warpStars: null,
     warpSpeed: 0.08,
     warpLastTs: 0,
+    warpMixThink: 0,
     warpMixStream: 0,
     warpMixTool: 0,
     warpMixAttn: 0,
+    warpColorInit: false,
+    warpCurCore: [138, 180, 248],
+    warpCurStar: [186, 214, 255],
+    warpCurAccent: [34, 211, 238],
     opacity: '35',
     blur: '0',
     customMeta: null, // { kind: 'image'|'video', name: string, dataUrl?: string, objectUrl?: string }
@@ -547,6 +552,15 @@ const AGY_FX_MODES = Object.freeze([
     Object.freeze({ id: 'constellation', label: 'Созвездия', labelEn: 'Constellation', hint: 'Нити и звёзды', hintEn: 'Star threads' }),
     Object.freeze({ id: 'sakura', label: 'Лепестки', labelEn: 'Petals', hint: 'Неоновый ветер', hintEn: 'Neon breeze' }),
     Object.freeze({ id: 'aurora', label: 'Аврора', labelEn: 'Aurora', hint: 'Северное сияние', hintEn: 'Northern lights' })
+]);
+
+const AGY_COMPOSER_FX_MODES = Object.freeze([
+    Object.freeze({ id: 'off', label: 'Выкл', labelEn: 'Off' }),
+    Object.freeze({ id: 'prism-spin', label: 'Призма (вращение)', labelEn: 'Prism Spin' }),
+    Object.freeze({ id: 'liquid-refract', label: 'Жидкое стекло (блик)', labelEn: 'Liquid Refract' }),
+    Object.freeze({ id: 'cyber-scan', label: 'Кибер-сканер (уголки)', labelEn: 'Cyber Scan' }),
+    Object.freeze({ id: 'ember-trace', label: 'Угли и золото', labelEn: 'Ember Trace' }),
+    Object.freeze({ id: 'ink-breathe', label: 'Мягкое дыхание', labelEn: 'Soft Breathe' })
 ]);
 
 const AGY_CANVAS_AMBIENT_MODES = new Set(['fireflies', 'stardust', 'constellation', 'sakura']);
@@ -595,6 +609,7 @@ const agyFxState = {
 
 const agyAuraState = {
     active: false,
+    mode: 'off',
     el: null,
     targetCard: null,
     cachedRadius: '16px',
@@ -603,6 +618,10 @@ const agyAuraState = {
     onFocusIn: null,
     onFocusOut: null,
     onSync: null,
+    onKeyDown: null,
+    onPointerMove: null,
+    typingTimer: 0,
+    burstTimer: 0,
     syncRaf: 0,
     scanTimer: 0
 };
@@ -755,9 +774,29 @@ function resolveComposerCard(startEl) {
     return bestCard || seed.parentElement || seed;
 }
 
+function isFxSettingsSidebarVisible() {
+    if (typeof document === 'undefined' || !document.querySelector) return false;
+    const sb = document.querySelector('[data-testid="settings-sidebar"]');
+    if (!sb || sb.hidden) return false;
+    if (sb.style && (sb.style.display === 'none' || sb.style.visibility === 'hidden')) return false;
+    if (typeof sb.getBoundingClientRect === 'function') {
+        const br = document.body && document.body.getBoundingClientRect ? document.body.getBoundingClientRect() : null;
+        if (br && br.width > 0) {
+            const r = sb.getBoundingClientRect();
+            if (!r || r.width <= 0 || r.height <= 0) return false;
+        }
+    }
+    return true;
+}
+
 function syncComposerAuraRect() {
     agyAuraState.syncRaf = 0;
     if (!agyAuraState.active || !agyAuraState.el) return;
+
+    if (isFxSettingsSidebarVisible()) {
+        agyAuraState.el.setAttribute('data-visible', '0');
+        return;
+    }
 
     const card = agyAuraState.targetCard;
     if (!card || (typeof document !== 'undefined' && document.body && card.isConnected === false)) {
@@ -784,6 +823,7 @@ function syncComposerAuraRect() {
     if (typeof aura.style.setProperty === 'function') {
         aura.style.setProperty('--agy-aura-radius', agyAuraState.cachedRadius || '16px');
     }
+    aura.setAttribute('data-fx-mode', agyAuraState.mode || 'prism-spin');
     aura.setAttribute('data-visible', '1');
     aura.setAttribute('data-focused', agyAuraState.focused ? '1' : '0');
 }
@@ -830,12 +870,21 @@ function attachComposerObserver(card) {
 
 function destroyComposerAura() {
     agyAuraState.active = false;
+    agyAuraState.mode = 'off';
     agyAuraState.focused = false;
     agyAuraState.targetCard = null;
     if (agyAuraState.syncRaf && typeof cancelAnimationFrame === 'function') {
         cancelAnimationFrame(agyAuraState.syncRaf);
     }
     agyAuraState.syncRaf = 0;
+    if (agyAuraState.typingTimer) {
+        clearTimeout(agyAuraState.typingTimer);
+        agyAuraState.typingTimer = 0;
+    }
+    if (agyAuraState.burstTimer) {
+        clearTimeout(agyAuraState.burstTimer);
+        agyAuraState.burstTimer = 0;
+    }
     if (agyAuraState.scanTimer) {
         clearInterval(agyAuraState.scanTimer);
         agyAuraState.scanTimer = 0;
@@ -847,39 +896,55 @@ function destroyComposerAura() {
     if (typeof document !== 'undefined') {
         if (agyAuraState.onFocusIn) document.removeEventListener('focusin', agyAuraState.onFocusIn, true);
         if (agyAuraState.onFocusOut) document.removeEventListener('focusout', agyAuraState.onFocusOut, true);
+        if (agyAuraState.onKeyDown) document.removeEventListener('keydown', agyAuraState.onKeyDown, true);
         const existing = document.getElementById('antigravity-studio-composer-aura');
         if (existing) existing.remove();
     }
-    if (typeof window !== 'undefined' && agyAuraState.onSync) {
-        window.removeEventListener('resize', agyAuraState.onSync);
-        window.removeEventListener('scroll', agyAuraState.onSync, true);
+    if (typeof window !== 'undefined') {
+        if (agyAuraState.onSync) {
+            window.removeEventListener('resize', agyAuraState.onSync);
+            window.removeEventListener('scroll', agyAuraState.onSync, true);
+        }
+        if (agyAuraState.onPointerMove) {
+            window.removeEventListener('pointermove', agyAuraState.onPointerMove);
+        }
     }
     agyAuraState.onFocusIn = null;
     agyAuraState.onFocusOut = null;
     agyAuraState.onSync = null;
+    agyAuraState.onKeyDown = null;
+    agyAuraState.onPointerMove = null;
     agyAuraState.el = null;
 }
 
-function mountComposerAura(enabled) {
+function mountComposerAura(fxModeOrBool) {
     if (typeof document === 'undefined' || !document.body) return;
-    if (!isTopBrowserWindow() || !enabled) {
+    const mode = typeof fxModeOrBool === 'string'
+        ? fxModeOrBool
+        : (fxModeOrBool ? 'prism-spin' : 'off');
+    if (!isTopBrowserWindow() || !mode || mode === 'off') {
         destroyComposerAura();
         return;
     }
 
     if (agyAuraState.active && agyAuraState.el && document.getElementById('antigravity-studio-composer-aura')) {
+        agyAuraState.mode = mode;
+        agyAuraState.el.setAttribute('data-fx-mode', mode);
         scheduleComposerAuraSync();
         return;
     }
 
     destroyComposerAura();
     agyAuraState.active = true;
+    agyAuraState.mode = mode;
 
     const aura = document.createElement('div');
     aura.id = 'antigravity-studio-composer-aura';
     aura.setAttribute('aria-hidden', 'true');
+    aura.setAttribute('data-fx-mode', mode);
     aura.setAttribute('data-visible', '0');
     aura.setAttribute('data-focused', '0');
+    aura.setAttribute('data-typing', '0');
 
     const glow = document.createElement('div');
     glow.className = 'agy-aura-glow';
@@ -888,13 +953,20 @@ function mountComposerAura(enabled) {
     glow.appendChild(glowInner);
     const ring = document.createElement('div');
     ring.className = 'agy-aura-ring';
+    const corners = document.createElement('div');
+    corners.className = 'agy-aura-corners';
+    const burst = document.createElement('div');
+    burst.className = 'agy-aura-burst';
     aura.appendChild(glow);
     aura.appendChild(ring);
+    aura.appendChild(corners);
+    aura.appendChild(burst);
     document.body.appendChild(aura);
     agyAuraState.el = aura;
 
     const isChatInput = (el) => {
         if (!el || el.nodeType !== 1 || isProtectedUiNode(el)) return false;
+        if (el.closest && el.closest('[data-agy-native-settings="1"], [data-testid="settings-sidebar"]')) return false;
         if (el.tagName === 'TEXTAREA') return true;
         if (el.isContentEditable || (el.getAttribute && el.getAttribute('contenteditable') === 'true')) return true;
         return false;
@@ -920,12 +992,56 @@ function mountComposerAura(enabled) {
         }, 30);
     };
     agyAuraState.onSync = () => scheduleComposerAuraSync();
+    agyAuraState.onKeyDown = (ev) => {
+        if (!ev || !agyAuraState.active || !agyAuraState.el) return;
+        if (!isChatInput(ev.target)) return;
+        if (ev.key === 'Enter' && !ev.shiftKey && !ev.ctrlKey && !ev.altKey) {
+            agyAuraState.el.setAttribute('data-send-burst', '0');
+            if (agyAuraState.burstTimer) clearTimeout(agyAuraState.burstTimer);
+            const trigger = () => {
+                if (!agyAuraState.el) return;
+                agyAuraState.el.setAttribute('data-send-burst', '1');
+                agyAuraState.burstTimer = setTimeout(() => {
+                    agyAuraState.burstTimer = 0;
+                    if (agyAuraState.el) agyAuraState.el.setAttribute('data-send-burst', '0');
+                }, 560);
+                if (agyAuraState.burstTimer && typeof agyAuraState.burstTimer.unref === 'function') agyAuraState.burstTimer.unref();
+            };
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(trigger);
+            else trigger();
+            return;
+        }
+        if (typeof ev.key === 'string' && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+            agyAuraState.el.setAttribute('data-typing', '1');
+            if (agyAuraState.typingTimer) clearTimeout(agyAuraState.typingTimer);
+            agyAuraState.typingTimer = setTimeout(() => {
+                agyAuraState.typingTimer = 0;
+                if (agyAuraState.el) agyAuraState.el.setAttribute('data-typing', '0');
+            }, 420);
+            if (agyAuraState.typingTimer && typeof agyAuraState.typingTimer.unref === 'function') agyAuraState.typingTimer.unref();
+        }
+    };
+    agyAuraState.onPointerMove = (ev) => {
+        if (!ev || !agyAuraState.active || !agyAuraState.el || agyAuraState.mode !== 'liquid-refract') return;
+        const card = agyAuraState.targetCard;
+        if (!card || typeof card.getBoundingClientRect !== 'function') return;
+        const r = card.getBoundingClientRect();
+        if (!r || r.width <= 0) return;
+        const rx = Math.round(ev.clientX - r.left);
+        const ry = Math.round(ev.clientY - r.top);
+        if (agyAuraState.el.style && typeof agyAuraState.el.style.setProperty === 'function') {
+            agyAuraState.el.style.setProperty('--agy-cx', `${rx}px`);
+            agyAuraState.el.style.setProperty('--agy-cy', `${ry}px`);
+        }
+    };
 
     document.addEventListener('focusin', agyAuraState.onFocusIn, true);
     document.addEventListener('focusout', agyAuraState.onFocusOut, true);
+    document.addEventListener('keydown', agyAuraState.onKeyDown, true);
     if (typeof window !== 'undefined') {
         window.addEventListener('resize', agyAuraState.onSync, { passive: true });
         window.addEventListener('scroll', agyAuraState.onSync, true);
+        window.addEventListener('pointermove', agyAuraState.onPointerMove, { passive: true });
     }
 
     const initialTarget = isChatInput(document.activeElement) ? document.activeElement : null;
@@ -960,7 +1076,10 @@ function buildVisualThemeCss(cfg) {
     const hasCustomAccent = accent.id !== 'blue';
     const hasWallpaper = Boolean(cfg.wallpaper && cfg.wallpaper !== 'none');
     const hasAurora = cfg.ambientFx === 'aurora';
-    const hasComposerGlow = Boolean(cfg.composerGlow);
+    const composerFxMode = (cfg.composerFx && cfg.composerFx !== 'off')
+        ? cfg.composerFx
+        : (cfg.composerGlow ? 'prism-spin' : 'off');
+    const hasComposerGlow = composerFxMode !== 'off';
     const hasLiquidGlass = Boolean(theme.isGlass);
     const hasSpecular = Boolean(cfg.specularGlass) || hasLiquidGlass;
     const crtMode = cfg.crtBloom === 'neon-bloom' || cfg.crtBloom === 'crt-retro' ? cfg.crtBloom : 'off';
@@ -1057,6 +1176,10 @@ html[data-agy-theme] [data-theme] {
     --color-sidebar-accent-foreground: ${tText} !important;
     --sidebar-border: ${theme.border} !important;
     --color-sidebar-border: ${theme.border} !important;
+    --surface: ${tCard} !important;
+    --color-surface: ${tCard} !important;
+    --surface-secondary: ${tSec} !important;
+    --color-surface-secondary: ${tSec} !important;
     --link: ${tPrim} !important;
     --code-foreground: ${tPrim} !important;
 }` : ''}
@@ -1075,7 +1198,8 @@ html, body {
     background-image: ${theme.tint} !important;
     color: ${tText} !important;
 }
-${!isLight ? `aside, nav,
+${!isLight ? `aside,
+[data-testid="sidebar"],
 [data-testid="settings-sidebar"],
 [role="dialog"]:not(#antigravity-studio-panel),
 [role="menu"],
@@ -1084,21 +1208,62 @@ ${!isLight ? `aside, nav,
     backdrop-filter: blur(${hasLiquidGlass ? '24px' : '16px'}) saturate(${hasLiquidGlass ? '190%' : '140%'});
     border-color: ${theme.border} !important;
 }
-main,
-[data-testid="conversation-view"] {
+/* Never paint a solid rectangular box behind header breadcrumb <nav> chat titles */
+header nav,
+nav[aria-label*="breadcrumb" i] {
     background-color: transparent !important;
+    backdrop-filter: none !important;
+    border-color: transparent !important;
+}
+main,
+[data-testid="conversation-view"],
+[data-bubble-side="user"] {
+    background-color: transparent !important;
+    border-color: transparent !important;
 }
 .agy-card,
 .agy-ns-card,
-[data-testid="user-message-content"],
-[data-bubble-side="user"] {
+[class*="rounded-"]:has(> [data-testid="user-message-content"]) {
     background-color: ${tCard} !important;
     border-color: ${theme.border} !important;
-}${theme.codeBg ? `
+}
+/* Keep inner user-message text node transparent so only the native rounded bubble is themed */
+[data-testid="user-message-content"] {
+    background-color: transparent !important;
+    border: none !important;
+}
+/* Theme native segmented pill switches (Settings > General / Appearance) */
+[role="radiogroup"]:not([data-agy-native-settings="1"] *),
+[role="tablist"]:not([data-agy-native-settings="1"] *):not(#antigravity-studio-stats-pop *):not(#antigravity-studio-chips-pop *),
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *):not(header):not(footer):not(nav):not(aside):not(main) {
+    background-color: ${tSidebar} !important;
+    border-color: ${theme.border} !important;
+}
+[role="radiogroup"]:not([data-agy-native-settings="1"] *) > [aria-checked="true"],
+[role="radiogroup"]:not([data-agy-native-settings="1"] *) > [data-state="checked"],
+[role="tablist"]:not([data-agy-native-settings="1"] *):not(#antigravity-studio-stats-pop *):not(#antigravity-studio-chips-pop *) > [aria-selected="true"],
+[role="tablist"]:not([data-agy-native-settings="1"] *):not(#antigravity-studio-stats-pop *):not(#antigravity-studio-chips-pop *) > [data-state="active"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[aria-pressed="true"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[aria-checked="true"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[aria-selected="true"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-state="on"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-state="active"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-state="checked"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-active="true"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="bg-neutral"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="bg-zinc"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="bg-white/"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="shadow"],
+[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > div[class*="rounded-full"] {
+    background-color: ${tSec} !important;
+    color: ${tText} !important;
+    border-color: ${theme.border} !important;
+}
+/* Never draw a square outer border on bare <pre> wrappers around Antigravity's native rounded code cards */
 pre {
-    background-color: ${theme.codeBg} !important;
-    border: 1px solid ${theme.border} !important;
-}` : ''}${syn ? `
+    border: none !important;
+    background-color: transparent !important;
+}${syn ? `
 pre .token.keyword, pre .token.tag, pre .token.selector { color: ${syn.kw} !important; }
 pre .token.string, pre .token.attr-value, pre .token.inserted { color: ${syn.str} !important; }
 pre .token.function, pre .token.class-name, pre .token.attr-name { color: ${syn.fn} !important; }
@@ -1323,6 +1488,7 @@ textarea, input, [contenteditable="true"] {
     }
 
     if (hasComposerGlow) {
+        const cPal = resolveWallpaperPalette(cfg.accent, theme.id);
         parts.push(`
 @property --agy-prism-angle {
     syntax: '<angle>';
@@ -1338,7 +1504,7 @@ textarea, input, [contenteditable="true"] {
     transition: opacity 0.25s ease;
 }
 #antigravity-studio-composer-aura[data-visible="1"] {
-    opacity: 0.58;
+    opacity: 0.62;
 }
 #antigravity-studio-composer-aura[data-visible="1"][data-focused="1"] {
     opacity: 1;
@@ -1361,19 +1527,23 @@ textarea, input, [contenteditable="true"] {
     background: conic-gradient(
         from var(--agy-prism-angle),
         transparent 0deg,
-        rgba(${accent.rgb}, 0.72) 55deg,
-        ${accent.prismB} 115deg,
+        rgba(${cPal.rgb}, 0.72) 55deg,
+        ${cPal.prismB} 115deg,
         transparent 185deg,
-        ${accent.prismC} 245deg,
-        rgba(${accent.rgb}, 0.62) 310deg,
+        ${cPal.prismC} 245deg,
+        rgba(${cPal.rgb}, 0.62) 310deg,
         transparent 360deg
     );
     filter: blur(11px);
     opacity: 0.42;
-    transition: opacity 0.28s ease;
+    transition: opacity 0.24s ease, filter 0.24s ease;
 }
 #antigravity-studio-composer-aura[data-focused="1"] .agy-aura-glow-inner {
     opacity: 0.78;
+}
+#antigravity-studio-composer-aura[data-typing="1"] .agy-aura-glow-inner {
+    opacity: 0.96;
+    filter: blur(14px);
 }
 #antigravity-studio-composer-aura .agy-aura-ring {
     position: absolute;
@@ -1382,30 +1552,138 @@ textarea, input, [contenteditable="true"] {
     border-radius: inherit;
     background: conic-gradient(
         from var(--agy-prism-angle),
-        rgba(${accent.rgb}, 0.16) 0deg,
-        ${accent.hex} 50deg,
-        ${accent.prismB} 110deg,
-        rgba(${accent.rgb}, 0.14) 175deg,
-        ${accent.prismC} 255deg,
-        ${accent.hex} 320deg,
-        rgba(${accent.rgb}, 0.16) 360deg
+        rgba(${cPal.rgb}, 0.16) 0deg,
+        ${cPal.hex} 50deg,
+        ${cPal.prismB} 110deg,
+        rgba(${cPal.rgb}, 0.14) 175deg,
+        ${cPal.prismC} 255deg,
+        ${cPal.hex} 320deg,
+        rgba(${cPal.rgb}, 0.16) 360deg
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: exclude;
-    opacity: 0.78;
+    opacity: 0.80;
+    transition: opacity 0.22s ease;
 }
 #antigravity-studio-composer-aura[data-focused="1"] .agy-aura-ring {
     opacity: 1;
+}
+/* Mode 2: Liquid Refract (pointer-reactive crystal lens border + cyan/violet dispersion) */
+#antigravity-studio-composer-aura[data-fx-mode="liquid-refract"] .agy-aura-ring {
+    padding: 1.5px;
+    background:
+        radial-gradient(240px circle at var(--agy-cx, 50%) var(--agy-cy, 0%), rgba(255, 255, 255, 0.92), rgba(${cPal.glowRgb}, 0.58) 38%, transparent 72%),
+        linear-gradient(125deg, rgba(103, 232, 249, 0.52), rgba(255, 255, 255, 0.14) 48%, rgba(196, 181, 253, 0.52));
+    animation: none !important;
+}
+#antigravity-studio-composer-aura[data-fx-mode="liquid-refract"] .agy-aura-glow-inner {
+    background: radial-gradient(260px circle at var(--agy-cx, 50%) var(--agy-cy, 0%), rgba(${cPal.glowRgb}, 0.72), rgba(${cPal.rgb}, 0.24) 55%, transparent 80%);
+    animation: none !important;
+}
+/* Mode 3: Cyber Scan (high-speed orbital laser comet + glowing HUD corner L-brackets) */
+#antigravity-studio-composer-aura[data-fx-mode="cyber-scan"] .agy-aura-ring {
+    padding: 1.8px;
+    background: conic-gradient(
+        from var(--agy-prism-angle),
+        transparent 0deg,
+        transparent 285deg,
+        rgba(${cPal.rgb}, 0.55) 325deg,
+        #ffffff 352deg,
+        ${cPal.prismB} 360deg
+    );
+}
+#antigravity-studio-composer-aura .agy-aura-corners {
+    display: none;
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    pointer-events: none;
+}
+#antigravity-studio-composer-aura[data-fx-mode="cyber-scan"] .agy-aura-corners {
+    display: block;
+    background:
+        linear-gradient(to right, ${cPal.hex} 12px, transparent 12px) 0 0 / 16px 2px no-repeat,
+        linear-gradient(to bottom, ${cPal.hex} 12px, transparent 12px) 0 0 / 2px 16px no-repeat,
+        linear-gradient(to left, ${cPal.prismB} 12px, transparent 12px) 100% 0 / 16px 2px no-repeat,
+        linear-gradient(to bottom, ${cPal.prismB} 12px, transparent 12px) 100% 0 / 2px 16px no-repeat,
+        linear-gradient(to right, ${cPal.prismB} 12px, transparent 12px) 0 100% / 16px 2px no-repeat,
+        linear-gradient(to top, ${cPal.prismB} 12px, transparent 12px) 0 100% / 2px 16px no-repeat,
+        linear-gradient(to left, ${cPal.hex} 12px, transparent 12px) 100% 100% / 16px 2px no-repeat,
+        linear-gradient(to top, ${cPal.hex} 12px, transparent 12px) 100% 100% / 2px 16px no-repeat;
+    opacity: 0.55;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+}
+#antigravity-studio-composer-aura[data-fx-mode="cyber-scan"][data-focused="1"] .agy-aura-corners {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(${cPal.rgb}, 0.8));
+}
+/* Mode 4: Ember Trace (warm molten gold/amber dual opposing light arcs) */
+#antigravity-studio-composer-aura[data-fx-mode="ember-trace"] .agy-aura-ring {
+    background: conic-gradient(
+        from var(--agy-prism-angle),
+        transparent 0deg,
+        rgba(251, 191, 36, 0.85) 36deg,
+        #fff7ed 54deg,
+        rgba(251, 113, 133, 0.45) 76deg,
+        transparent 110deg,
+        transparent 180deg,
+        rgba(251, 191, 36, 0.78) 216deg,
+        #fde68a 236deg,
+        transparent 285deg
+    );
+}
+#antigravity-studio-composer-aura[data-fx-mode="ember-trace"] .agy-aura-glow-inner {
+    background: radial-gradient(ellipse 80% 55% at 50% 100%, rgba(251, 191, 36, 0.65), rgba(245, 158, 11, 0.22) 55%, transparent 80%);
+    animation: none !important;
+}
+/* Mode 5: Soft Breathe (calm meditative halo with subtle keystroke heartbeat) */
+#antigravity-studio-composer-aura[data-fx-mode="ink-breathe"] .agy-aura-ring {
+    background: linear-gradient(135deg, rgba(${cPal.rgb}, 0.52), rgba(${cPal.glowRgb}, 0.22), rgba(${cPal.rgb}, 0.46));
+    animation: none !important;
+}
+#antigravity-studio-composer-aura[data-fx-mode="ink-breathe"] .agy-aura-glow-inner {
+    background: rgba(${cPal.rgb}, 0.48);
+    animation: agy-studio-aura-breathe 4.4s ease-in-out infinite !important;
+}
+/* Enter Launch Burst ring */
+#antigravity-studio-composer-aura .agy-aura-burst {
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 1.5px solid rgba(${cPal.glowRgb}, 0.85);
+    opacity: 0;
+    transform: scale(1);
+    pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
     @keyframes agy-studio-prism-spin {
         to { --agy-prism-angle: 360deg; }
     }
-    #antigravity-studio-composer-aura .agy-aura-glow-inner,
-    #antigravity-studio-composer-aura .agy-aura-ring {
+    @keyframes agy-studio-aura-breathe {
+        0%, 100% { opacity: 0.26; transform: scale(0.99); }
+        50% { opacity: 0.68; transform: scale(1.015); }
+    }
+    @keyframes agy-studio-send-burst {
+        0% { opacity: 0.92; transform: scale(1); }
+        100% { opacity: 0; transform: scale(1.045, 1.24); }
+    }
+    #antigravity-studio-composer-aura[data-fx-mode="prism-spin"] .agy-aura-glow-inner,
+    #antigravity-studio-composer-aura[data-fx-mode="prism-spin"] .agy-aura-ring {
         animation: agy-studio-prism-spin 6.5s linear infinite;
+    }
+    #antigravity-studio-composer-aura[data-fx-mode="cyber-scan"] .agy-aura-ring {
+        animation: agy-studio-prism-spin 2.8s linear infinite;
+    }
+    #antigravity-studio-composer-aura[data-fx-mode="cyber-scan"][data-typing="1"] .agy-aura-ring {
+        animation-duration: 1.3s;
+    }
+    #antigravity-studio-composer-aura[data-fx-mode="ember-trace"] .agy-aura-ring {
+        animation: agy-studio-prism-spin 9.5s linear infinite;
+    }
+    #antigravity-studio-composer-aura[data-send-burst="1"] .agy-aura-burst {
+        animation: agy-studio-send-burst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 }`);
     }
@@ -2594,6 +2872,16 @@ function ensureHyperspaceStars() {
     return stars;
 }
 
+function parseRgbCsvTuple(csv, fallback) {
+    if (typeof csv !== 'string') return fallback.slice();
+    const parts = csv.split(',');
+    if (parts.length !== 3) return fallback.slice();
+    const r = Number(parts[0]);
+    const g = Number(parts[1]);
+    const b = Number(parts[2]);
+    return (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) ? [r, g, b] : fallback.slice();
+}
+
 function renderHyperspaceWarpFrame(nowMs) {
     const ctx = agyWallpaperState.ctx;
     const w = agyWallpaperState.width || 1440;
@@ -2615,48 +2903,90 @@ function renderHyperspaceWarpFrame(nowMs) {
     else if (aiState === 'tool') targetSpeed = 0.78;
     else if (aiState === 'attention') targetSpeed = 0.16;
 
-    const k = 1 - Math.exp(-dt * 2.8);
-    agyWallpaperState.warpSpeed += (targetSpeed - agyWallpaperState.warpSpeed) * k;
-    agyWallpaperState.warpMixStream += ((aiState === 'streaming' ? 1 : 0) - agyWallpaperState.warpMixStream) * k;
-    agyWallpaperState.warpMixTool += ((aiState === 'tool' ? 1 : 0) - agyWallpaperState.warpMixTool) * k;
-    agyWallpaperState.warpMixAttn += ((aiState === 'attention' ? 1 : 0) - agyWallpaperState.warpMixAttn) * k;
+    const stateK = 1 - Math.exp(-dt * 1.65);
+    const colorK = 1 - Math.exp(-dt * 1.25);
+
+    agyWallpaperState.warpSpeed += (targetSpeed - agyWallpaperState.warpSpeed) * stateK;
+    agyWallpaperState.warpMixThink += ((aiState === 'thinking' ? 1 : 0) - agyWallpaperState.warpMixThink) * stateK;
+    agyWallpaperState.warpMixStream += ((aiState === 'streaming' ? 1 : 0) - agyWallpaperState.warpMixStream) * stateK;
+    agyWallpaperState.warpMixTool += ((aiState === 'tool' ? 1 : 0) - agyWallpaperState.warpMixTool) * stateK;
+    agyWallpaperState.warpMixAttn += ((aiState === 'attention' ? 1 : 0) - agyWallpaperState.warpMixAttn) * stateK;
+
+    // Continuous RGB color morphing across AI states (zero abrupt threshold snaps)
+    const palCore = parseRgbCsvTuple(pal.rgb, [138, 180, 248]);
+    const palStar = parseRgbCsvTuple(pal.glowRgb, [186, 214, 255]);
+    const palAcc = parseRgbCsvTuple(hexToRgbCsv(pal.prismB, '34, 211, 238'), [34, 211, 238]);
+
+    let tCore = palCore;
+    let tStar = palStar;
+    let tAcc = palAcc;
+    if (aiState === 'thinking') {
+        tCore = [167, 139, 250];
+        tStar = [220, 198, 255];
+        tAcc = [129, 140, 248];
+    } else if (aiState === 'tool') {
+        tCore = [251, 191, 36];
+        tStar = [254, 240, 138];
+        tAcc = [251, 146, 60];
+    } else if (aiState === 'streaming') {
+        tCore = [34, 211, 238];
+        tStar = [167, 243, 208];
+        tAcc = [167, 139, 250];
+    } else if (aiState === 'attention') {
+        tCore = [251, 113, 133];
+        tStar = [254, 205, 211];
+        tAcc = [244, 63, 94];
+    }
+
+    if (!agyWallpaperState.warpColorInit) {
+        agyWallpaperState.warpCurCore = tCore.slice();
+        agyWallpaperState.warpCurStar = tStar.slice();
+        agyWallpaperState.warpCurAccent = tAcc.slice();
+        agyWallpaperState.warpColorInit = true;
+    } else {
+        for (let ch = 0; ch < 3; ch++) {
+            agyWallpaperState.warpCurCore[ch] += (tCore[ch] - agyWallpaperState.warpCurCore[ch]) * colorK;
+            agyWallpaperState.warpCurStar[ch] += (tStar[ch] - agyWallpaperState.warpCurStar[ch]) * colorK;
+            agyWallpaperState.warpCurAccent[ch] += (tAcc[ch] - agyWallpaperState.warpCurAccent[ch]) * colorK;
+        }
+    }
+
+    const coreCss = `${Math.round(agyWallpaperState.warpCurCore[0])}, ${Math.round(agyWallpaperState.warpCurCore[1])}, ${Math.round(agyWallpaperState.warpCurCore[2])}`;
+    const starCss = `${Math.round(agyWallpaperState.warpCurStar[0])}, ${Math.round(agyWallpaperState.warpCurStar[1])}, ${Math.round(agyWallpaperState.warpCurStar[2])}`;
+    const accCss = `${Math.round(agyWallpaperState.warpCurAccent[0])}, ${Math.round(agyWallpaperState.warpCurAccent[1])}, ${Math.round(agyWallpaperState.warpCurAccent[2])}`;
 
     const speed = agyWallpaperState.warpSpeed;
+    const mThink = agyWallpaperState.warpMixThink;
     const mStream = agyWallpaperState.warpMixStream;
     const mTool = agyWallpaperState.warpMixTool;
     const mAttn = agyWallpaperState.warpMixAttn;
-    const mThink = aiState === 'thinking' ? 1 : 0;
 
     ctx.clearRect(0, 0, w, h);
     ctx.save();
 
-    // Subtle mouse-driven vanishing point parallax
-    const mxOff = agyWallpaperState.mouseActive ? ((agyWallpaperState.mouseX / w) - 0.5) * w * 0.055 : 0;
-    const myOff = agyWallpaperState.mouseActive ? ((agyWallpaperState.mouseY / h) - 0.5) * h * 0.045 : 0;
-    const cx = w * 0.5 + mxOff;
-    const cy = h * 0.48 + myOff;
+    // Locked centered vanishing point (no mouse parallax wobble)
+    const cx = w * 0.5;
+    const cy = h * 0.48;
     const focal = Math.min(w, h) * 0.56;
 
     // 1. Central Nebula Tunnel Glow (intensifies smoothly during thinking, tool analysis & streaming)
     ctx.globalCompositeOperation = 'screen';
-    const activeEnergy = Math.max(mStream, mTool * 0.85, mThink * 0.65);
+    const activeEnergy = Math.max(mStream, mTool * 0.85, mThink * 0.65, mAttn * 0.55);
     const tunnelR = Math.max(w, h) * (0.36 + activeEnergy * 0.16);
-    const coreRgb = mAttn > 0.35
-        ? '251, 113, 133'
-        : (mTool > 0.35 ? '251, 191, 36' : (mStream > 0.35 ? '34, 211, 238' : (mThink > 0.35 ? '167, 139, 250' : pal.rgb)));
     const neb = ctx.createRadialGradient(cx, cy, 0, cx, cy, tunnelR);
-    neb.addColorStop(0, `rgba(${coreRgb}, ${(0.12 + activeEnergy * 0.18).toFixed(3)})`);
-    neb.addColorStop(0.45, `rgba(${pal.rgb}, ${(0.06 + activeEnergy * 0.09).toFixed(3)})`);
+    neb.addColorStop(0, `rgba(${coreCss}, ${(0.12 + activeEnergy * 0.18).toFixed(3)})`);
+    neb.addColorStop(0.45, `rgba(${accCss}, ${(0.06 + activeEnergy * 0.09).toFixed(3)})`);
     neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = neb;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle expanding radar pulse ring during Thinking & File Reading/Tool Analysis
-    if (mThink > 0.1 || mTool > 0.15) {
+    // Smooth expanding radar pulse ring during Thinking & File Reading/Tool Analysis
+    const ringMix = Math.max(mThink, mTool);
+    if (ringMix > 0.03) {
         const pulsePhase = ((nowMs || 0) * 0.00055) % 1;
         const ringR = 48 + pulsePhase * Math.min(w, h) * 0.48;
-        const ringAlpha = (1 - pulsePhase) * (mTool > 0.15 ? 0.32 : 0.24);
-        ctx.strokeStyle = `rgba(${mTool > 0.15 ? '251, 191, 36' : '167, 139, 250'}, ${ringAlpha.toFixed(3)})`;
+        const ringAlpha = (1 - pulsePhase) * 0.28 * ringMix;
+        ctx.strokeStyle = `rgba(${coreCss}, ${ringAlpha.toFixed(3)})`;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
@@ -2698,22 +3028,18 @@ function renderHyperspaceWarpFrame(nowMs) {
         const py = cy + (s.y / streakZ) * focal;
         const streakLen = Math.hypot(sx - px, sy - py);
 
-        const starRgb = mAttn > 0.45
-            ? '253, 164, 175'
-            : (mTool > 0.45
-                ? '253, 211, 77'
-                : (s.hueSlot > 0.72 ? pal.glowRgb : (s.hueSlot > 0.38 ? pal.rgb : '226, 238, 255')));
+        const starRgb = s.hueSlot > 0.68 ? starCss : (s.hueSlot > 0.30 ? coreCss : '226, 238, 255');
 
         if (streakLen > 2.2) {
             // Subtle chromatic RGB split on fast outer-ring warp streaks!
-            if (mStream > 0.25 && depth > 0.48 && streakLen > 12) {
+            if (mStream > 0.12 && depth > 0.48 && streakLen > 12) {
                 ctx.lineWidth = Math.max(0.9, s.size * depth * 1.15);
-                ctx.strokeStyle = `rgba(34, 211, 238, ${(alpha * 0.45 * mStream).toFixed(3)})`;
+                ctx.strokeStyle = `rgba(${coreCss}, ${(alpha * 0.42 * mStream).toFixed(3)})`;
                 ctx.beginPath();
                 ctx.moveTo(px - 1.4, py);
                 ctx.lineTo(sx - 1.4, sy);
                 ctx.stroke();
-                ctx.strokeStyle = `rgba(192, 132, 252, ${(alpha * 0.42 * mStream).toFixed(3)})`;
+                ctx.strokeStyle = `rgba(${accCss}, ${(alpha * 0.40 * mStream).toFixed(3)})`;
                 ctx.beginPath();
                 ctx.moveTo(px + 1.4, py);
                 ctx.lineTo(sx + 1.4, sy);
@@ -2789,7 +3115,7 @@ function opticalPrismTick(ts) {
     // Cap cleanly at ~30fps for ultra-low CPU usage
     if (!agyWallpaperState.lastFrameTs || ts - agyWallpaperState.lastFrameTs >= 32) {
         agyWallpaperState.lastFrameTs = ts;
-        renderLiveWallpaperFrame(ts);
+        try { renderLiveWallpaperFrame(ts); } catch {}
     }
     if (typeof requestAnimationFrame === 'function') {
         agyWallpaperState.rafId = requestAnimationFrame(opticalPrismTick);
@@ -2811,6 +3137,7 @@ function destroyWallpaperLayer() {
     agyWallpaperState.canvas = null;
     agyWallpaperState.ctx = null;
     agyWallpaperState.ripples = [];
+    agyWallpaperState.warpColorInit = false;
     if (typeof document !== 'undefined') {
         if (agyWallpaperState.onVisibility) {
             document.removeEventListener('visibilitychange', agyWallpaperState.onVisibility);
@@ -3031,7 +3358,7 @@ function mountSpecularGlass(enabled) {
     if (agySpecularState.active) return;
     agySpecularState.active = true;
 
-    const SPECULAR_SEL = '.agy-card, .agy-ns-card, pre, #antigravity-studio-stats-pop, #antigravity-studio-chips-pop, #antigravity-studio-bm-drawer, [data-testid="user-message-content"]';
+    const SPECULAR_SEL = '.agy-card, .agy-ns-card, #antigravity-studio-stats-pop, #antigravity-studio-chips-pop, #antigravity-studio-bm-drawer';
     const flush = () => {
         agySpecularState.rafId = 0;
         if (!agySpecularState.active) return;
@@ -3854,7 +4181,10 @@ function applyVisualSuite(settingsOverride) {
         clearInterval(agyTodTimer);
         agyTodTimer = 0;
     }
-    agyFxState.composerGlow = Boolean(cfg.composerGlow);
+    const resolvedComposerFx = (cfg.composerFx && cfg.composerFx !== 'off')
+        ? cfg.composerFx
+        : (cfg.composerGlow ? 'prism-spin' : 'off');
+    agyFxState.composerGlow = resolvedComposerFx !== 'off';
 
     const css = buildVisualThemeCss(cfg);
     let styleEl = document.getElementById('antigravity-studio-visual-style');
@@ -3897,7 +4227,7 @@ function applyVisualSuite(settingsOverride) {
 
     applyCustomCssStyle();
     mountWallpaperLayer(cfg);
-    mountComposerAura(Boolean(cfg.composerGlow));
+    mountComposerAura(resolvedComposerFx);
     mountSpecularGlass(Boolean(cfg.specularGlass) || Boolean(activePreset && activePreset.isGlass));
     mountCrtOverlay(cfg.crtBloom || 'off');
     mountAmbientFx(cfg);
@@ -3912,6 +4242,7 @@ if (typeof window !== 'undefined') {
             accent: agyFxState.accent,
             cursorGlow: agyFxState.cursorGlow,
             typingSparks: agyFxState.typingSparks,
+            composerFx: agyAuraState.mode,
             composerGlow: agyFxState.composerGlow,
             specularGlass: agySpecularState.active,
             running: agyFxState.running,
@@ -3930,6 +4261,7 @@ if (typeof window !== 'undefined') {
         THEMES: Object.keys(AGY_THEME_PRESETS),
         ACCENTS: Object.keys(AGY_ACCENT_PALETTES),
         WALLPAPERS: AGY_WALLPAPER_PRESETS.map((w) => w.id),
-        FX_MODES: AGY_FX_MODES.map((m) => m.id)
+        FX_MODES: AGY_FX_MODES.map((m) => m.id),
+        COMPOSER_FX_MODES: AGY_COMPOSER_FX_MODES.map((m) => m.id)
     };
 }

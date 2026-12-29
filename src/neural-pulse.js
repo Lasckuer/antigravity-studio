@@ -47,10 +47,10 @@ const AGY_PULSE_THEMES = Object.freeze({
 });
 
 const AGY_MATRIX_RAIN_GLYPHS = '01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ░▒:+·';
-const AGY_MATRIX_BASE_GLYPHS = ['·', '˙', ':', '∘', '+', '░'];
 
 const PULSE_STOP_BTN_RE = /^(?:(?:stop|interrupt|abort|остановить|прервать)(?:\s+(?:generating|generation|response|turn|agent|run|task|execution|генерацию|ответ|агента|выполнение))?|(?:cancel|отменить)\s+(?:generating|generation|response|turn|agent|run|task|request|генерацию|ответ|агента|запрос))$/i;
 const PULSE_COMPOSER_CANCEL_RE = /^(?:stop|cancel|abort|interrupt|остановить|отмена|отменить|прервать)\b/i;
+const PULSE_COMPOSER_QUEUE_RE = /\b(?:queue|enqueue|add\s+to\s+queue|send\s+next|steer)\b|в\s+очеред|добавить\s+в\s+очеред/i;
 const PULSE_APPROVAL_BTN_RE = /^(?:allow once|always allow|allow this command|run command|approve command|разрешить один раз|всегда разрешать|выполнить команду|подтвердить выполнение)$/i;
 const PULSE_TOOL_TEXT_RE = /\b(?:running|executing|reading|read\s|analyzing|analysing|exploring|searching|scanning|inspecting|editing|writing|updating|viewing|checking|listing|grepping|finding|command|tool\s|file\s)\b|(?:выполн|запуск|чтени|читает|читаю|анализ|изуча|поиск|ищет|просмотр|редактир|изменя|проверя|обновля|запис|команд|инструмент)/i;
 const PULSE_THINK_TEXT_RE = /\b(?:thinking|thought\s+for|reasoning|planning|working|generating)\b|(?:думает|обдумыв|размышля|планиру|генериру|в\s+работе)/i;
@@ -84,6 +84,7 @@ const agyPulseState = {
     curC1: [138, 180, 248],
     curC2: [34, 211, 238],
     curGlow: [186, 214, 255],
+    colorInitialized: false,
     mixThink: 0,
     mixRain: 0,
     mixTool: 0,
@@ -155,21 +156,30 @@ function hasFadeInWordSpan(node) {
     return false;
 }
 
-function isHistoryContainerMount(node) {
-    if (!node || node.nodeType !== 1) return false;
+function classifyHistoryMountNode(node) {
+    if (!node || node.nodeType !== 1) return { isBulkHistory: false, isTurnNode: false };
     if (typeof node.getAttribute === 'function') {
         const tid = node.getAttribute('data-testid') || '';
-        if (tid === 'conversation-view' || tid === 'user-message-content' || tid === 'agent-response') return true;
+        if (tid === 'conversation-view') return { isBulkHistory: true, isTurnNode: true };
+        if (tid === 'user-message-content' || tid === 'agent-response') return { isBulkHistory: false, isTurnNode: true };
         const side = node.getAttribute('data-bubble-side') || '';
-        if (side === 'user' || side === 'agent') return true;
+        if (side === 'user' || side === 'agent') return { isBulkHistory: false, isTurnNode: true };
     }
     if (typeof node.querySelectorAll === 'function') {
         try {
             const turns = node.querySelectorAll('[data-testid="user-message-content"], [data-testid="agent-response"], [data-bubble-side="agent"]');
-            if (turns && turns.length >= 1) return true;
+            if (turns && turns.length >= 2) return { isBulkHistory: true, isTurnNode: true };
+            if (turns && turns.length === 1) return { isBulkHistory: false, isTurnNode: true };
         } catch {}
     }
-    return false;
+    return { isBulkHistory: false, isTurnNode: false };
+}
+
+function isInsideComposerInput(node) {
+    const el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!el) return false;
+    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || el.isContentEditable) return true;
+    return !!(el.closest && el.closest('textarea, input, [contenteditable="true"]'));
 }
 
 function isInsideAgentResponse(node) {
@@ -256,14 +266,22 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
     const targetC2 = theme.c2 || palC2;
     const targetGlow = theme.glow || palGlow;
 
-    const blendK = 1 - Math.exp(-dt * 2.1);
-    const fastK = 1 - Math.exp(-dt * 2.8);
+    const colorK = 1 - Math.exp(-dt * 1.35);
+    const blendK = 1 - Math.exp(-dt * 1.85);
+    const fastK = 1 - Math.exp(-dt * 2.2);
 
-    lerpTuple3(agyPulseState.curC1, targetC1, blendK);
-    lerpTuple3(agyPulseState.curC2, targetC2, blendK);
-    lerpTuple3(agyPulseState.curGlow, targetGlow, blendK);
+    if (!agyPulseState.colorInitialized) {
+        agyPulseState.curC1 = targetC1.slice();
+        agyPulseState.curC2 = targetC2.slice();
+        agyPulseState.curGlow = targetGlow.slice();
+        agyPulseState.colorInitialized = true;
+    } else {
+        lerpTuple3(agyPulseState.curC1, targetC1, colorK);
+        lerpTuple3(agyPulseState.curC2, targetC2, colorK);
+        lerpTuple3(agyPulseState.curGlow, targetGlow, colorK);
+    }
 
-    const streamBoost = st === 'streaming' ? Math.min(0.55, agyPulseState.tokPerSec / 80) : 0;
+    const streamBoost = st === 'streaming' ? Math.min(0.65, agyPulseState.tokPerSec / 65) : 0;
     const targetSpeed = theme.speedMul + streamBoost;
     agyPulseState.curSpeed += (targetSpeed - agyPulseState.curSpeed) * fastK;
     agyPulseState.phase += dt * agyPulseState.curSpeed;
@@ -291,9 +309,9 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
     const swayA = Math.sin(t * 0.34) * w * 0.055;
     const swayB = Math.cos(t * 0.27) * w * 0.06;
     const lobes = [
-        { x: w * 0.42 + swayA, y: h * 0.93, rx: w * 0.36, ry: h * 0.40, c0: `rgba(${c1Css}, 0.48)`, c1: `rgba(${c1Css}, 0.14)` },
-        { x: w * 0.58 + swayB, y: h * 0.94, rx: w * 0.32, ry: h * 0.36, c0: `rgba(${c2Css}, 0.34)`, c1: `rgba(${glowCss}, 0.10)` },
-        { x: w * 0.50, y: h * 0.10, rx: w * 0.30, ry: h * 0.22, c0: `rgba(${c1Css}, ${(0.09 + (mThink + mRain + mAttn) * 0.08).toFixed(3)})`, c1: 'rgba(0,0,0,0)' }
+        { x: w * 0.42 + swayA, y: h * 0.93, rx: w * 0.36, ry: h * 0.40, c0: `rgba(${c1Css}, 0.42)`, c1: `rgba(${c1Css}, 0.12)` },
+        { x: w * 0.58 + swayB, y: h * 0.94, rx: w * 0.32, ry: h * 0.36, c0: `rgba(${c2Css}, 0.30)`, c1: `rgba(${glowCss}, 0.08)` },
+        { x: w * 0.50, y: h * 0.10, rx: w * 0.30, ry: h * 0.22, c0: `rgba(${c1Css}, ${(0.08 + (mThink + mRain + mTool + mAttn) * 0.08).toFixed(3)})`, c1: 'rgba(0,0,0,0)' }
     ];
     for (let i = 0; i < lobes.length; i++) {
         const lb = lobes[i];
@@ -311,22 +329,22 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
         ctx.restore();
     }
 
-    // 2. Unified Optical Micro-Glyph Matrix + Smooth State Overlays
+    // 2. Classic Falling Matrix Digital Rain (ALWAYS active; AI states smoothly morph color, speed, waves & scanner)
     const stepX = 16;
     const stepY = 18;
     const cols = Math.ceil(w / stepX);
     const rows = Math.ceil(h / stepY);
     const rainCols = ensureRainColumns(cols, rows);
 
-    if (mRain > 0.015) {
-        const rainSpeedScale = 0.65 + mRain * 0.55;
-        for (let c = 0; c < cols; c++) {
-            const rc = rainCols[c];
-            rc.head += rc.speed * dt * rainSpeedScale;
-            if (rc.head - rc.tailLen > rows + 2) {
-                rc.head = -Math.random() * 7 - 1;
-                rc.glyphOffset = (rc.glyphOffset + 7) % AGY_MATRIX_RAIN_GLYPHS.length;
-            }
+    const rainSpeedScale = 0.42 + mThink * 0.42 + mTool * 0.52 + mRain * (0.85 + streamBoost) + mAttn * 0.16;
+    const tailScale = 0.85 + mRain * 0.32 + mTool * 0.16 + mThink * 0.12;
+    const rainIntensity = 0.72 + Math.max(mRain * 0.32, mTool * 0.22, mThink * 0.18, mAttn * 0.20);
+    for (let c = 0; c < cols; c++) {
+        const rc = rainCols[c];
+        rc.head += rc.speed * dt * rainSpeedScale;
+        if (rc.head - rc.tailLen * tailScale > rows + 2) {
+            rc.head = -Math.random() * 8 - 1;
+            rc.glyphOffset = (rc.glyphOffset + 7) % AGY_MATRIX_RAIN_GLYPHS.length;
         }
     }
 
@@ -348,26 +366,25 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
     const my = wpState ? wpState.mouseY : -9999;
 
     const radarCx = w * 0.50;
-    const radarCy = h * 0.72;
-    const radarMaxR = Math.hypot(w * 0.62, h * 0.75);
+    const radarCy = h * 0.52;
+    const radarMaxR = Math.hypot(w * 0.58, h * 0.58);
     const radarR1 = ((t * 0.24) % 1) * radarMaxR;
     const radarR2 = (((t * 0.24) + 0.5) % 1) * radarMaxR;
     const scanY = ((t * 0.28) % 1) * h;
 
-    const glyphTick = Math.floor(t * 7.5);
+    const glyphTick = Math.floor(t * (5.2 + mRain * 4.5 + mThink * 2.5));
     const rainLen = AGY_MATRIX_RAIN_GLYPHS.length;
 
     for (let row = 0; row < rows; row++) {
         const y = 9 + row * stepY;
         const ny = y * invH;
-        const verticalMask = 0.34 + Math.pow(ny, 1.35) * 0.66;
 
         let toolRowGlow = 0;
         if (mTool > 0.02) {
             const dyScan = Math.abs(y - scanY);
             if (dyScan < 68) {
                 const band = 1 - dyScan / 68;
-                toolRowGlow = band * band * mTool * 0.78;
+                toolRowGlow = band * band * mTool * 0.82;
             }
         }
 
@@ -375,27 +392,33 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
             const x = 8 + col * stepX;
             const nx = x * invW;
 
-            // Safe Reading Zone mask: dims center chat corridor (~26%) so text/code stay razor-sharp
-            const centerX = Math.max(0, 1 - Math.abs(nx - 0.50) / 0.31);
-            const centerY = ny > 0.06 && ny < 0.78
-                ? Math.min(1, Math.sin(((ny - 0.06) / 0.72) * Math.PI) * 1.45)
+            // Safe Reading Zone mask: softens center chat corridor so text & code remain razor-sharp
+            const centerX = Math.max(0, 1 - Math.abs(nx - 0.50) / 0.32);
+            const centerY = ny > 0.06 && ny < 0.80
+                ? Math.min(1, Math.sin(((ny - 0.06) / 0.74) * Math.PI) * 1.35)
                 : 0;
             const inReadingZone = centerX * centerY;
-            const textSafeScale = 1 - inReadingZone * 0.74;
+            const textSafeScale = 1 - inReadingZone * 0.68;
 
-            const dxCenter = (nx - 0.50) * 1.35;
-            const dyBottom = (ny - 0.90) * 1.12;
-            const bottomDome = Math.max(0, 1 - (dxCenter * dxCenter + dyBottom * dyBottom) * 1.08);
-            const w1 = Math.sin(nx * 5.2 + t * 0.52 + Math.cos(ny * 3.4 - t * 0.34));
-            const w2 = Math.cos(ny * 4.2 - nx * 2.6 + t * 0.38);
-            const caustic = Math.pow(Math.max(0, 0.5 + 0.5 * (w1 * w2)), 1.45);
-            const colMod = 0.68 + 0.32 * Math.sin(x * 0.05 + t * 0.8 + ny * 2.2);
+            const rc = rainCols[col];
+            const effTail = rc.tailLen * tailScale;
+            const distFromHead = rc.head - row;
 
-            let lum = (caustic * 0.66 * verticalMask + bottomDome * 0.54) * colMod * (1 - mRain * 0.42);
-            let useRainGlyph = false;
+            let lum = 0;
             let isRainHead = false;
             let rainBoost = 0;
 
+            if (distFromHead >= 0 && distFromHead <= effTail) {
+                const tailNorm = 1 - distFromHead / effTail;
+                const shaped = Math.pow(tailNorm, 1.25) * rc.activeBias;
+                rainBoost = shaped * rainIntensity * textSafeScale;
+                if (rainBoost > 0.05) {
+                    isRainHead = distFromHead < 1.35;
+                    lum = rainBoost * (isRainHead ? 1.22 : 0.94);
+                }
+            }
+
+            // Thinking: concentric violet radar rings illuminating Matrix glyphs as they sweep outward
             if (mThink > 0.02) {
                 const distR = Math.hypot(x - radarCx, y - radarCy);
                 const d1 = Math.abs(distR - radarR1);
@@ -404,28 +427,15 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
                 let ringEnergy = 0;
                 if (d1 < ringWidth) ringEnergy = Math.max(ringEnergy, 1 - d1 / ringWidth);
                 if (d2 < ringWidth) ringEnergy = Math.max(ringEnergy, 1 - d2 / ringWidth);
-                lum += ringEnergy * ringEnergy * mThink * 0.85 * (0.45 + 0.55 * textSafeScale);
+                lum += ringEnergy * ringEnergy * mThink * 0.78 * (0.40 + 0.60 * textSafeScale);
             }
 
-            if (mRain > 0.02) {
-                const rc = rainCols[col];
-                const distFromHead = rc.head - row;
-                if (distFromHead >= 0 && distFromHead <= rc.tailLen) {
-                    const tailNorm = 1 - distFromHead / rc.tailLen;
-                    const shaped = Math.pow(tailNorm, 1.15) * rc.activeBias;
-                    rainBoost = shaped * mRain * textSafeScale;
-                    if (rainBoost > 0.07) {
-                        useRainGlyph = true;
-                        isRainHead = distFromHead < 1.35;
-                        lum = Math.max(lum, rainBoost * (isRainHead ? 1.18 : 0.94));
-                    }
-                }
-            }
-
+            // Tool / file analysis: amber horizontal scan beam lighting up Matrix rows
             if (toolRowGlow > 0.02) {
                 lum += toolRowGlow * (0.38 + 0.62 * textSafeScale);
             }
 
+            // Attention: gentle breathing coral pulse along viewport edges
             if (mAttn > 0.02) {
                 const edgeDist = Math.min(nx, 1 - nx, ny, 1 - ny);
                 if (edgeDist < 0.22) {
@@ -439,9 +449,9 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
                 const mdx = x - mx;
                 const mdy = y - my;
                 const md2 = mdx * mdx + mdy * mdy;
-                if (md2 < 48400) {
-                    const mFalloff = 1 - Math.sqrt(md2) / 220;
-                    lum += mFalloff * mFalloff * 0.58;
+                if (md2 < 36100) {
+                    const mFalloff = 1 - Math.sqrt(md2) / 190;
+                    lum += mFalloff * mFalloff * 0.38;
                 }
             }
 
@@ -452,31 +462,20 @@ function renderNeuralMatrixFrame(ctx, w, h, nowMs, wpState, basePal) {
                 const band = Math.abs(dist - waveR);
                 if (band < 52) {
                     const fade = Math.max(0, 1 - rp.age / 1.8);
-                    lum += (1 - band / 52) * fade * 0.78;
+                    lum += (1 - band / 52) * fade * 0.72;
                 }
             }
 
-            const effectiveLum = useRainGlyph ? lum : lum * (0.48 + 0.52 * textSafeScale);
-            if (effectiveLum < 0.14) continue;
+            if (lum < 0.11) continue;
 
-            const clamped = Math.min(effectiveLum, 1.0);
-            let ch;
-            if (useRainGlyph) {
-                const rc = rainCols[col];
-                const gIdx = Math.abs(rc.glyphOffset + row * 3 + col * 5 + (isRainHead ? glyphTick : Math.floor(glyphTick * 0.25))) % rainLen;
-                ch = AGY_MATRIX_RAIN_GLYPHS.charAt(gIdx);
-            } else {
-                const idx = Math.min(
-                    AGY_MATRIX_BASE_GLYPHS.length - 1,
-                    Math.floor(((clamped - 0.14) / 0.86) * AGY_MATRIX_BASE_GLYPHS.length)
-                );
-                ch = AGY_MATRIX_BASE_GLYPHS[idx];
-            }
+            const clamped = Math.min(lum, 1.0);
+            const gIdx = Math.abs(rc.glyphOffset + row * 3 + col * 5 + (isRainHead ? glyphTick : Math.floor(glyphTick * 0.25))) % rainLen;
+            const ch = AGY_MATRIX_RAIN_GLYPHS.charAt(gIdx);
 
-            const alpha = Math.min(0.90, (clamped - 0.10) * (useRainGlyph ? 0.96 : 0.86));
-            if (isRainHead || clamped > 0.72) {
+            const alpha = Math.min(0.92, (clamped - 0.07) * 0.96);
+            if (isRainHead || clamped > 0.78) {
                 ctx.fillStyle = `rgba(${glowCss}, ${alpha.toFixed(2)})`;
-            } else if (useRainGlyph && rainBoost > 0.35) {
+            } else if (rainBoost > 0.34) {
                 ctx.fillStyle = `rgba(${c2Css}, ${alpha.toFixed(2)})`;
             } else {
                 ctx.fillStyle = `rgba(${c1Css}, ${alpha.toFixed(2)})`;
@@ -733,14 +732,26 @@ function detectActiveChatSignals() {
     let hasApprovalBtn = false;
     let hasErrorAlert = false;
     let hasSpinner = false;
+    let hasLiveActivity = false;
     let hasToolActivity = false;
     let hasThinkingText = false;
+    let hasComposerDraft = false;
 
     if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') {
-        return { hasStopBtn, hasApprovalBtn, hasErrorAlert, hasSpinner, hasToolActivity, hasThinkingText };
+        return { hasStopBtn, hasApprovalBtn, hasErrorAlert, hasSpinner, hasLiveActivity, hasToolActivity, hasThinkingText, hasComposerDraft };
     }
 
     const composerCard = typeof resolveComposerCard === 'function' ? resolveComposerCard(null) : null;
+    if (composerCard && typeof composerCard.querySelector === 'function') {
+        try {
+            const ed = composerCard.querySelector('textarea, [contenteditable="true"]');
+            if (ed) {
+                const draftVal = ed.tagName === 'TEXTAREA' ? String(ed.value || '') : String(ed.textContent || '');
+                if (draftVal.trim().length > 0) hasComposerDraft = true;
+            }
+        } catch {}
+    }
+
     const buttons = document.querySelectorAll('button, [role="button"]');
     const limit = Math.min(buttons.length, 240);
     for (let i = 0; i < limit; i++) {
@@ -754,7 +765,10 @@ function detectActiveChatSignals() {
             const sig = signals[s];
             if (PULSE_APPROVAL_BTN_RE.test(sig)) {
                 hasApprovalBtn = true;
-            } else if (PULSE_STOP_BTN_RE.test(sig) || (inComposer && (PULSE_COMPOSER_CANCEL_RE.test(sig) || /\b(?:stop|cancel|abort)\b/i.test(sig)))) {
+            } else if (
+                PULSE_STOP_BTN_RE.test(sig) ||
+                (inComposer && (PULSE_COMPOSER_CANCEL_RE.test(sig) || PULSE_COMPOSER_QUEUE_RE.test(sig) || /\b(?:stop|cancel|abort)\b/i.test(sig)))
+            ) {
                 hasStopBtn = true;
             }
         }
@@ -771,12 +785,12 @@ function detectActiveChatSignals() {
         }
     }
 
-    // Active conversation spinners, thinking rows, and file-reading / tool progress indicators
+    // Active conversation spinners, thinking rows, shimmer bars, and file-reading / tool progress indicators
     const convView = document.querySelector && document.querySelector('[data-testid="conversation-view"]');
     const scope = (convView && isPulseElVisible(convView)) ? convView : document.body;
     if (scope && typeof scope.querySelectorAll === 'function') {
         const liveNodes = scope.querySelectorAll(
-            '.animate-spin, .animate-pulse, [role="progressbar"], [aria-busy="true"], [role="status"], ' +
+            '.animate-spin, .animate-pulse, [class*="shimmer"], [role="progressbar"], [aria-busy="true"], [role="status"], ' +
             '[data-testid*="tool"], [data-testid*="thinking"], [data-testid*="reasoning"], [data-status="running"], [data-state="running"]'
         );
         const slim = Math.min(liveNodes.length, 60);
@@ -790,6 +804,7 @@ function detectActiveChatSignals() {
             const busy = node.getAttribute && node.getAttribute('aria-busy') === 'true';
             const stAttr = (node.getAttribute && (node.getAttribute('data-status') || node.getAttribute('data-state'))) || '';
             const isSpinOrBusy = /\banimate-spin\b/.test(cls) || role === 'progressbar' || busy || stAttr === 'running';
+            const isPulseOrShimmer = /\banimate-pulse\b/.test(cls) || /shimmer/i.test(cls);
             if (isSpinOrBusy) hasSpinner = true;
 
             const ctxEl = (node.parentElement && !isPulseIgnoredNode(node.parentElement)) ? node.parentElement : node;
@@ -797,26 +812,39 @@ function detectActiveChatSignals() {
             if (txt) {
                 if (PULSE_TOOL_TEXT_RE.test(txt)) {
                     hasToolActivity = true;
+                    if (isSpinOrBusy || isPulseOrShimmer) hasLiveActivity = true;
                 } else if (PULSE_THINK_TEXT_RE.test(txt)) {
                     hasThinkingText = true;
+                    if (isSpinOrBusy || isPulseOrShimmer) hasLiveActivity = true;
                 }
             }
         }
     }
 
-    // Active selected chat row in sidebar marked running by sidebar-pulse
-    if (!hasStopBtn && !hasSpinner && document.querySelector) {
-        const activeRunningRow = document.querySelector(
-            '[data-agy-sidebar-beam="running"][aria-current="page"], ' +
-            '[data-agy-sidebar-beam="running"][aria-selected="true"], ' +
-            '[data-agy-sidebar-beam="running"][data-active="true"]'
+    // Active selected chat row in sidebar running indicator (works even when user is typing in composer)
+    if (!hasStopBtn && !hasSpinner && document.querySelectorAll) {
+        const runningRows = document.querySelectorAll(
+            '[data-agy-sidebar-beam="running"], aside [data-status="running"], aside [aria-busy="true"], nav [data-status="running"]'
         );
-        if (activeRunningRow && isPulseElVisible(activeRunningRow)) {
-            hasSpinner = true;
+        for (let i = 0; i < runningRows.length; i++) {
+            const row = runningRows[i];
+            if (!row || !isPulseElVisible(row)) continue;
+            const isActiveRow =
+                (typeof isSidebarRowActive === 'function' && isSidebarRowActive(row)) ||
+                (row.getAttribute && (
+                    row.getAttribute('aria-current') === 'page' ||
+                    row.getAttribute('aria-selected') === 'true' ||
+                    row.getAttribute('data-active') === 'true'
+                )) ||
+                /\b(?:bg-sidebar-accent|bg-accent|active|selected)\b/i.test(String(row.className || ''));
+            if (isActiveRow) {
+                hasSpinner = true;
+                break;
+            }
         }
     }
 
-    return { hasStopBtn, hasApprovalBtn, hasErrorAlert, hasSpinner, hasToolActivity, hasThinkingText };
+    return { hasStopBtn, hasApprovalBtn, hasErrorAlert, hasSpinner, hasLiveActivity, hasToolActivity, hasThinkingText, hasComposerDraft };
 }
 
 function detectAgentDomState() {
@@ -839,13 +867,15 @@ function detectAgentDomState() {
         return setNeuralPulseState('attention');
     }
 
-    const isActiveRun = sig.hasStopBtn || sig.hasSpinner;
-    if (isActiveRun) {
-        const stream = evaluateLiveStream(now);
-        if (stream.isStreaming) {
-            return setNeuralPulseState('streaming', { tokPerSec: stream.tokPerSec });
-        }
+    // Ground-truth live text streaming stays active even if typing in the composer hides the Stop button
+    const stream = evaluateLiveStream(now);
+    if (stream.isStreaming) {
+        return setNeuralPulseState('streaming', { tokPerSec: stream.tokPerSec });
+    }
 
+    const isActiveRun = sig.hasStopBtn || sig.hasSpinner || sig.hasLiveActivity;
+    if (isActiveRun) {
+        agyPulseState.lastActiveAt = now;
         if (sig.hasToolActivity) {
             if (curState === 'streaming' && heldMs < PULSE_HYSTERESIS_HOLD_MS) return curState;
             return setNeuralPulseState('tool');
@@ -856,8 +886,15 @@ function detectAgentDomState() {
         return setNeuralPulseState('thinking');
     }
 
+    // When the user types a follow-up prompt mid-turn, Antigravity may swap the Stop button for Send/Queue.
+    // Keep a gentle grace hold so active thinking/streaming backdrops don't abruptly drop on keystrokes.
+    const dropGraceMs = sig.hasComposerDraft ? 4200 : 900;
+    if (curState !== 'idle' && now - agyPulseState.lastActiveAt < dropGraceMs) {
+        return curState;
+    }
+
     agyPulseState.streamTicks = [];
-    if (curState !== 'idle' && now - agyPulseState.lastActiveAt >= 900) {
+    if (curState !== 'idle') {
         return setNeuralPulseState('idle');
     }
 
@@ -881,6 +918,7 @@ function destroyNeuralPulse() {
     agyPulseState.mixRain = 0;
     agyPulseState.mixTool = 0;
     agyPulseState.mixAttention = 0;
+    agyPulseState.colorInitialized = false;
     agyPulseState.lastFrameTs = 0;
     agyPulseState.streamTicks = [];
 
@@ -995,12 +1033,13 @@ function syncNeuralPulseState(enabled) {
             }
             let nativeFadeChars = 0;
             let fallbackChars = 0;
-            let mountedHistoryTurns = 0;
+            let mountedBulkHistory = false;
+            let mountedTurnNodes = 0;
             let sawRelevant = false;
 
             for (let i = 0; i < mutations.length; i++) {
                 const m = mutations[i];
-                if (!m || isPulseIgnoredNode(m.target)) continue;
+                if (!m || isPulseIgnoredNode(m.target) || isInsideComposerInput(m.target)) continue;
                 sawRelevant = true;
 
                 if (m.type === 'characterData' && isInsideAgentResponse(m.target)) {
@@ -1012,10 +1051,18 @@ function syncNeuralPulseState(enabled) {
                     for (let j = 0; j < m.addedNodes.length; j++) {
                         const n = m.addedNodes[j];
                         if (!n || isPulseIgnoredNode(n)) continue;
-                        // 1. Check bulk chat history / conversation mount FIRST so chat switching NEVER triggers streaming
-                        if (n.nodeType === 1 && isHistoryContainerMount(n)) {
-                            mountedHistoryTurns++;
-                            continue;
+                        // 1. Check bulk chat history / conversation switch FIRST so switching chats NEVER triggers streaming,
+                        //    while mounting a single new user prompt or agent response in the active chat does NOT block pulse.
+                        if (n.nodeType === 1) {
+                            const hm = classifyHistoryMountNode(n);
+                            if (hm.isBulkHistory) {
+                                mountedBulkHistory = true;
+                                continue;
+                            }
+                            if (hm.isTurnNode) {
+                                mountedTurnNodes++;
+                                continue;
+                            }
                         }
                         if (!targetInAgent) continue;
                         // 2. Ground-truth Antigravity 2.0 streamed word spans strictly inside an already-mounted agent response
@@ -1033,8 +1080,8 @@ function syncNeuralPulseState(enabled) {
                 }
             }
 
-            // Mounting conversation turns = switching projects/chats -> cooldown & drop to idle
-            if (mountedHistoryTurns >= 1) {
+            // Mounting a conversation view or >=2 historical turns = switching projects/chats -> cooldown & drop to idle
+            if (mountedBulkHistory || mountedTurnNodes >= 2) {
                 agyPulseState.navCooldownUntil = now + PULSE_NAV_COOLDOWN_MS;
                 agyPulseState.streamTicks = [];
                 if (agyPulseState.state !== 'idle') setNeuralPulseState('idle');

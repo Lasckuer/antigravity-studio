@@ -2,6 +2,24 @@
 
 All notable changes to **Antigravity Studio** will be documented in this file.
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- **16 Curated Themes with Full UI Recoloring & 1-Click Preset Bundles:**
+  - Added **Liquid Glass** (refractive frosted glass + prismatic rim dispersion), 5 cult Dark palettes (**Vesper**, **Kanagawa**, **Catppuccin Mocha**, **Rosé Pine**, **Tokyo Night**), and expanded Light themes from 2 to **5** (**Warm Paper**, **Frost Light**, **Catppuccin Latte**, **Rosé Pine Dawn**, **Kanagawa Lotus**) grouped cleanly into **Dark & Glass** and **Light** sections in **Settings → Appearance**.
+  - Clicking any theme now applies a complete curated preset bundle: native Antigravity Tailwind/shadcn CSS tokens (`--background`, `--card`, `--sidebar`, `--secondary`, `--border`, `--primary`, `--surface`, segmented pill switches, Prism syntax colors), theme-matched typography stacks, backdrop tinting, ambient particle FX, optical post-FX, and composer border FX.
+- **AI-Reactive 3D Hyperspace Warp & Always-On Neural Matrix:**
+  - Added **Hyperspace Warp (AI)** (`hyperspace-warp`) — centered 3D starfield warp tunnel with continuous RGB color morphing across AI states (`idle`, `thinking`, `tool`, `streaming`, `attention`) and speed scaled to live `tok/s`.
+  - Upgraded **Neural Matrix** (`neural-matrix`) so classic falling Matrix digital rain stays active continuously in the active theme's palette and smoothly morphs color, tempo, radar rings (`thinking`), scan beam (`tool`), and turbo rain (`streaming`).
+- **5 Interactive Composer Border FX Modes (`composerFx`):**
+  - Added `Prism Spin`, `Liquid Refract` (cursor-tracked crystal highlight), `Cyber Scan` (orbital laser comet + HUD corner brackets), `Ember Trace` (dual warm molten arcs), and `Soft Breathe` — with live typing rhythm pulse, Enter launch burst ring, and automatic hiding over Settings.
+- **Specular Glass Rims & Optical Post-FX (`crtBloom`):**
+  - Added cursor-tracked **Specular Glass** borders and **Optical Post-FX** (`Synthwave Neon Bloom` and `Ghostty CRT Phosphor` scanlines).
+
+### Fixed
+- **Accurate AI Pulse During Thinking, File Analysis & Mid-Turn Typing:** eliminated false triggers on Settings, UI clicks, and chat switches while ensuring both **Hyperspace Warp** and **Neural Matrix** activate reliably during thinking, file reading/analysis, and remain active when typing follow-up prompts mid-turn.
+- **Clean Native Framing:** removed unwanted square outer borders on bare `<pre>` code wrappers, fixed full-width `[data-bubble-side="user"]` background bleed, kept header breadcrumb `<nav>` chat titles transparent, and themed native segmented pill switches in Settings.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

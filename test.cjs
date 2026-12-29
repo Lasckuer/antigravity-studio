@@ -733,18 +733,42 @@ async function run() {
         assert.strictEqual(pulse.getState().state, 'tool', 'Spinner with Reading/Analyzing status must activate tool state');
         conv.remove();
 
-        // 1-click Theme Preset Bundle switches theme + curated backdrop + accent + fonts + optical FX together
+        // Live streaming stays active even if typing in the composer hides the Stop button
+        pulse.recordStreamTick(18, Date.now(), true);
+        pulse.sync();
+        assert.strictEqual(pulse.getState().state, 'streaming', 'Live streaming must stay active even without a visible Stop button');
+
+        // 1-click Theme Preset Bundle switches theme + curated backdrop + ambient FX + composer FX + fonts together
         fx.applyPreset('emerald-terminal');
         assert.strictEqual(st.get().theme, 'emerald-terminal');
         assert.strictEqual(st.get().accent, 'emerald');
         assert.strictEqual(st.get().wallpaper, 'neural-matrix');
+        assert.strictEqual(st.get().ambientFx, 'fireflies');
+        assert.strictEqual(st.get().composerFx, 'cyber-scan');
+        assert.strictEqual(st.get().typingSparks, true);
         assert.strictEqual(st.get().crtBloom, 'crt-retro');
 
         fx.applyPreset('tokyo-night');
         assert.strictEqual(st.get().theme, 'tokyo-night');
         assert.strictEqual(st.get().wallpaper, 'synth-grid');
+        assert.strictEqual(st.get().ambientFx, 'constellation');
+        assert.strictEqual(st.get().composerFx, 'cyber-scan');
+        assert.strictEqual(st.get().cursorGlow, true);
         assert.strictEqual(st.get().crtBloom, 'neon-bloom');
-        assert.ok(document.getElementById('antigravity-studio-visual-style').textContent.includes('font-family'), 'Theme preset should apply signature typography');
+        const tnCss = document.getElementById('antigravity-studio-visual-style').textContent;
+        assert.ok(tnCss.includes('font-family'), 'Theme preset should apply signature typography');
+        assert.ok(tnCss.includes('pre {\n    border: none !important;'), 'Bare <pre> must never draw a square outer border');
+        assert.ok(tnCss.includes('header nav,\nnav[aria-label*="breadcrumb" i] {\n    background-color: transparent !important;'), 'Header breadcrumb nav must stay transparent without a solid box');
+        assert.ok(tnCss.includes('[data-bubble-side="user"] {\n    background-color: transparent !important;'), 'Outer full-width user turn wrapper must stay transparent');
+        assert.ok(tnCss.includes('[data-testid="user-message-content"] {\n    background-color: transparent !important;'), 'Inner user-message-content must stay transparent');
+        assert.ok(tnCss.includes('[class*="rounded-full"]:has(> button + button)'), 'Segmented pill buttons should inherit active theme colors');
+        assert.strictEqual(fx.COMPOSER_FX_MODES.length, 6, 'Expected 6 composer FX modes');
+        const auraEl = document.getElementById('antigravity-studio-composer-aura');
+        assert.ok(auraEl && auraEl.getAttribute('data-fx-mode') === 'cyber-scan', 'Composer aura should reflect active composerFx mode');
+
+        fx.applyPreset('liquid-glass');
+        assert.strictEqual(st.get().ambientFx, 'aurora');
+        assert.strictEqual(st.get().composerFx, 'liquid-refract');
     });
 
     await test('Secret Guard detects leaked tokens and masks them safely', () => {

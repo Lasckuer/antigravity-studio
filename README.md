@@ -31,7 +31,7 @@
 
 | Visual Engine | 0-CDP Telemetry | Local Security | Clean Architecture |
 | :---: | :---: | :---: | :---: |
-| **7 themes · 7 backdrops · 5 FX**<br><sub>Dark & Light · Local PNG/GIF/MP4 · `AGY-STYLE`</sub> | **Context Cockpit & Token Meter**<br><sub>1:1 context sync · 5m KV timer · 30-day Heatmap</sub> | **Zero-network protection**<br><sub>Secret Guard · Command Shield · Privacy Curtain</sub> | **Boot Fuse + SHA-256**<br><sub>3-file ASAR patch · 1-command `app.asar.bak` restore</sub> |
+| **16 themes · 8 backdrops · 5 FX**<br><sub>11 Dark/Glass + 5 Light · 5 Composer FX · `AGY-STYLE`</sub> | **Context Cockpit & Token Meter**<br><sub>1:1 context sync · 5m KV timer · 30-day Heatmap</sub> | **Zero-network protection**<br><sub>Secret Guard · Command Shield · Privacy Curtain</sub> | **Boot Fuse + SHA-256**<br><sub>3-file ASAR patch · 1-command `app.asar.bak` restore</sub> |
 
 ---
 
@@ -56,7 +56,7 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 <details>
 <summary><b>Pin a version · Update manually · Re-apply after IDE update · Factory rollback</b></summary>
 
-- **Pin a specific release:** `install.ps1 -Tag v1.1.0` (Windows) or `install.sh --tag v1.1.0` (macOS/Linux).
+- **Pin a specific release:** `install.ps1 -Tag v1.2.0` (Windows) or `install.sh --tag v1.2.0` (macOS/Linux).
 - **Manual update:** `node "$env:USERPROFILE\.antigravity-studio\update.cjs"` (Windows) / `node ~/.antigravity-studio/update.cjs` (macOS/Linux).
 - **After an official Antigravity update:** your themes, snippets, scratchpad, bookmarks, wallpapers, and custom CSS stay safely in Electron `app_storage.json`. Relaunch via your hooked shortcut or run `node ~/.antigravity-studio/patcher.cjs --restart`.
 - **Clean factory uninstall (restores `app.asar.bak` and original shortcuts):**
@@ -75,7 +75,7 @@ No foreign sidebar tabs, no floating corner buttons, and zero interference with 
 | Official Settings Tab | Antigravity Studio Controls |
 | :--- | :--- |
 | **General** | Turn Minimap, Live Code Preview, Quick Chips & Scratchpad, Chat Bookmarks, Code Folding, Prompt Navigation, Studio UI Language, 1-click GitHub Releases Updater, Settings Export / Import / Reset |
-| **Appearance** | 7 Dark & Light Themes, 6 Accent Palettes, 6 Procedural Backdrops + Local PNG/GIF/MP4 Wallpapers, Time-of-Day Atmosphere, 5 Particle FX, Prism Composer Aura, Cursor Glow, Typing Sparks, Chat Width & Font Scale, Local UI/Code Fonts, `AGY-STYLE:...` Codes, Sanitized Custom CSS |
+| **Appearance** | 16 Dark/Glass & Light Theme Bundles, 6 Accent Palettes, 7 Procedural Backdrops (incl. AI Hyperspace Warp & Neural Matrix) + Local PNG/GIF/MP4 Wallpapers, Time-of-Day Atmosphere, 5 Particle FX, 5 Composer Border FX, Specular Glass, Neon Bloom / CRT Retro, Cursor Glow, Typing Sparks, Chat Width & Font Scale, Local UI/Code Fonts, `AGY-STYLE:...` Codes, Sanitized Custom CSS |
 | **Voice** | Hide composer voice microphone button |
 | **Keyboard shortcuts** | Built-in Antigravity Studio hotkey reference |
 | **Notifications** | Sidebar running beam & taskbar unread `(N)` badge |
@@ -93,9 +93,9 @@ Docked cleanly into Antigravity's top titlebar with zero CDP ports and zero back
 ---
 
 ### 🎨 Visual Engine & Optical Themes
-- **7 Curated Palettes:** `Default`, `Obsidian Glass`, `Midnight Nebula`, `Emerald Dark`, `Warm Night`, plus daylight `Warm Paper` and `Frost Light` — paired with **6 Accent Palettes** and optional **Time-of-Day Atmosphere**.
-- **Living Backdrops & FX:** 6 procedural Canvas2D scenes (`Aether Cipher`, `Optical Prism`, `Neural Matrix` agent-reactive matrix, `Liquid Prism`, `Deep Nebula`, `Synth Grid`) or your own local **PNG / GIF / MP4 / WebM** file, plus 5 ambient particle FX (`Fireflies`, `Stardust`, `Constellation`, `Petals`, `Aurora`) with automatic pause when hidden.
-- **Composer & Typography Craft:** Prism Composer Aura, Cursor Glow, Typing Sparks, adaptive Chat Width (`Auto / Wide / Full`), Chat Font Scale (`90%–120%`), local UI/code font selectors with ligatures toggle, 1-line `AGY-STYLE:...` theme sharing, and sanitized **Live Custom CSS**.
+- **16 Curated Theme Bundles (11 Dark/Glass + 5 Light):** `Default`, `Liquid Glass`, `Vesper`, `Kanagawa`, `Catppuccin Mocha`, `Rosé Pine`, `Tokyo Night`, `Obsidian Glass`, `Midnight Nebula`, `Emerald Dark`, `Warm Night`, plus 5 daylight themes (`Warm Paper`, `Frost Light`, `Catppuccin Latte`, `Rosé Pine Dawn`, `Kanagawa Lotus`). Each preset applies a full UI palette (tokens, segmented switches, syntax highlighting), signature typography, backdrop, particle FX, and composer border FX in 1 click.
+- **AI-Reactive Backdrops & FX:** 7 procedural Canvas2D scenes (`Aether Cipher`, `Optical Prism`, always-on `Neural Matrix` digital rain, 3D `Hyperspace Warp (AI)`, `Liquid Prism`, `Deep Nebula`, `Synth Grid`) or your own local **PNG / GIF / MP4 / WebM**, plus 5 ambient particle FX (`Fireflies`, `Stardust`, `Constellation`, `Petals`, `Aurora`), pointer-tracked **Specular Glass** rims, and **Optical Post-FX** (`Neon Bloom` / `CRT Retro`).
+- **Composer & Typography Craft:** 5 interactive **Composer Border FX** (`Prism Spin`, `Liquid Refract`, `Cyber Scan`, `Ember Trace`, `Soft Breathe`) with typing pulse & Enter launch burst, Cursor Glow, Typing Sparks, adaptive Chat Width (`Auto / Wide / Full`), Chat Font Scale (`90%–120%`), local UI/code font selectors with ligatures toggle, 1-line `AGY-STYLE:...` sharing, and sanitized **Live Custom CSS**.
 
 ---
 
