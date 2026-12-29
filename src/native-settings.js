@@ -180,6 +180,60 @@ function ensureNativeSettingsStyle() {
     font-family: inherit;
     color: inherit;
 }
+[data-agy-native-replaced="1"] {
+    display: none !important;
+}
+[data-agy-appearance-stack="1"] {
+    display: flex !important;
+    flex-direction: column !important;
+}
+[data-agy-appearance-main="1"] {
+    order: 10;
+}
+[data-agy-native-advanced="1"] {
+    order: 20 !important;
+}
+#agy-ns-appearance-advanced {
+    order: 25;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+}
+#agy-ns-appearance-advanced[hidden] {
+    display: none !important;
+}
+.agy-ns-adv-fallback {
+    order: 25;
+    width: 100%;
+}
+.agy-ns-adv-fallback > summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted-foreground, #8e9196);
+    padding: 4px 0;
+    user-select: none;
+}
+.agy-ns-adv-fallback > summary::-webkit-details-marker {
+    display: none;
+}
+.agy-ns-adv-fallback > summary:hover {
+    color: var(--foreground, inherit);
+}
+.agy-ns-adv-fallback[open] > summary svg {
+    transform: rotate(90deg);
+}
+.agy-ns-adv-fallback-body {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 14px;
+}
 #agy-ns-tab-bundle {
     display: flex;
     flex-direction: column;
@@ -1021,10 +1075,10 @@ function buildGeneralTabSections(cfg, isRu) {
         isRu ? 'Чат и продуктивность' : 'Chat & Productivity'
     );
     chatSec.card.appendChild(makeNativeRow(
-        isRu ? 'Миникарта чата' : 'Turn minimap',
-        isRu ? 'Вертикальная шкала ходов, ошибок и закладок у правого края' : 'Right-edge vertical navigator for turns, errors, and pins',
-        makeNativeSwitch(cfg.turnMinimap !== false, 'Turn minimap', () => {
-            updateAgySettings({ turnMinimap: getAgySettings().turnMinimap === false }, true);
+        isRu ? 'Экономия ОЗУ' : 'Memory saver',
+        isRu ? 'Отложенная отрисовка старых сообщений и автоочистка кэша при сворачивании окна' : 'Off-screen message content-visibility and automatic renderer cache flush when minimized',
+        makeNativeSwitch(cfg.memorySaver !== false, 'Memory saver', () => {
+            updateAgySettings({ memorySaver: getAgySettings().memorySaver === false }, true);
         })
     ));
     chatSec.card.appendChild(makeNativeRow(
@@ -1398,17 +1452,9 @@ function buildAppearanceTabSections(cfg, isRu) {
             })
         ));
     }
-
-    themeSec.card.appendChild(makeNativeRow(
-        isRu ? 'Атмосфера по времени суток' : 'Time-of-day atmosphere',
-        isRu ? 'Автоматически переключать тему: утро, день, вечер и ночь' : 'Automatically shift palettes for morning, day, evening, and night',
-        makeNativeSwitch(Boolean(cfg.timeOfDayTheme), 'Time of day atmosphere', () => {
-            updateAgySettings({ timeOfDayTheme: !getAgySettings().timeOfDayTheme }, true);
-        })
-    ));
     sections.push(themeSec.sec);
 
-    // 2. Visual Effects
+    // 2. Visual Effects (everyday visual toggles)
     const fxSec = makeNativeCardSection(
         'agy-ns-sec-effects',
         isRu ? 'Визуальные эффекты' : 'Visual Effects'
@@ -1456,22 +1502,6 @@ function buildAppearanceTabSections(cfg, isRu) {
         )
     ));
     fxSec.card.appendChild(makeNativeRow(
-        isRu ? 'Световые грани стекла' : 'Specular glass rims',
-        isRu ? 'Живые блики на гранях карточек и блоков кода, следящие за курсором (авто в Liquid Glass)' : 'Pointer-reactive specular border highlights on cards and code blocks (auto in Liquid Glass)',
-        makeNativeSwitch(Boolean(cfg.specularGlass) || cfg.theme === 'liquid-glass', 'Specular glass rims', () => {
-            updateAgySettings({ specularGlass: !getAgySettings().specularGlass }, true);
-        })
-    ));
-    fxSec.card.appendChild(makeNativeRow(
-        isRu ? 'Оптический пост-FX' : 'Optical post-FX',
-        isRu ? 'Фосфорный неоновый ореол или ретро CRT-сканлайны (в стиле Ghostty / Synthwave)' : 'Phosphor neon text bloom or subtle retro CRT scanlines (Ghostty / Synthwave style)',
-        makeNativeSegmented(
-            isRu ? [['off', 'Выкл'], ['neon-bloom', 'Неон'], ['crt-retro', 'CRT']] : [['off', 'Off'], ['neon-bloom', 'Neon'], ['crt-retro', 'CRT']],
-            cfg.crtBloom || 'off',
-            (val) => updateAgySettings({ crtBloom: val }, true)
-        )
-    ));
-    fxSec.card.appendChild(makeNativeRow(
         isRu ? 'Сияние курсора' : 'Cursor glow',
         isRu ? 'Мягкий световой шлейф и волны при клике' : 'Soft light trail and click ripples',
         makeNativeSwitch(Boolean(cfg.cursorGlow), 'Cursor glow', () => {
@@ -1487,24 +1517,15 @@ function buildAppearanceTabSections(cfg, isRu) {
     ));
     sections.push(fxSec.sec);
 
-    // 3. Typography & Layout
+    // 3. Fonts & Text Size (replaces stock Font & Font Size controls)
     const layoutSec = makeNativeCardSection(
         'agy-ns-sec-layout',
-        isRu ? 'Шрифты и раскладка' : 'Typography & Layout'
+        isRu ? 'Шрифты и размер текста' : 'Fonts & Text Size'
     );
     layoutSec.card.appendChild(makeNativeRow(
-        isRu ? 'Ширина чата' : 'Chat width',
-        isRu ? 'Максимальная ширина колонки диалога' : 'Maximum width of the conversation column',
-        makeNativeSegmented(
-            isRu ? [['default', 'Авто'], ['wide', 'Широкий'], ['full', 'Во всю']] : [['default', 'Auto'], ['wide', 'Wide'], ['full', 'Full']],
-            cfg.chatWidth || 'default',
-            (val) => updateAgySettings({ chatWidth: val }, true)
-        )
-    ));
-    layoutSec.card.appendChild(makeNativeRow(
-        isRu ? 'Масштаб шрифта чата' : 'Chat font scale',
-        null,
-        makeNativeSegmented([['90', '90%'], ['100', '100%'], ['110', '110%'], ['120', '120%']], cfg.chatFontScale || '100', (val) => {
+        isRu ? 'Размер шрифта чата' : 'Chat font size',
+        isRu ? 'Масштаб текста сообщений и ответов (заменяет базовый размер)' : 'Message & response text scale (replaces stock font size)',
+        makeNativeSegmented([['85', '85%'], ['90', '90%'], ['100', '100%'], ['110', '110%'], ['120', '120%']], cfg.chatFontScale || '100', (val) => {
             updateAgySettings({ chatFontScale: val }, true);
         })
     ));
@@ -1541,7 +1562,44 @@ function buildAppearanceTabSections(cfg, isRu) {
     ));
     sections.push(layoutSec.sec);
 
-    // 4. Style Code & Custom CSS
+    return sections;
+}
+
+// Power-user Appearance controls revealed inside / below "Advanced settings" at the bottom of Appearance
+function buildAppearanceAdvancedSections(cfg, isRu) {
+    const sections = [];
+
+    // 1. Advanced Optics
+    const advOptSec = makeNativeCardSection(
+        'agy-ns-sec-adv-optics',
+        isRu ? 'Продвинутая оптика' : 'Advanced Optics'
+    );
+    advOptSec.card.appendChild(makeNativeRow(
+        isRu ? 'Атмосфера по времени суток' : 'Time-of-day atmosphere',
+        isRu ? 'Автоматически переключать тему: утро, день, вечер и ночь' : 'Automatically shift palettes for morning, day, evening, and night',
+        makeNativeSwitch(Boolean(cfg.timeOfDayTheme), 'Time of day atmosphere', () => {
+            updateAgySettings({ timeOfDayTheme: !getAgySettings().timeOfDayTheme }, true);
+        })
+    ));
+    advOptSec.card.appendChild(makeNativeRow(
+        isRu ? 'Световые грани стекла' : 'Specular glass rims',
+        isRu ? 'Живые блики на гранях карточек, следящие за курсором (авто в Liquid Glass)' : 'Pointer-reactive specular border highlights on cards (auto in Liquid Glass)',
+        makeNativeSwitch(Boolean(cfg.specularGlass) || cfg.theme === 'liquid-glass', 'Specular glass rims', () => {
+            updateAgySettings({ specularGlass: !getAgySettings().specularGlass }, true);
+        })
+    ));
+    advOptSec.card.appendChild(makeNativeRow(
+        isRu ? 'Оптический пост-FX' : 'Optical post-FX',
+        isRu ? 'Фосфорный неоновый ореол или ретро CRT-сканлайны (Ghostty / Synthwave)' : 'Phosphor neon text bloom or subtle retro CRT scanlines (Ghostty / Synthwave)',
+        makeNativeSegmented(
+            isRu ? [['off', 'Выкл'], ['neon-bloom', 'Неон'], ['crt-retro', 'CRT']] : [['off', 'Off'], ['neon-bloom', 'Neon'], ['crt-retro', 'CRT']],
+            cfg.crtBloom || 'off',
+            (val) => updateAgySettings({ crtBloom: val }, true)
+        )
+    ));
+    sections.push(advOptSec.sec);
+
+    // 2. Style Code & Custom CSS
     const styleSec = makeNativeCardSection(
         'agy-ns-sec-stylecss',
         isRu ? 'Код стиля и свой CSS' : 'Style Code & Custom CSS'
@@ -1798,10 +1856,313 @@ function buildSectionsForOfficialTab(tabId, cfg, isRu) {
     }
 }
 
+const NATIVE_HEX_COLOR_RE = /#[0-9A-Fa-f]{6}\b/g;
+const NATIVE_THEME_SEC_TITLE_RE = /^(?:light\s+theme|dark\s+theme|светлая\s+тема|т[ёе]мная\s+тема)$/i;
+const NATIVE_ROW_THEME_RE = /^(?:theme|тема)$/i;
+const NATIVE_ROW_FONT_RE = /^(?:font|font\s+family|шрифт)$/i;
+const NATIVE_ROW_FONTSIZE_RE = /^(?:font\s+size|размер\s+шрифта)$/i;
+const NATIVE_FONT_VALUE_RE = /^(?:google\s+sans|inter|geist|roboto|system|sf\s+pro|segoe\s+ui|jetbrains\s+mono|fira\s+code|cascadia\s+code)$/i;
+const NATIVE_PX_VALUE_RE = /^\d{2}px$/i;
+const NATIVE_ADVANCED_BTN_RE = /^(?:advanced(?:\s+settings)?|расширенные(?:\s+настройки)?|дополнительные(?:\s+настройки)?|erweiterte(?:\s+einstellungen)?|paramètres\s+avancés|configuración\s+avanzada|configurações\s+avançadas|詳細設定|高级设置|進階設定|고급\s*설정)$/i;
+
+function clearReplacedNativeAppearanceNodes() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const nodes = document.querySelectorAll('[data-agy-native-replaced="1"], [data-agy-native-advanced="1"], [data-agy-appearance-stack="1"]');
+    for (let i = 0; i < nodes.length; i++) {
+        nodes[i].removeAttribute('data-agy-native-replaced');
+        nodes[i].removeAttribute('data-agy-native-advanced');
+        nodes[i].removeAttribute('data-agy-appearance-stack');
+    }
+}
+
+function findNativeAdvancedSection(wrap) {
+    if (!wrap || !wrap.children) return { section: null, expanded: false };
+    const topChildren = Array.from(wrap.children);
+    for (let i = 0; i < topChildren.length; i++) {
+        const child = topChildren[i];
+        if (!child || child.nodeType !== 1) continue;
+        if (child.id === 'agy-ns-tab-bundle' || child.id === 'agy-ns-appearance-advanced' || child.getAttribute('data-agy-native-settings') === '1') continue;
+        if (child.getAttribute('data-agy-native-replaced') === '1') continue;
+        const btns = child.querySelectorAll ? Array.from(child.querySelectorAll('button')) : [];
+        if (child.tagName === 'BUTTON') btns.unshift(child);
+        for (let b = 0; b < btns.length; b++) {
+            const btn = btns[b];
+            const role = (btn.getAttribute && btn.getAttribute('role')) || '';
+            if (role === 'switch' || role === 'combobox') continue;
+            const txt = String(btn.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!NATIVE_ADVANCED_BTN_RE.test(txt)) continue;
+            // Walk up to the direct child of wrap so CSS flex order moves only the collapsible Advanced section
+            let sec = btn;
+            while (sec && sec.parentElement && sec.parentElement !== wrap) {
+                if (sec.parentElement.querySelector && sec.parentElement.querySelector('[role="combobox"]')) break;
+                sec = sec.parentElement;
+            }
+            if (!sec || sec === wrap) sec = child;
+            if (sec.querySelector && sec.querySelector('[role="combobox"]')) continue;
+            const ariaExp = btn.getAttribute && btn.getAttribute('aria-expanded');
+            const expanded = ariaExp === 'true'
+                ? true
+                : (ariaExp === 'false'
+                    ? false
+                    : Boolean((sec.querySelector && sec.querySelector('[role="switch"]')) || (sec.querySelectorAll && sec.querySelectorAll('button').length >= 3)));
+            return { section: sec, expanded };
+        }
+    }
+    return { section: null, expanded: false };
+}
+
+function clearThemedNativeSegNodes() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const tracks = document.querySelectorAll('[data-agy-themed-seg="1"]');
+    for (let i = 0; i < tracks.length; i++) tracks[i].removeAttribute('data-agy-themed-seg');
+    const actives = document.querySelectorAll('[data-agy-themed-seg-active="1"]');
+    for (let i = 0; i < actives.length; i++) actives[i].removeAttribute('data-agy-themed-seg-active');
+}
+
+function getRowLeadingLabel(rowEl) {
+    if (!rowEl || !rowEl.querySelectorAll) return '';
+    const labels = rowEl.querySelectorAll('span, div, p, label, h3, h4');
+    for (let i = 0; i < labels.length; i++) {
+        const el = labels[i];
+        if (!el || (el.closest && el.closest('button, [role="combobox"], [role="radiogroup"], [role="switch"]'))) continue;
+        if (el.children && el.children.length > 0) continue;
+        const txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt && txt.length <= 42) return txt;
+    }
+    return '';
+}
+
+function isIconOnlyThemeSwitcherRow(rowEl) {
+    if (!rowEl || !rowEl.querySelectorAll) return false;
+    const btns = rowEl.querySelectorAll('button, [role="radio"], [role="tab"]');
+    if (btns.length !== 3) return false;
+    for (let i = 0; i < btns.length; i++) {
+        const b = btns[i];
+        if (!b || !b.querySelector || !b.querySelector('svg')) return false;
+        if (String(b.textContent || '').trim().length > 0) return false;
+    }
+    return true;
+}
+
+// Safely hides duplicated stock Appearance controls via CSS attribute (never removes React DOM nodes):
+//   - Keeps Language, Contrast, Seasonal, Conversation Steps, Chat Layout (Conversation width / Context indicator)
+//   - Hides stock Theme (3 icons), Font, Font Size rows and the separate Light Theme / Dark Theme preset cards
+function syncNativeAppearanceOverrides(ctx) {
+    clearReplacedNativeAppearanceNodes();
+    if (!ctx || ctx.tabId !== 'appearance' || !ctx.sectionsWrap) return;
+
+    const wrap = ctx.sectionsWrap;
+    const children = wrap.children ? Array.from(wrap.children) : [];
+
+    // 1. Hide stock "Light theme" & "Dark theme" preset sections (detected structurally by >=2 HEX color pickers or title)
+    const inspectCandidates = [];
+    for (let i = 0; i < children.length; i++) {
+        const ch = children[i];
+        if (!ch || ch.nodeType !== 1) continue;
+        if (ch.id === 'agy-ns-tab-bundle' || ch.getAttribute('data-agy-native-settings') === '1') continue;
+        inspectCandidates.push(ch);
+        // Handle wrapper divs that group multiple native sections inside a single child
+        if (ch.children && ch.children.length > 1 && ch.children.length <= 12) {
+            for (let j = 0; j < ch.children.length; j++) {
+                const sub = ch.children[j];
+                if (sub && sub.nodeType === 1 && sub.id !== 'agy-ns-tab-bundle' && sub.getAttribute('data-agy-native-settings') !== '1') {
+                    inspectCandidates.push(sub);
+                }
+            }
+        }
+    }
+
+    for (let i = 0; i < inspectCandidates.length; i++) {
+        const sec = inspectCandidates[i];
+        if (!sec || sec.getAttribute('data-agy-native-replaced') === '1') continue;
+        if (sec.querySelector && sec.querySelector('#agy-ns-tab-bundle, [data-agy-native-settings="1"]')) continue;
+        const txt = String(sec.textContent || '');
+        const hexMatches = txt.match(NATIVE_HEX_COLOR_RE);
+        const inputHexCount = sec.querySelectorAll
+            ? Array.from(sec.querySelectorAll('input')).filter((inp) => /^#[0-9A-Fa-f]{6}$/.test(String(inp.value || '').trim())).length
+            : 0;
+        const hasThemeColorGrid = (hexMatches && hexMatches.length >= 2) || inputHexCount >= 2;
+        const heading = sec.querySelector ? sec.querySelector('h1, h2, h3, h4, p, span') : null;
+        const headText = heading ? String(heading.textContent || '').replace(/\s+/g, ' ').trim() : String(txt).replace(/\s+/g, ' ').trim();
+        const isPresetCard = hasThemeColorGrid || (NATIVE_THEME_SEC_TITLE_RE.test(headText) && txt.length < 900);
+        // Never hide a giant wrapper that contains the Language or Contrast rows too
+        if (isPresetCard && !(sec.querySelector && sec.querySelector('[role="switch"]'))) {
+            sec.setAttribute('data-agy-native-replaced', '1');
+            // If heading ("Light theme" / "Dark theme") is a standalone sibling immediately before the card, hide it too
+            if (hasThemeColorGrid) {
+                let prev = sec.previousElementSibling || null;
+                if (!prev && sec.parentElement && sec.parentElement.children) {
+                    const pCh = sec.parentElement.children;
+                    const idx = Array.prototype.indexOf.call(pCh, sec);
+                    if (idx > 0) prev = pCh[idx - 1];
+                }
+                if (prev && prev.nodeType === 1 && prev.getAttribute('data-agy-native-settings') !== '1') {
+                    const pTxt = String(prev.textContent || '').replace(/\s+/g, ' ').trim();
+                    const hasCtrl = Boolean(prev.querySelector && prev.querySelector('button, input, select, [role="switch"], [role="combobox"], [role="radiogroup"]'));
+                    if (!hasCtrl && pTxt.length > 0 && pTxt.length <= 42) {
+                        prev.setAttribute('data-agy-native-replaced', '1');
+                    }
+                }
+            }
+        }
+    }
+
+    // 2. Inside the remaining stock Appearance card, hide only the 3 replaced rows: Theme, Font, Font Size
+    if (typeof wrap.querySelectorAll !== 'function') return;
+    const allRows = wrap.querySelectorAll('div');
+    for (let i = 0; i < allRows.length; i++) {
+        const row = allRows[i];
+        if (!row || row.nodeType !== 1) continue;
+        if (row.closest && row.closest('#agy-ns-tab-bundle, [data-agy-native-settings="1"], [data-agy-native-replaced="1"]')) continue;
+        if (row.children && (row.children.length < 2 || row.children.length > 4)) continue;
+        // Skip containers that hold multiple rows (e.g. a card with switches + comboboxes)
+        const switches = row.querySelectorAll ? row.querySelectorAll('[role="switch"]') : [];
+        if (switches.length > 0) continue;
+        const combos = row.querySelectorAll ? row.querySelectorAll('[role="combobox"], select') : [];
+        const btns = row.querySelectorAll ? row.querySelectorAll('button, [role="radio"], [role="tab"]') : [];
+        if (combos.length > 1 || btns.length > 4) continue;
+        if (row.textContent && row.textContent.length > 140) continue;
+
+        const markRowReplaced = (el) => {
+            let target = el;
+            while (target && target.parentElement && target.parentElement !== wrap && target.parentElement.children && target.parentElement.children.length === 1) {
+                target = target.parentElement;
+            }
+            if (target) target.setAttribute('data-agy-native-replaced', '1');
+        };
+
+        const label = getRowLeadingLabel(row);
+
+        // (a) Stock Theme (3 icon-only buttons: system / light / dark)
+        if (isIconOnlyThemeSwitcherRow(row) || (NATIVE_ROW_THEME_RE.test(label) && btns.length === 3)) {
+            markRowReplaced(row);
+            continue;
+        }
+
+        // (b) Stock Font Size (single dropdown showing e.g. "14px")
+        if (combos.length === 1 || btns.length === 1) {
+            const ctrl = combos[0] || btns[0];
+            const ctrlTxt = ctrl ? String(ctrl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+            if (NATIVE_PX_VALUE_RE.test(ctrlTxt) || NATIVE_ROW_FONTSIZE_RE.test(label)) {
+                markRowReplaced(row);
+                continue;
+            }
+            // (c) Stock Font (single dropdown showing "Google Sans", "Inter", etc. — never Language)
+            if (NATIVE_FONT_VALUE_RE.test(ctrlTxt) || (NATIVE_ROW_FONT_RE.test(label) && !/lang|язык/i.test(String(row.textContent || '')))) {
+                markRowReplaced(row);
+                continue;
+            }
+        }
+    }
+}
+
+function parseRgbLuma(colorStr) {
+    if (!colorStr || colorStr === 'transparent') return -1;
+    const m = String(colorStr).match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return -1;
+    const a = m[4] === undefined ? 1 : Number(m[4]);
+    if (a <= 0.02) return -1;
+    return (0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3])) * a;
+}
+
+// Finds stock segmented pill groups inside Antigravity Settings and tags track + active segment
+// so dark themes recolor them cleanly regardless of Antigravity's internal utility classes.
+function syncNativeSegmentedPills(sectionsWrap) {
+    clearThemedNativeSegNodes();
+    if (!sectionsWrap || typeof sectionsWrap.querySelectorAll !== 'function') return;
+    const cfg = typeof getAgySettings === 'function' ? getAgySettings() : {};
+    const theme = typeof getThemePreset === 'function' ? getThemePreset(cfg.theme) : null;
+    if (!theme || theme.id === 'default' || theme.isLight) return;
+
+    const getCS = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+        ? window.getComputedStyle.bind(window)
+        : null;
+
+    const candidates = sectionsWrap.querySelectorAll('div, [role="radiogroup"], [role="tablist"]');
+    for (let i = 0; i < candidates.length; i++) {
+        const el = candidates[i];
+        if (!el || el.nodeType !== 1) continue;
+        if (el.closest && el.closest('#agy-ns-tab-bundle, [data-agy-native-settings="1"], [data-agy-native-replaced="1"]')) continue;
+        if (el.tagName === 'BUTTON' || el.tagName === 'INPUT' || el.tagName === 'SELECT') continue;
+        if (el.getAttribute('data-agy-themed-seg') === '1') continue;
+        const role = (el.getAttribute && el.getAttribute('role')) || '';
+        const cls = String(el.className || '');
+        const isSegShell = role === 'radiogroup' || role === 'tablist' || /\brounded-(?:full|lg|xl|2xl|md|\[)/.test(cls);
+        if (!isSegShell) continue;
+
+        const items = el.querySelectorAll ? Array.from(el.querySelectorAll('button, [role="radio"], [role="tab"]')) : [];
+        if (items.length < 2 || items.length > 5) continue;
+        // Skip big cards/rows that contain a title + buttons: segmented tracks contain ONLY their option buttons' text
+        const ownText = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+        const btnText = items.map((b) => String(b.textContent || '').replace(/\s+/g, ' ').trim()).join(' ').trim();
+        if (ownText.length > btnText.length + 6) continue;
+        // Do not tag an outer wrapper if an immediate child is already the tighter pill track
+        if (el.children && el.children.length === 1 && el.children[0].querySelectorAll && el.children[0].querySelectorAll('button, [role="radio"], [role="tab"]').length === items.length) {
+            continue;
+        }
+
+        el.setAttribute('data-agy-themed-seg', '1');
+
+        let activeMarked = false;
+        for (let b = 0; b < items.length; b++) {
+            const btn = items[b];
+            const isExplicitActive =
+                btn.getAttribute('aria-checked') === 'true' ||
+                btn.getAttribute('aria-pressed') === 'true' ||
+                btn.getAttribute('aria-selected') === 'true' ||
+                btn.getAttribute('data-active') === 'true' ||
+                btn.getAttribute('data-state') === 'checked' ||
+                btn.getAttribute('data-state') === 'active' ||
+                btn.getAttribute('data-state') === 'on';
+            if (isExplicitActive) {
+                btn.setAttribute('data-agy-themed-seg-active', '1');
+                activeMarked = true;
+            }
+        }
+
+        if (!activeMarked && getCS) {
+            let bestBtn = null;
+            let bestLuma = -1;
+            const lumas = [];
+            for (let b = 0; b < items.length; b++) {
+                let luma = -1;
+                try { luma = parseRgbLuma(getCS(items[b]).backgroundColor); } catch {}
+                lumas.push(luma);
+                if (luma > bestLuma) {
+                    bestLuma = luma;
+                    bestBtn = items[b];
+                }
+            }
+            const distinct = lumas.filter((l) => l >= 0 && Math.abs(l - bestLuma) < 2).length === 1;
+            if (bestBtn && bestLuma > 8 && distinct) {
+                bestBtn.setAttribute('data-agy-themed-seg-active', '1');
+                activeMarked = true;
+            }
+        }
+
+        // Also check for an absolute-positioned sliding pill indicator <div> inside the track
+        if (!activeMarked && el.querySelectorAll) {
+            const divs = el.querySelectorAll('div, span');
+            for (let d = 0; d < divs.length; d++) {
+                const dv = divs[d];
+                if (!dv || dv.querySelector('button') || String(dv.textContent || '').trim().length > 0) continue;
+                const cls = String(dv.className || '');
+                if (/\brounded-/.test(cls) && (/\babsolute\b/.test(cls) || /\bbg-/.test(cls))) {
+                    dv.setAttribute('data-agy-themed-seg-active', '1');
+                    break;
+                }
+            }
+        }
+    }
+}
+
 function cleanupStaleNativeSettingsDom() {
     if (typeof document === 'undefined') return;
+    clearReplacedNativeAppearanceNodes();
+    clearThemedNativeSegNodes();
     const staleIds = [
         'agy-ns-tab-bundle',
+        'agy-ns-appearance-advanced',
         'agy-ns-appearance-bundle',
         'agy-ns-language-row',
         'agy-ns-sec-lang-standalone',
@@ -1834,20 +2195,39 @@ function syncNativeSettingsPage(force) {
     if (typeof schedulePositionQuickChips === 'function') schedulePositionQuickChips();
 
     ensureNativeSettingsStyle();
+    syncNativeAppearanceOverrides(ctx);
+
+    let advInfo = { section: null, expanded: false };
+    if (ctx.tabId === 'appearance' && ctx.sectionsWrap) {
+        ctx.sectionsWrap.setAttribute('data-agy-appearance-stack', '1');
+        advInfo = findNativeAdvancedSection(ctx.sectionsWrap);
+        if (advInfo.section) {
+            advInfo.section.setAttribute('data-agy-native-advanced', '1');
+        }
+    }
+
+    syncNativeSegmentedPills(ctx.sectionsWrap);
 
     const cfg = typeof getAgySettings === 'function' ? getAgySettings() : {};
     const isRu = isNativeUiRu();
-    const sig = `${ctx.tabId}|${isRu ? 'ru' : 'en'}|${JSON.stringify(cfg)}`;
+    const sig = `${ctx.tabId}|${isRu ? 'ru' : 'en'}|${advInfo.section ? 'nat' : 'fb'}|${JSON.stringify(cfg)}`;
 
     const existingBundle = document.getElementById('agy-ns-tab-bundle');
+    const existingAdv = document.getElementById('agy-ns-appearance-advanced');
     const sameHost = existingBundle && existingBundle.parentElement === ctx.sectionsWrap && existingBundle.getAttribute('data-agy-tab') === ctx.tabId;
     if (!force && sameHost && agyNativeSettingsState.lastRenderSig === sig) {
+        if (ctx.tabId === 'appearance' && existingAdv && advInfo.section) {
+            existingAdv.hidden = !advInfo.expanded;
+        }
         return true;
     }
 
     agyNativeSettingsState.lastRenderSig = sig;
     closeNativeDropdownPopover();
-    cleanupStaleNativeSettingsDom();
+    const oldBundle = document.getElementById('agy-ns-tab-bundle');
+    if (oldBundle) oldBundle.remove();
+    const oldAdv = document.getElementById('agy-ns-appearance-advanced');
+    if (oldAdv) oldAdv.remove();
 
     const sections = buildSectionsForOfficialTab(ctx.tabId, cfg, isRu);
     if (!sections.length) return false;
@@ -1858,6 +2238,9 @@ function syncNativeSettingsPage(force) {
     bundleWrap.setAttribute('data-agy-tab', ctx.tabId);
     bundleWrap.setAttribute('data-agy-native-settings', '1');
     bundleWrap.setAttribute('data-agy-no-translate', '1');
+    if (ctx.tabId === 'appearance') {
+        bundleWrap.setAttribute('data-agy-appearance-main', '1');
+    }
     // If mounted directly inside a non-flex container, ensure clean vertical separation from native cards above
     const wrapCls = String(ctx.sectionsWrap.className || '');
     if (!/\bgap-/.test(wrapCls) && !/\bspace-y-/.test(wrapCls)) {
@@ -1868,6 +2251,41 @@ function syncNativeSettingsPage(force) {
         bundleWrap.appendChild(sections[i]);
     }
     ctx.sectionsWrap.appendChild(bundleWrap);
+
+    if (ctx.tabId === 'appearance') {
+        const advSections = buildAppearanceAdvancedSections(cfg, isRu);
+        if (advSections.length > 0) {
+            if (advInfo.section) {
+                const advWrap = document.createElement('div');
+                advWrap.id = 'agy-ns-appearance-advanced';
+                advWrap.setAttribute('data-agy-native-settings', '1');
+                advWrap.setAttribute('data-agy-no-translate', '1');
+                advWrap.hidden = !advInfo.expanded;
+                for (let i = 0; i < advSections.length; i++) {
+                    advWrap.appendChild(advSections[i]);
+                }
+                ctx.sectionsWrap.appendChild(advWrap);
+            } else {
+                // Fallback collapsible when native "Advanced settings" button is not present
+                const advDetails = document.createElement('details');
+                advDetails.id = 'agy-ns-appearance-advanced';
+                advDetails.className = 'agy-ns-adv-fallback';
+                advDetails.setAttribute('data-agy-native-settings', '1');
+                advDetails.setAttribute('data-agy-no-translate', '1');
+                const sum = document.createElement('summary');
+                sum.textContent = isRu ? 'Расширенные настройки' : 'Advanced settings';
+                sum.appendChild(createSvgIcon('0 0 16 16', 'M6 4l4 4-4 4', 13, true));
+                const body = document.createElement('div');
+                body.className = 'agy-ns-adv-fallback-body';
+                for (let i = 0; i < advSections.length; i++) {
+                    body.appendChild(advSections[i]);
+                }
+                advDetails.appendChild(sum);
+                advDetails.appendChild(body);
+                ctx.sectionsWrap.appendChild(advDetails);
+            }
+        }
+    }
 
     return true;
 }
@@ -1893,6 +2311,16 @@ function mountNativeSettingsIntegration() {
             if (t && t.closest && t.closest('[data-testid="settings-sidebar"], [data-testid^="settings-nav-item-"]')) {
                 scheduleNativeSettingsSync();
                 setTimeout(() => { try { syncNativeSettingsPage(false); } catch {} }, 180);
+            } else if (t && t.closest && t.closest('[data-agy-native-advanced="1"]')) {
+                setTimeout(() => { try { syncNativeSettingsPage(false); } catch {} }, 40);
+                setTimeout(() => { try { syncNativeSettingsPage(false); } catch {} }, 150);
+            } else if (t && t.closest && t.closest('[data-agy-themed-seg="1"], [role="radiogroup"], [role="tablist"]')) {
+                setTimeout(() => {
+                    try {
+                        const c = detectActiveOfficialSettingsContext();
+                        if (c && c.sectionsWrap) syncNativeSegmentedPills(c.sectionsWrap);
+                    } catch {}
+                }, 40);
             }
 
             const pop = document.getElementById('agy-ns-dropdown-popover');

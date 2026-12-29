@@ -292,7 +292,7 @@ async function run() {
 
     await test('build.cjs produces valid bundle under 1 MB budget', () => {
         const res = build();
-        assert.strictEqual(MODULES.length, 17, 'Expected 17 studio modules');
+        assert.strictEqual(MODULES.length, 16, 'Expected 16 studio modules');
         assert.ok(fs.existsSync(OUT_FILE), 'dist/antigravity-studio.js missing');
         bundleCode = fs.readFileSync(OUT_FILE, 'utf8');
         const sizeKb = Buffer.byteLength(bundleCode, 'utf8') / 1024;
@@ -311,13 +311,15 @@ async function run() {
         assert.ok(!/antigravity[-_]ru/.test(bundleCode), 'Legacy antigravity-ru identifier leaked into bundle');
     });
 
-    await test('Boot Fuse mounts all 15 runtime modules cleanly without failures', () => {
+    await test('Boot Fuse mounts all 14 runtime modules cleanly without failures', () => {
         const env = loadBundleInSandbox(bundleCode, 'en');
         const health = env.window.__antigravity_studio_health;
         assert.ok(health, 'Boot health object missing');
         assert.strictEqual(health.ok, true, `Boot fuse caught errors: ${JSON.stringify(health.failed)}`);
         assert.strictEqual(health.failed.length, 0);
-        assert.ok(health.loaded.length >= 14, `Expected >= 14 loaded modules, got ${health.loaded.length}`);
+        assert.strictEqual(health.loaded.length, 14, `Expected 14 loaded modules, got ${health.loaded.length}`);
+        const zenCss = env.document.getElementById('antigravity-studio-zen-style').textContent;
+        assert.ok(zenCss.includes('content-visibility: auto'), 'Memory saver content-visibility rule should be active by default');
     });
 
     await test('auto-adaptive UI language follows Antigravity native language (EN / RU / JP -> EN) and manual override', () => {
@@ -359,7 +361,7 @@ async function run() {
     await test('Style codes (AGY-STYLE:...) and settings JSON export/import round-trip cleanly', () => {
         const env = loadBundleInSandbox(bundleCode, 'en');
         const st = env.window.__antigravity_studio_settings;
-        st.update({ theme: 'midnight-nebula', accent: 'violet', wallpaper: 'synth-grid', chatWidth: 'wide' });
+        st.update({ theme: 'midnight-nebula', accent: 'violet', wallpaper: 'synth-grid', chatFontScale: '110' });
         st.setCustomCss(':root { --agy-accent: #a855f7; }');
 
         const code = st.encodeStyleCode();
@@ -372,7 +374,7 @@ async function run() {
         assert.strictEqual(applied.ok, true);
         assert.strictEqual(st.get().theme, 'midnight-nebula');
         assert.strictEqual(st.get().accent, 'violet');
-        assert.strictEqual(st.get().chatWidth, 'wide');
+        assert.strictEqual(st.get().chatFontScale, '110');
         assert.ok(st.getCustomCss().includes('#a855f7'));
 
         const json = st.exportJson();
@@ -428,8 +430,116 @@ async function run() {
             assert.strictEqual(bundleEl.parentElement, stack);
         }
 
+        // Verify Appearance tab hides stock Theme/Font/Font Size rows and Light/Dark preset cards while keeping Language/Contrast/Seasonal
+        const stockAppCard = makeEl('div');
+        const langRow = makeEl('div');
+        const langLbl = makeEl('span');
+        langLbl.textContent = 'Язык';
+        const langDd = makeEl('button');
+        langDd.setAttribute('role', 'combobox');
+        langDd.textContent = 'Русский';
+        langRow.appendChild(langLbl);
+        langRow.appendChild(langDd);
+
+        const themeRow = makeEl('div');
+        const themeLbl = makeEl('span');
+        themeLbl.textContent = 'Тема';
+        const themeBtns = makeEl('div');
+        for (let i = 0; i < 3; i++) {
+            const b = makeEl('button');
+            b.appendChild(makeEl('svg'));
+            themeBtns.appendChild(b);
+        }
+        themeRow.appendChild(themeLbl);
+        themeRow.appendChild(themeBtns);
+
+        const contrastRow = makeEl('div');
+        const contrastLbl = makeEl('span');
+        contrastLbl.textContent = 'Контрастность';
+        const contrastSeg = makeEl('div');
+        contrastSeg.className = 'rounded-full';
+        const cBtn1 = makeEl('button');
+        cBtn1.setAttribute('aria-pressed', 'true');
+        cBtn1.textContent = 'По умолчанию';
+        const cBtn2 = makeEl('button');
+        cBtn2.setAttribute('aria-pressed', 'false');
+        cBtn2.textContent = 'Высокая';
+        contrastSeg.appendChild(cBtn1);
+        contrastSeg.appendChild(cBtn2);
+        contrastRow.appendChild(contrastLbl);
+        contrastRow.appendChild(contrastSeg);
+
+        const fontRow = makeEl('div');
+        const fontLbl = makeEl('span');
+        fontLbl.textContent = 'Шрифт';
+        const fontDd = makeEl('button');
+        fontDd.setAttribute('role', 'combobox');
+        fontDd.textContent = 'Google Sans';
+        fontRow.appendChild(fontLbl);
+        fontRow.appendChild(fontDd);
+
+        const sizeRow = makeEl('div');
+        const sizeLbl = makeEl('span');
+        sizeLbl.textContent = 'Размер шрифта';
+        const sizeDd = makeEl('button');
+        sizeDd.setAttribute('role', 'combobox');
+        sizeDd.textContent = '14px';
+        sizeRow.appendChild(sizeLbl);
+        sizeRow.appendChild(sizeDd);
+
+        const seasonRow = makeEl('div');
+        const seasonLbl = makeEl('span');
+        seasonLbl.textContent = 'Сезонное оформление';
+        const seasonSw = makeEl('button');
+        seasonSw.setAttribute('role', 'switch');
+        seasonRow.appendChild(seasonLbl);
+        seasonRow.appendChild(seasonSw);
+
+        stockAppCard.appendChild(langRow);
+        stockAppCard.appendChild(themeRow);
+        stockAppCard.appendChild(contrastRow);
+        stockAppCard.appendChild(fontRow);
+        stockAppCard.appendChild(sizeRow);
+        stockAppCard.appendChild(seasonRow);
+
+        const lightHeading = makeEl('h3');
+        lightHeading.textContent = 'Светлая тема';
+        const lightCard = makeEl('div');
+        lightCard.textContent = 'Пресет Фон #FFFFFF Передний план #0A0A0C Акцент #2F75C3';
+
+        const advSection = makeEl('div');
+        const advBtn = makeEl('button');
+        advBtn.setAttribute('aria-expanded', 'false');
+        advBtn.textContent = 'Расширенные настройки';
+        advSection.appendChild(advBtn);
+
+        stack.appendChild(stockAppCard);
+        stack.appendChild(lightHeading);
+        stack.appendChild(lightCard);
+        stack.appendChild(advSection);
+
+        env.window.__antigravity_studio_settings.update({ theme: 'tokyo-night' });
+        activate('Appearance');
+        assert.strictEqual(langRow.getAttribute('data-agy-native-replaced'), null, 'Stock Language row must remain visible');
+        assert.strictEqual(contrastRow.getAttribute('data-agy-native-replaced'), null, 'Stock Contrast row must remain visible');
+        assert.strictEqual(seasonRow.getAttribute('data-agy-native-replaced'), null, 'Stock Seasonal row must remain visible');
+        assert.strictEqual(themeRow.getAttribute('data-agy-native-replaced'), '1', 'Stock Theme row must be hidden');
+        assert.strictEqual(fontRow.getAttribute('data-agy-native-replaced'), '1', 'Stock Font row must be hidden');
+        assert.strictEqual(sizeRow.getAttribute('data-agy-native-replaced'), '1', 'Stock Font Size row must be hidden');
+        assert.strictEqual(lightCard.getAttribute('data-agy-native-replaced'), '1', 'Stock Light Theme preset card must be hidden');
+        assert.strictEqual(lightHeading.getAttribute('data-agy-native-replaced'), '1', 'Stock Light Theme heading must be hidden');
+        assert.strictEqual(contrastSeg.getAttribute('data-agy-themed-seg'), '1', 'Stock segmented pill track must be themed');
+        assert.strictEqual(cBtn1.getAttribute('data-agy-themed-seg-active'), '1', 'Active stock segmented pill button must be themed');
+        assert.strictEqual(advSection.getAttribute('data-agy-native-advanced'), '1', 'Stock Advanced settings must be ordered to bottom');
+        const advBundle = document.getElementById('agy-ns-appearance-advanced');
+        assert.ok(advBundle && advBundle.hidden === true, 'Power-user Appearance controls must stay hidden while Advanced settings is collapsed');
+        advBtn.setAttribute('aria-expanded', 'true');
+        env.window.__antigravity_studio_native_settings.sync();
+        assert.strictEqual(document.getElementById('agy-ns-appearance-advanced').hidden, false, 'Power-user Appearance controls must reveal when Advanced settings expands');
+
         // Verify Studio language dropdown exists in General, and NO Antigravity translator controls exist
         activate('General');
+        assert.strictEqual(lightCard.getAttribute('data-agy-native-replaced'), null, 'Replaced markers must clear when leaving Appearance');
         assert.ok(document.getElementById('agy-ns-studio-lang-select'), 'Missing Studio UI language selector');
         assert.ok(!document.getElementById('agy-ns-lang-select'), 'Legacy Antigravity translator selector must not exist');
         assert.ok(!document.getElementById('agy-ns-sec-langtools'), 'Legacy translation section must not exist');
@@ -761,7 +871,8 @@ async function run() {
         assert.ok(tnCss.includes('header nav,\nnav[aria-label*="breadcrumb" i] {\n    background-color: transparent !important;'), 'Header breadcrumb nav must stay transparent without a solid box');
         assert.ok(tnCss.includes('[data-bubble-side="user"] {\n    background-color: transparent !important;'), 'Outer full-width user turn wrapper must stay transparent');
         assert.ok(tnCss.includes('[data-testid="user-message-content"] {\n    background-color: transparent !important;'), 'Inner user-message-content must stay transparent');
-        assert.ok(tnCss.includes('[class*="rounded-full"]:has(> button + button)'), 'Segmented pill buttons should inherit active theme colors');
+        assert.ok(tnCss.includes('[data-agy-themed-seg="1"]'), 'Segmented pill tracks should inherit active theme colors');
+        assert.ok(tnCss.includes('backdrop-filter: none;'), 'Opaque dark themes should skip expensive GPU backdrop-filter blur');
         assert.strictEqual(fx.COMPOSER_FX_MODES.length, 6, 'Expected 6 composer FX modes');
         const auraEl = document.getElementById('antigravity-studio-composer-aura');
         assert.ok(auraEl && auraEl.getAttribute('data-fx-mode') === 'cyber-scan', 'Composer aura should reflect active composerFx mode');
@@ -847,6 +958,7 @@ async function run() {
 
             assert.ok(patchedPreload.includes('// BEGIN ANTIGRAVITY STUDIO'));
             assert.ok(patchedPreload.includes('__antigravity_studio_storage'));
+            assert.ok(patchedPreload.includes('__antigravity_studio_memory'));
             assert.ok(patchedUtils.includes('// BEGIN ANTIGRAVITY STUDIO SUBFRAME PATCH'));
             assert.ok(patchedIpc.includes('antigravity-studio:session-stats'));
             assert.strictEqual(untouchedMenu, 'const label = "New Window";\n', 'Native menu.js must remain 100% untouched');

@@ -38,7 +38,6 @@ const MODULES = [
     'sidebar-pulse.js',
     'chat-tools.js',
     'session-stats.js',
-    'turn-minimap.js',
     'code-preview.js',
     'quick-chips.js',
     'runtime.js',

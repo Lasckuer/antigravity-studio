@@ -1548,6 +1548,16 @@ if (!window.__antigravity_studio_initialized) {
                 heatmap: () => __agIpc.invoke('antigravity-studio:activity-heatmap')
             };
         }
+        const __agWebFrame = (typeof electron_1 !== 'undefined' && electron_1 && electron_1.webFrame)
+            ? electron_1.webFrame
+            : null;
+        if (__agWebFrame && typeof __agWebFrame.clearCache === 'function') {
+            window.__antigravity_studio_memory = {
+                clearCache: () => {
+                    try { __agWebFrame.clearCache(); return true; } catch { return false; }
+                }
+            };
+        }
 ${bundleCode}
     } catch (e) {
         console.error('[antigravity-studio] Runtime error:', e);

@@ -1,7 +1,7 @@
-// Lightweight adaptive UI & Workbench UX tweaks (100% local, pure DOM/CSS):
-//   1. Chat column width (resolves real computed max-width ancestors of chat & composer)
+// Lightweight adaptive UI, RAM Saver & Workbench UX tweaks (100% local, pure DOM/CSS):
+//   1. RAM Saver: CSS content-visibility:auto on off-screen chat turns + automatic webFrame.clearCache() when hidden
 //   2. Hide promotional Upgrade banner (preserves "View usage" & model list)
-//   3. Chat font scale (90% / 100% / 110% / 120%) & code ligatures toggle
+//   3. Chat font scale (85% / 90% / 100% / 110% / 120%) & code ligatures toggle
 //   4. Sticky fold/unfold header for long code blocks (>= 48 lines, manual only — never auto-truncated)
 //   5. Turn navigation hotkeys (Alt+ArrowUp / Alt+ArrowDown) between user prompts
 // Zero idle observer overhead when all DOM-scanning options are off.
@@ -12,6 +12,7 @@ const UPGRADE_PROTECTED_NEIGHBOR_RE = /view\s+usage|просмотр\s+испо�
 const MIC_BUTTON_RE = /\b(?:voice|dictat(?:e|ion)|microph(?:one)?|speech\s+to\s+text|start\s+voice|audio\s+input)\b|голос|микроф|диктов/i;
 
 const CODE_FOLD_MIN_LINES = 48;
+const MEMORY_HIDE_FLUSH_MS = 120 * 1000;
 
 let zenUiObserver = null;
 let zenUiScanTimer = null;
@@ -20,72 +21,50 @@ let zenUiClickHandler = null;
 let turnNavHotkeyBound = false;
 let lastTurnNavIndex = -1;
 let turnFocusTimer = null;
+let memorySaverBound = false;
+let memoryHideFlushTimer = null;
+let memorySaverEnabled = true;
 
-function clearChatWidthMarkers() {
-    if (typeof document === 'undefined' || !document.querySelectorAll) return;
-    const marked = document.querySelectorAll('[data-agy-studio-wide="1"]');
-    for (let i = 0; i < marked.length; i++) {
-        marked[i].removeAttribute('data-agy-studio-wide');
-    }
+function flushRendererMemoryCaches() {
+    try {
+        if (typeof window !== 'undefined' && window.__antigravity_studio_memory && typeof window.__antigravity_studio_memory.clearCache === 'function') {
+            window.__antigravity_studio_memory.clearCache();
+        }
+    } catch {}
+    try {
+        if (typeof agyFxState !== 'undefined' && agyFxState && agyFxState.spriteCache) {
+            agyFxState.spriteCache = Object.create(null);
+        }
+    } catch {}
 }
 
-function markChatWidthAncestors(enabled) {
-    if (typeof document === 'undefined' || !document.querySelectorAll) return;
-    if (!enabled) {
-        clearChatWidthMarkers();
-        return;
+function syncMemorySaverLifecycle(enabled) {
+    memorySaverEnabled = Boolean(enabled);
+    if (!memorySaverEnabled && memoryHideFlushTimer) {
+        clearTimeout(memoryHideFlushTimer);
+        memoryHideFlushTimer = null;
     }
-
-    const anchors = document.querySelectorAll(
-        '[data-testid="agent-response"], [data-testid="user-message-content"], [data-bubble-side="agent"], .prose, textarea, [contenteditable="true"]'
-    );
-    const getCS = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
-        ? window.getComputedStyle.bind(window)
-        : null;
-    const toMark = new Set();
-
-    for (let i = 0; i < anchors.length; i++) {
-        const anchor = anchors[i];
-        if (!anchor || anchor.nodeType !== 1) continue;
-        if (anchor.closest && anchor.closest('#antigravity-studio-panel, #antigravity-studio-switcher-wrap, #antigravity-studio-collector, #antigravity-studio-secret-banner, [role="dialog"], [role="menu"], [role="listbox"], .monaco-editor, .xterm, .terminal-container, aside, nav')) {
-            continue;
+    if (memorySaverBound || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+    let isTop = true;
+    try { isTop = window.self === window.top; } catch { isTop = false; }
+    if (!isTop) return;
+    memorySaverBound = true;
+    document.addEventListener('visibilitychange', () => {
+        if (memoryHideFlushTimer) {
+            clearTimeout(memoryHideFlushTimer);
+            memoryHideFlushTimer = null;
         }
-
-        let el = anchor;
-        for (let depth = 0; depth < 12 && el && el !== document.body && el !== document.documentElement; depth++) {
-            const tag = el.tagName;
-            if (tag === 'ASIDE' || tag === 'NAV' || tag === 'HEADER') break;
-            const role = el.getAttribute && el.getAttribute('role');
-            if (role === 'dialog' || role === 'menu' || role === 'listbox' || role === 'navigation') break;
-
-            if (el.getAttribute && el.getAttribute('data-agy-studio-wide') === '1') {
-                break;
+        if (!memorySaverEnabled || !document.hidden) return;
+        memoryHideFlushTimer = setTimeout(() => {
+            memoryHideFlushTimer = null;
+            if (memorySaverEnabled && typeof document !== 'undefined' && document.hidden) {
+                flushRendererMemoryCaches();
             }
-
-            let isConstrainedColumn = false;
-            const cls = typeof el.className === 'string' ? el.className : '';
-            if (/\bmax-w-(?:xl|2xl|3xl|4xl|5xl|\[[^\]]+\])\b/.test(cls)) {
-                isConstrainedColumn = true;
-            } else if (getCS) {
-                try {
-                    const cs = getCS(el);
-                    if (cs && cs.display !== 'inline' && cs.maxWidth && cs.maxWidth.endsWith('px')) {
-                        const px = parseFloat(cs.maxWidth);
-                        if (px >= 420 && px <= 1150) {
-                            isConstrainedColumn = true;
-                        }
-                    }
-                } catch {}
-            }
-
-            if (isConstrainedColumn) {
-                toMark.add(el);
-            }
-            el = el.parentElement;
+        }, MEMORY_HIDE_FLUSH_MS);
+        if (memoryHideFlushTimer && typeof memoryHideFlushTimer.unref === 'function') {
+            memoryHideFlushTimer.unref();
         }
-    }
-
-    toMark.forEach((node) => node.setAttribute('data-agy-studio-wide', '1'));
+    });
 }
 
 function clearUpgradeBannerMarkers() {
@@ -369,11 +348,9 @@ function markMicButtons(enabled) {
 
 function runZenUiDomPass(cfg) {
     const settings = cfg || (typeof getAgySettings === 'function' ? getAgySettings() : {});
-    const wideOn = settings.chatWidth === 'wide' || settings.chatWidth === 'full';
     const hideUpgradeOn = Boolean(settings.hideUpgradeBanner);
     const hideMicOn = Boolean(settings.hideMicButton);
     const codeFoldingOn = settings.codeFolding !== false;
-    markChatWidthAncestors(wideOn);
     markUpgradeBanners(hideUpgradeOn);
     markMicButtons(hideMicOn);
     enhanceCodeBlocks(codeFoldingOn);
@@ -411,7 +388,7 @@ function syncZenUiObserver(needsObserver) {
         if (!zenUiClickHandler) {
             zenUiClickHandler = () => {
                 const cfg = typeof getAgySettings === 'function' ? getAgySettings() : {};
-                if (cfg.hideUpgradeBanner || cfg.chatWidth === 'wide' || cfg.chatWidth === 'full' || cfg.codeFolding !== false) {
+                if (cfg.hideUpgradeBanner || cfg.codeFolding !== false) {
                     scheduleZenUiPass(60);
                 }
             };
@@ -442,7 +419,7 @@ function applyZenUiStyles(settings) {
     const styleId = 'antigravity-studio-zen-style';
     let style = document.getElementById(styleId);
 
-    const wideOn = cfg.chatWidth === 'wide' || cfg.chatWidth === 'full';
+    const memorySaverOn = cfg.memorySaver !== false;
     const hideUpgradeOn = Boolean(cfg.hideUpgradeBanner);
     const hideMicOn = Boolean(cfg.hideMicButton);
     const fontScale = cfg.chatFontScale && cfg.chatFontScale !== '100' ? String(cfg.chatFontScale) : '';
@@ -453,13 +430,16 @@ function applyZenUiStyles(settings) {
     const turnNavOn = cfg.turnNav !== false;
     const rules = [];
 
-    if (wideOn) {
-        const maxWidth = cfg.chatWidth === 'full' ? 'calc(100% - 32px)' : '1120px';
+    syncMemorySaverLifecycle(memorySaverOn);
+
+    if (memorySaverOn) {
         rules.push(`
-/* Antigravity Studio: adaptive chat column width */
-[data-agy-studio-wide="1"] {
-    max-width: ${maxWidth} !important;
-    width: 100% !important;
+/* Antigravity Studio: RAM & GPU paint optimization for off-screen messages in long conversations */
+[data-testid="conversation-view"] [data-testid="agent-response"],
+[data-testid="conversation-view"] [data-bubble-side="user"],
+[data-testid="conversation-view"] [data-bubble-side="agent"] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
 }
 `);
     }
@@ -588,11 +568,10 @@ pre[data-agy-studio-code-folded="1"]::after {
 `);
     }
 
-    const needsDomObserver = wideOn || hideUpgradeOn || hideMicOn || codeFoldingOn;
+    const needsDomObserver = hideUpgradeOn || hideMicOn || codeFoldingOn;
 
     if (rules.length === 0) {
         if (style) style.remove();
-        clearChatWidthMarkers();
         clearUpgradeBannerMarkers();
         clearMicButtonMarkers();
         clearCodeFoldingControls();
@@ -611,7 +590,6 @@ pre[data-agy-studio-code-folded="1"]::after {
         runZenUiDomPass(cfg);
         syncZenUiObserver(true);
     } else {
-        clearChatWidthMarkers();
         clearUpgradeBannerMarkers();
         clearMicButtonMarkers();
         clearCodeFoldingControls();

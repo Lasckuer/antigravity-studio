@@ -36,7 +36,6 @@
         safeRun('sidebar-pulse', () => { if (typeof mountSidebarPulse === 'function') mountSidebarPulse(); });
         safeRun('chat-tools', () => { if (typeof mountChatTools === 'function') mountChatTools(); });
         safeRun('session-stats', () => { if (typeof mountSessionStats === 'function') mountSessionStats(); });
-        safeRun('turn-minimap', () => { if (typeof mountTurnMinimap === 'function') mountTurnMinimap(); });
         safeRun('code-preview', () => { if (typeof mountCodePreview === 'function') mountCodePreview(); });
         safeRun('quick-chips', () => { if (typeof mountQuickChips === 'function') mountQuickChips(); });
         window.__antigravity_studio_health = health;

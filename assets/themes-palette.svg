@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a13"/>
+      <stop offset="50%" stop-color="#0c1020"/>
+      <stop offset="100%" stop-color="#080b14"/>
+    </linearGradient>
+    <radialGradient id="glowL" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 40) rotate(25) scale(360 180)">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowR" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(820 340) rotate(-20) scale(380 180)">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .sec { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.09em; fill: #94a3b8; }
+      .name { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 12px; font-weight: 600; }
+      .tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; }
+    </style>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="1" y="1" width="958" height="388" rx="18" fill="url(#bg)" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1.2"/>
+  <rect x="1" y="1" width="958" height="388" rx="18" fill="url(#glowL)"/>
+  <rect x="1" y="1" width="958" height="388" rx="18" fill="url(#glowR)"/>
+
+  <!-- Section 1: Dark & Glass -->
+  <text x="24" y="30" class="sec">DARK &amp; GLASS PRESET BUNDLES (10 + NATIVE DEFAULT)</text>
+
+  <!-- Row 1 (5 cards, w=176, gap=10, x=24, 210, 396, 582, 768) -->
+  <!-- 1. Liquid Glass -->
+  <g transform="translate(24,42)">
+    <rect width="176" height="92" rx="12" fill="#0d1629" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#13203b" stroke="#ffffff" stroke-opacity="0.15"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#172441" stroke="#38bdf8" stroke-opacity="0.28"/>
+    <circle cx="70" cy="24" r="4" fill="#38bdf8"/><circle cx="82" cy="24" r="4" fill="#c4b5fd"/><circle cx="94" cy="24" r="4" fill="#6ee7b7"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#edf4ff" fill-opacity="0.55"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#94a7c6" fill-opacity="0.5"/>
+    <text x="12" y="72" class="name" fill="#edf4ff">Liquid Glass</text>
+    <text x="12" y="84" class="tag" fill="#7dd3fc">Prism · Refract · Specular</text>
+  </g>
+
+  <!-- 2. Vesper -->
+  <g transform="translate(210,42)">
+    <rect width="176" height="92" rx="12" fill="#0b0b0b" stroke="#ffc799" stroke-opacity="0.45"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#111111" stroke="#ffc799" stroke-opacity="0.14"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#161616" stroke="#ffc799" stroke-opacity="0.20"/>
+    <circle cx="70" cy="24" r="4" fill="#ffc799"/><circle cx="82" cy="24" r="4" fill="#99ffe4"/><circle cx="94" cy="24" r="4" fill="#ffae66"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#f3f1ed" fill-opacity="0.6"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#9c958b" fill-opacity="0.55"/>
+    <text x="12" y="72" class="name" fill="#f3f1ed">Vesper</text>
+    <text x="12" y="84" class="tag" fill="#ffc799">OLED · Ember · Sparks</text>
+  </g>
+
+  <!-- 3. Tokyo Night -->
+  <g transform="translate(396,42)">
+    <rect width="176" height="92" rx="12" fill="#1a1b26" stroke="#7aa2f7" stroke-opacity="0.50"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#13141c" stroke="#7aa2f7" stroke-opacity="0.18"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#222536" stroke="#7aa2f7" stroke-opacity="0.24"/>
+    <circle cx="70" cy="24" r="4" fill="#7aa2f7"/><circle cx="82" cy="24" r="4" fill="#bb9af7"/><circle cx="94" cy="24" r="4" fill="#9ece6a"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#c0caf5" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#7884ad" fill-opacity="0.6"/>
+    <text x="12" y="72" class="name" fill="#c0caf5">Tokyo Night</text>
+    <text x="12" y="84" class="tag" fill="#7aa2f7">Synth Grid · Cyber Scan</text>
+  </g>
+
+  <!-- 4. Catppuccin Mocha -->
+  <g transform="translate(582,42)">
+    <rect width="176" height="92" rx="12" fill="#1e1e2e" stroke="#cba6f7" stroke-opacity="0.50"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#181825" stroke="#cba6f7" stroke-opacity="0.18"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#262639" stroke="#cba6f7" stroke-opacity="0.24"/>
+    <circle cx="70" cy="24" r="4" fill="#cba6f7"/><circle cx="82" cy="24" r="4" fill="#89b4fa"/><circle cx="94" cy="24" r="4" fill="#a6e3a1"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#cdd6f4" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#a6adc8" fill-opacity="0.55"/>
+    <text x="12" y="72" class="name" fill="#cdd6f4">Catppuccin Mocha</text>
+    <text x="12" y="84" class="tag" fill="#cba6f7">Pastel · Stardust · Prism</text>
+  </g>
+
+  <!-- 5. Kanagawa -->
+  <g transform="translate(768,42)">
+    <rect width="176" height="92" rx="12" fill="#1f1f28" stroke="#7e9cd8" stroke-opacity="0.45"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#16161d" stroke="#dcd7ba" stroke-opacity="0.16"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#252532" stroke="#dcd7ba" stroke-opacity="0.18"/>
+    <circle cx="70" cy="24" r="4" fill="#7e9cd8"/><circle cx="82" cy="24" r="4" fill="#d27e99"/><circle cx="94" cy="24" r="4" fill="#98bb6c"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#dcd7ba" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#938aa9" fill-opacity="0.6"/>
+    <text x="12" y="72" class="name" fill="#dcd7ba">Kanagawa</text>
+    <text x="12" y="84" class="tag" fill="#7e9cd8">Sumi-Ink · Petals · Serif</text>
+  </g>
+
+  <!-- Row 2 (5 cards) -->
+  <!-- 6. Rosé Pine -->
+  <g transform="translate(24,144)">
+    <rect width="176" height="92" rx="12" fill="#191724" stroke="#ebbcba" stroke-opacity="0.48"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#14121d" stroke="#ebbcba" stroke-opacity="0.16"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#211f32" stroke="#ebbcba" stroke-opacity="0.22"/>
+    <circle cx="70" cy="24" r="4" fill="#ebbcba"/><circle cx="82" cy="24" r="4" fill="#c4a7e7"/><circle cx="94" cy="24" r="4" fill="#f6c177"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#e0def4" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#908caa" fill-opacity="0.6"/>
+    <text x="12" y="72" class="name" fill="#e0def4">Rosé Pine</text>
+    <text x="12" y="84" class="tag" fill="#ebbcba">Twilight · Nebula · Petals</text>
+  </g>
+
+  <!-- 7. Midnight Nebula -->
+  <g transform="translate(210,144)">
+    <rect width="176" height="92" rx="12" fill="#090c1c" stroke="#a78bfa" stroke-opacity="0.52"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#0c1128" stroke="#a78bfa" stroke-opacity="0.20"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#131936" stroke="#a78bfa" stroke-opacity="0.26"/>
+    <circle cx="70" cy="24" r="4" fill="#a78bfa"/><circle cx="82" cy="24" r="4" fill="#67e8f9"/><circle cx="94" cy="24" r="4" fill="#f472b6"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#e8ecff" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#8f9bc7" fill-opacity="0.6"/>
+    <text x="12" y="72" class="name" fill="#e8ecff">Midnight Nebula</text>
+    <text x="12" y="84" class="tag" fill="#c4b5fd">AI Warp 3D · Neon Bloom</text>
+  </g>
+
+  <!-- 8. Emerald Dark -->
+  <g transform="translate(396,144)">
+    <rect width="176" height="92" rx="12" fill="#06110d" stroke="#34d399" stroke-opacity="0.52"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#040c09" stroke="#34d399" stroke-opacity="0.20"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#0b1e18" stroke="#34d399" stroke-opacity="0.26"/>
+    <circle cx="70" cy="24" r="4" fill="#34d399"/><circle cx="82" cy="24" r="4" fill="#67e8f9"/><circle cx="94" cy="24" r="4" fill="#fde68a"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#dff6ec" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#7cb5a0" fill-opacity="0.6"/>
+    <text x="12" y="72" class="name" fill="#dff6ec">Emerald Dark</text>
+    <text x="12" y="84" class="tag" fill="#34d399">Neural Matrix · CRT Retro</text>
+  </g>
+
+  <!-- 9. Obsidian Glass -->
+  <g transform="translate(582,144)">
+    <rect width="176" height="92" rx="12" fill="#08090d" stroke="#cbd5e1" stroke-opacity="0.35"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#0f1119" stroke="#ffffff" stroke-opacity="0.14"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#151822" stroke="#ffffff" stroke-opacity="0.16"/>
+    <circle cx="70" cy="24" r="4" fill="#e2e8f0"/><circle cx="82" cy="24" r="4" fill="#67e8f9"/><circle cx="94" cy="24" r="4" fill="#94a3b8"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#eef1f6" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#8d96a8" fill-opacity="0.55"/>
+    <text x="12" y="72" class="name" fill="#eef1f6">Obsidian Glass</text>
+    <text x="12" y="84" class="tag" fill="#94a3b8">Aether Cipher · Graphite</text>
+  </g>
+
+  <!-- 10. Warm Night -->
+  <g transform="translate(768,144)">
+    <rect width="176" height="92" rx="12" fill="#15100c" stroke="#fbbf24" stroke-opacity="0.46"/>
+    <rect x="12" y="12" width="40" height="44" rx="6" fill="#100c09" stroke="#fbbf24" stroke-opacity="0.18"/>
+    <rect x="58" y="12" width="106" height="44" rx="6" fill="#201913" stroke="#fbbf24" stroke-opacity="0.22"/>
+    <circle cx="70" cy="24" r="4" fill="#fbbf24"/><circle cx="82" cy="24" r="4" fill="#fdba74"/><circle cx="94" cy="24" r="4" fill="#a3e635"/>
+    <rect x="66" y="36" width="66" height="5" rx="2.5" fill="#f3eadb" fill-opacity="0.65"/>
+    <rect x="66" y="45" width="44" height="4" rx="2" fill="#b09a82" fill-opacity="0.6"/>
+    <text x="12" y="72" class="name" fill="#f3eadb">Warm Night</text>
+    <text x="12" y="84" class="tag" fill="#fbbf24">Espresso · Fireflies</text>
+  </g>
+
+  <!-- Section 2: Light Themes -->
+  <text x="24" y="264" class="sec">DAYLIGHT PRESET BUNDLES (5)</text>
+
+  <!-- Row 3 (5 light cards) -->
+  <!-- 11. Warm Paper -->
+  <g transform="translate(24,276)">
+    <rect width="176" height="90" rx="12" fill="#f4efe4" stroke="#b45309" stroke-opacity="0.42"/>
+    <rect x="12" y="12" width="40" height="40" rx="6" fill="#ebe3d4" stroke="#483926" stroke-opacity="0.16"/>
+    <rect x="58" y="12" width="106" height="40" rx="6" fill="#faf6ef" stroke="#483926" stroke-opacity="0.18"/>
+    <circle cx="70" cy="23" r="4" fill="#b45309"/><circle cx="82" cy="23" r="4" fill="#d97706"/><circle cx="94" cy="23" r="4" fill="#5f5549"/>
+    <rect x="66" y="34" width="64" height="5" rx="2.5" fill="#231f1a" fill-opacity="0.65"/>
+    <text x="12" y="68" class="name" fill="#231f1a">Warm Paper</text>
+    <text x="12" y="80" class="tag" fill="#b45309">Paper · Soft Breathe</text>
+  </g>
+
+  <!-- 12. Frost Light -->
+  <g transform="translate(210,276)">
+    <rect width="176" height="90" rx="12" fill="#edf2f8" stroke="#2563eb" stroke-opacity="0.42"/>
+    <rect x="12" y="12" width="40" height="40" rx="6" fill="#e3ebf5" stroke="#1e293b" stroke-opacity="0.14"/>
+    <rect x="58" y="12" width="106" height="40" rx="6" fill="#f8fafe" stroke="#1e293b" stroke-opacity="0.16"/>
+    <circle cx="70" cy="23" r="4" fill="#2563eb"/><circle cx="82" cy="23" r="4" fill="#0ea5e9"/><circle cx="94" cy="23" r="4" fill="#4c596e"/>
+    <rect x="66" y="34" width="64" height="5" rx="2.5" fill="#131b2b" fill-opacity="0.65"/>
+    <text x="12" y="68" class="name" fill="#131b2b">Frost Light</text>
+    <text x="12" y="80" class="tag" fill="#2563eb">Daylight · Refract</text>
+  </g>
+
+  <!-- 13. Catppuccin Latte -->
+  <g transform="translate(396,276)">
+    <rect width="176" height="90" rx="12" fill="#eff1f5" stroke="#8839ef" stroke-opacity="0.42"/>
+    <rect x="12" y="12" width="40" height="40" rx="6" fill="#e6e9ef" stroke="#4c4f69" stroke-opacity="0.15"/>
+    <rect x="58" y="12" width="106" height="40" rx="6" fill="#f4f6fa" stroke="#8839ef" stroke-opacity="0.22"/>
+    <circle cx="70" cy="23" r="4" fill="#8839ef"/><circle cx="82" cy="23" r="4" fill="#1e66f5"/><circle cx="94" cy="23" r="4" fill="#40a02b"/>
+    <rect x="66" y="34" width="64" height="5" rx="2.5" fill="#4c4f69" fill-opacity="0.65"/>
+    <text x="12" y="68" class="name" fill="#4c4f69">Catppuccin Latte</text>
+    <text x="12" y="80" class="tag" fill="#8839ef">Pastel · Prism Spin</text>
+  </g>
+
+  <!-- 14. Rosé Pine Dawn -->
+  <g transform="translate(582,276)">
+    <rect width="176" height="90" rx="12" fill="#faf4ed" stroke="#d7827e" stroke-opacity="0.48"/>
+    <rect x="12" y="12" width="40" height="40" rx="6" fill="#f2e9e1" stroke="#575279" stroke-opacity="0.15"/>
+    <rect x="58" y="12" width="106" height="40" rx="6" fill="#fffaf3" stroke="#d7827e" stroke-opacity="0.24"/>
+    <circle cx="70" cy="23" r="4" fill="#d7827e"/><circle cx="82" cy="23" r="4" fill="#907aa9"/><circle cx="94" cy="23" r="4" fill="#ea9d34"/>
+    <rect x="66" y="34" width="64" height="5" rx="2.5" fill="#575279" fill-opacity="0.65"/>
+    <text x="12" y="68" class="name" fill="#575279">Rosé Pine Dawn</text>
+    <text x="12" y="80" class="tag" fill="#b4637a">Ivory · Petals · Serif</text>
+  </g>
+
+  <!-- 15. Kanagawa Lotus -->
+  <g transform="translate(768,276)">
+    <rect width="176" height="90" rx="12" fill="#f2ecbc" stroke="#4d699b" stroke-opacity="0.45"/>
+    <rect x="12" y="12" width="40" height="40" rx="6" fill="#e7dba0" stroke="#3c3836" stroke-opacity="0.16"/>
+    <rect x="58" y="12" width="106" height="40" rx="6" fill="#f6f1ce" stroke="#4d699b" stroke-opacity="0.22"/>
+    <circle cx="70" cy="23" r="4" fill="#4d699b"/><circle cx="82" cy="23" r="4" fill="#b35b79"/><circle cx="94" cy="23" r="4" fill="#6f894e"/>
+    <rect x="66" y="34" width="64" height="5" rx="2.5" fill="#3c3836" fill-opacity="0.65"/>
+    <text x="12" y="68" class="name" fill="#3c3836">Kanagawa Lotus</text>
+    <text x="12" y="80" class="tag" fill="#4d699b">Rice Paper · Serif</text>
+  </g>
+</svg>

@@ -23,7 +23,6 @@ function refreshStudioLanguageUi() {
     }
     if (typeof syncBookmarkUi === 'function') syncBookmarkUi();
     if (typeof renderSessionStatsUi === 'function') renderSessionStatsUi();
-    if (typeof syncTurnMinimap === 'function') syncTurnMinimap();
     if (typeof scanPreviewableCodeBlocks === 'function') scanPreviewableCodeBlocks();
     if (typeof renderQuickChipsBar === 'function') renderQuickChipsBar();
     if (typeof agyChipsState !== 'undefined' && agyChipsState.popOpen && typeof renderQuickChipsPopover === 'function') {

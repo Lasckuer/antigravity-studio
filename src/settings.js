@@ -11,17 +11,16 @@ const AGY_UI_LANG_STORAGE_KEY = 'antigravity_studio_ui_lang';
 const AGY_DEFAULT_SETTINGS = Object.freeze({
     uiLang: 'auto', // 'auto' | 'en' | 'ru' (UI language for Antigravity Studio's own controls only)
     secretGuard: true,
-    chatWidth: 'default', // 'default' | 'wide' | 'full'
+    memorySaver: true,
     hideUpgradeBanner: false,
     hideMicButton: false,
-    chatFontScale: '100', // '90' | '100' | '110' | '120'
+    chatFontScale: '100', // '85' | '90' | '100' | '110' | '120'
     uiFont: 'default', // 'default' | local font family name
     codeFont: 'default', // 'default' | local monospace font family name
     codeLigatures: true,
     codeFolding: true,
     codePreview: true,
     turnNav: true,
-    turnMinimap: true,
     quickChips: true,
     theme: 'default', // 'default' | 'liquid-glass' | 'vesper' | 'kanagawa' | 'catppuccin-mocha' | 'rose-pine' | 'tokyo-night' | 'obsidian-glass' | 'midnight-nebula' | 'emerald-terminal' | 'warm-night' | 'warm-paper' | 'frost-light'
     accent: 'blue', // 'blue' | 'violet' | 'emerald' | 'amber' | 'rose' | 'cyan'
@@ -49,7 +48,7 @@ const AGY_DEFAULT_SETTINGS = Object.freeze({
 
 const VALID_UI_LANGS = new Set(['auto', 'en', 'ru']);
 const VALID_DAILY_BUDGETS = new Set(['off', '1m', '3m', '5m', '10m', '25m']);
-const VALID_FONT_SCALES = new Set(['90', '100', '110', '120']);
+const VALID_FONT_SCALES = new Set(['85', '90', '100', '110', '120']);
 const VALID_THEMES = new Set([
     'default', 'liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night',
     'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night',
@@ -290,7 +289,6 @@ function writePersistentKey(key, value) {
 function sanitizeAgySettings(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
     const uiLang = typeof src.uiLang === 'string' && VALID_UI_LANGS.has(src.uiLang) ? src.uiLang : 'auto';
-    const width = src.chatWidth === 'wide' || src.chatWidth === 'full' ? src.chatWidth : 'default';
     const rawScale = src.chatFontScale !== undefined && src.chatFontScale !== null ? String(src.chatFontScale) : '100';
     const fontScale = VALID_FONT_SCALES.has(rawScale) ? rawScale : '100';
     const theme = typeof src.theme === 'string' && VALID_THEMES.has(src.theme) ? src.theme : 'default';
@@ -319,7 +317,7 @@ function sanitizeAgySettings(raw) {
     return {
         uiLang,
         secretGuard: src.secretGuard === undefined ? true : Boolean(src.secretGuard),
-        chatWidth: width,
+        memorySaver: src.memorySaver === undefined ? true : Boolean(src.memorySaver),
         hideUpgradeBanner: Boolean(src.hideUpgradeBanner),
         hideMicButton: Boolean(src.hideMicButton),
         chatFontScale: fontScale,
@@ -329,7 +327,6 @@ function sanitizeAgySettings(raw) {
         codeFolding: src.codeFolding === undefined ? true : Boolean(src.codeFolding),
         codePreview: src.codePreview === undefined ? true : Boolean(src.codePreview),
         turnNav: src.turnNav === undefined ? true : Boolean(src.turnNav),
-        turnMinimap: src.turnMinimap === undefined ? true : Boolean(src.turnMinimap),
         quickChips: src.quickChips === undefined ? true : Boolean(src.quickChips),
         theme,
         accent,
@@ -420,9 +417,6 @@ function updateAgySettings(patch, persist = true) {
     if (typeof syncSessionStatsState === 'function') {
         syncSessionStatsState(currentAgySettings.sessionStats !== false);
     }
-    if (typeof syncTurnMinimapState === 'function') {
-        syncTurnMinimapState(currentAgySettings.turnMinimap !== false);
-    }
     if (typeof syncCodePreviewState === 'function') {
         syncCodePreviewState(currentAgySettings.codePreview !== false);
     }
@@ -470,7 +464,7 @@ const AGY_STYLE_CODE_PREFIX = 'AGY-STYLE:';
 const AGY_STYLE_CODE_KEYS = [
     'theme', 'accent', 'wallpaper', 'wallpaperOpacity', 'wallpaperBlur',
     'ambientFx', 'ambientIntensity', 'composerFx', 'composerGlow', 'specularGlass', 'crtBloom', 'cursorGlow', 'typingSparks',
-    'timeOfDayTheme', 'chatWidth', 'chatFontScale', 'uiFont', 'codeFont',
+    'timeOfDayTheme', 'chatFontScale', 'uiFont', 'codeFont',
     'codeLigatures', 'hideMicButton'
 ];
 

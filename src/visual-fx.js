@@ -1205,7 +1205,7 @@ ${!isLight ? `aside,
 [role="menu"],
 [role="listbox"] {
     background-color: ${tSidebar} !important;
-    backdrop-filter: blur(${hasLiquidGlass ? '24px' : '16px'}) saturate(${hasLiquidGlass ? '190%' : '140%'});
+    ${(hasLiquidGlass || theme.id === 'obsidian-glass') ? `backdrop-filter: blur(${hasLiquidGlass ? '22px' : '14px'}) saturate(${hasLiquidGlass ? '185%' : '135%'});` : 'backdrop-filter: none;'}
     border-color: ${theme.border} !important;
 }
 /* Never paint a solid rectangular box behind header breadcrumb <nav> chat titles */
@@ -1232,32 +1232,22 @@ main,
     background-color: transparent !important;
     border: none !important;
 }
-/* Theme native segmented pill switches (Settings > General / Appearance) */
-[role="radiogroup"]:not([data-agy-native-settings="1"] *),
-[role="tablist"]:not([data-agy-native-settings="1"] *):not(#antigravity-studio-stats-pop *):not(#antigravity-studio-chips-pop *),
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *):not(header):not(footer):not(nav):not(aside):not(main) {
+/* Theme native segmented pill switches (marked by native-settings + universal ARIA fallback) */
+[data-agy-themed-seg="1"],
+[role="radiogroup"]:not(.agy-ns-seg) {
     background-color: ${tSidebar} !important;
     border-color: ${theme.border} !important;
+    box-shadow: inset 0 0 0 1px ${theme.border} !important;
 }
-[role="radiogroup"]:not([data-agy-native-settings="1"] *) > [aria-checked="true"],
-[role="radiogroup"]:not([data-agy-native-settings="1"] *) > [data-state="checked"],
-[role="tablist"]:not([data-agy-native-settings="1"] *):not(#antigravity-studio-stats-pop *):not(#antigravity-studio-chips-pop *) > [aria-selected="true"],
-[role="tablist"]:not([data-agy-native-settings="1"] *):not(#antigravity-studio-stats-pop *):not(#antigravity-studio-chips-pop *) > [data-state="active"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[aria-pressed="true"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[aria-checked="true"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[aria-selected="true"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-state="on"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-state="active"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-state="checked"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[data-active="true"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="bg-neutral"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="bg-zinc"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="bg-white/"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > button[class*="shadow"],
-[class*="rounded-full"]:has(> button + button):not([id^="antigravity-studio-"]):not([data-agy-native-settings="1"] *) > div[class*="rounded-full"] {
+[data-agy-themed-seg-active="1"],
+[role="radiogroup"]:not(.agy-ns-seg) [aria-checked="true"],
+[role="radiogroup"]:not(.agy-ns-seg) [data-state="checked"],
+[role="radiogroup"]:not(.agy-ns-seg) [aria-pressed="true"],
+[role="radiogroup"]:not(.agy-ns-seg) [aria-selected="true"] {
     background-color: ${tSec} !important;
     color: ${tText} !important;
     border-color: ${theme.border} !important;
+    box-shadow: inset 0 0 0 1px ${theme.border} !important;
 }
 /* Never draw a square outer border on bare <pre> wrappers around Antigravity's native rounded code cards */
 pre {
@@ -2468,7 +2458,8 @@ function resizeOpticalPrismCanvas() {
     if (!agyWallpaperState.canvas || typeof window === 'undefined') return;
     const w = Math.max(window.innerWidth || 1440, 320);
     const h = Math.max(window.innerHeight || 810, 240);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Keep live backdrop canvas at 1x CSS pixels (~36% lower VRAM/RAM on HiDPI displays with zero visual loss)
+    const dpr = 1;
     agyWallpaperState.width = w;
     agyWallpaperState.height = h;
     agyWallpaperState.canvas.width = Math.round(w * dpr);
