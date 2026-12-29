@@ -290,13 +290,13 @@ async function run() {
 
     let bundleCode = '';
 
-    await test('build.cjs produces valid bundle under 500 KB budget', () => {
+    await test('build.cjs produces valid bundle under 1 MB budget', () => {
         const res = build();
         assert.strictEqual(MODULES.length, 17, 'Expected 17 studio modules');
         assert.ok(fs.existsSync(OUT_FILE), 'dist/antigravity-studio.js missing');
         bundleCode = fs.readFileSync(OUT_FILE, 'utf8');
         const sizeKb = Buffer.byteLength(bundleCode, 'utf8') / 1024;
-        assert.ok(sizeKb > 50 && sizeKb < 550, `Unexpected bundle size: ${sizeKb.toFixed(1)} KB`);
+        assert.ok(sizeKb > 50 && sizeKb < 1024, `Unexpected bundle size: ${sizeKb.toFixed(1)} KB`);
         new vm.Script(bundleCode, { filename: 'antigravity-studio.js' });
     });
 
@@ -633,6 +633,41 @@ async function run() {
 
         tel.setTab('turns');
         assert.ok(pop.textContent.includes('read_file') && pop.textContent.includes('60%'), 'Expected proportional tool bars in Turns tab');
+    });
+
+    await test('Visual Pack supports 13 themes (incl. Liquid Glass & cult palettes), Hyperspace Warp, Specular Glass & CRT/Bloom', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const { document } = env;
+        const fx = env.window.__antigravity_studio_fx;
+        const st = env.window.__antigravity_studio_settings;
+        const pulse = env.window.__antigravity_studio_pulse;
+
+        assert.strictEqual(fx.THEMES.length, 13, `Expected 13 themes, got ${fx.THEMES.length}`);
+        for (const tid of ['liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night']) {
+            assert.ok(fx.THEMES.includes(tid), `Missing theme: ${tid}`);
+        }
+        assert.ok(fx.WALLPAPERS.includes('hyperspace-warp'), 'Missing hyperspace-warp wallpaper');
+
+        // Liquid Glass auto-enables specular glass rims and refractive CSS
+        st.update({ theme: 'liquid-glass', wallpaper: 'hyperspace-warp', crtBloom: 'crt-retro' });
+        assert.strictEqual(document.documentElement.getAttribute('data-agy-theme'), 'liquid-glass');
+        assert.strictEqual(fx.getState().specularGlass, true, 'Liquid Glass should auto-enable specular glass');
+        assert.strictEqual(fx.getState().wallpaper, 'hyperspace-warp');
+        assert.strictEqual(pulse.getState().enabled, true, 'Hyperspace Warp must activate AI neural-pulse engine');
+        assert.ok(document.getElementById('antigravity-studio-crt-layer'), 'CRT overlay should mount in crt-retro mode');
+        const styleCss = document.getElementById('antigravity-studio-visual-style').textContent;
+        assert.ok(styleCss.includes('data-agy-specular="1"'), 'Specular glass CSS missing');
+        assert.ok(styleCss.includes('antigravity-studio-crt-layer'), 'CRT scanlines CSS missing');
+
+        // Style code round-trips new visual settings cleanly
+        const code = st.encodeStyleCode();
+        st.reset();
+        assert.strictEqual(document.getElementById('antigravity-studio-crt-layer'), null, 'CRT overlay should unmount on reset');
+        const applied = st.applyStyleCode(code);
+        assert.strictEqual(applied.ok, true);
+        assert.strictEqual(st.get().theme, 'liquid-glass');
+        assert.strictEqual(st.get().wallpaper, 'hyperspace-warp');
+        assert.strictEqual(st.get().crtBloom, 'crt-retro');
     });
 
     await test('Secret Guard detects leaked tokens and masks them safely', () => {

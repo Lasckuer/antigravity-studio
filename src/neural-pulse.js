@@ -987,7 +987,7 @@ function syncNeuralPulseState(enabled) {
 
 function mountNeuralPulse() {
     const wp = typeof getAgySettings === 'function' ? getAgySettings().wallpaper : 'none';
-    syncNeuralPulseState(wp === 'neural-matrix');
+    syncNeuralPulseState(wp === 'neural-matrix' || wp === 'hyperspace-warp');
 }
 
 if (typeof window !== 'undefined') {

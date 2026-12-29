@@ -1259,7 +1259,7 @@ function buildAppearanceTabSections(cfg, isRu) {
     }
     const themeGridRow = makeNativeRow(
         isRu ? 'Палитра темы' : 'Theme preset',
-        isRu ? '7 светлых и тёмных палитр для всего интерфейса' : '7 dark and daylight palettes across the workspace',
+        isRu ? '13 светлых, тёмных и стеклянных палитр (Liquid Glass, Vesper, Kanagawa, Catppuccin, Rosé Pine, Tokyo Night)' : '13 dark, glass, and daylight palettes (Liquid Glass, Vesper, Kanagawa, Catppuccin, Rosé Pine, Tokyo Night)',
         null,
         'agy-ns-row-col'
     );
@@ -1415,6 +1415,22 @@ function buildAppearanceTabSections(cfg, isRu) {
         makeNativeSwitch(Boolean(cfg.composerGlow), 'Prism composer aura', () => {
             updateAgySettings({ composerGlow: !getAgySettings().composerGlow }, true);
         })
+    ));
+    fxSec.card.appendChild(makeNativeRow(
+        isRu ? 'Световые грани стекла' : 'Specular glass rims',
+        isRu ? 'Живые блики на гранях карточек и блоков кода, следящие за курсором (авто в Liquid Glass)' : 'Pointer-reactive specular border highlights on cards and code blocks (auto in Liquid Glass)',
+        makeNativeSwitch(Boolean(cfg.specularGlass) || cfg.theme === 'liquid-glass', 'Specular glass rims', () => {
+            updateAgySettings({ specularGlass: !getAgySettings().specularGlass }, true);
+        })
+    ));
+    fxSec.card.appendChild(makeNativeRow(
+        isRu ? 'Оптический пост-FX' : 'Optical post-FX',
+        isRu ? 'Фосфорный неоновый ореол или ретро CRT-сканлайны (в стиле Ghostty / Synthwave)' : 'Phosphor neon text bloom or subtle retro CRT scanlines (Ghostty / Synthwave style)',
+        makeNativeSegmented(
+            isRu ? [['off', 'Выкл'], ['neon-bloom', 'Неон'], ['crt-retro', 'CRT']] : [['off', 'Off'], ['neon-bloom', 'Neon'], ['crt-retro', 'CRT']],
+            cfg.crtBloom || 'off',
+            (val) => updateAgySettings({ crtBloom: val }, true)
+        )
     ));
     fxSec.card.appendChild(makeNativeRow(
         isRu ? 'Сияние курсора' : 'Cursor glow',

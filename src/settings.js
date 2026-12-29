@@ -23,14 +23,16 @@ const AGY_DEFAULT_SETTINGS = Object.freeze({
     turnNav: true,
     turnMinimap: true,
     quickChips: true,
-    theme: 'default', // 'default' | 'obsidian-glass' | 'midnight-nebula' | 'emerald-terminal' | 'warm-night' | 'warm-paper' | 'frost-light'
+    theme: 'default', // 'default' | 'liquid-glass' | 'vesper' | 'kanagawa' | 'catppuccin-mocha' | 'rose-pine' | 'tokyo-night' | 'obsidian-glass' | 'midnight-nebula' | 'emerald-terminal' | 'warm-night' | 'warm-paper' | 'frost-light'
     accent: 'blue', // 'blue' | 'violet' | 'emerald' | 'amber' | 'rose' | 'cyan'
-    wallpaper: 'none', // 'none' | 'aether-cipher' | 'optical-prism' | 'neural-matrix' | 'prism-waves' | 'deep-nebula' | 'synth-grid' | 'custom'
+    wallpaper: 'none', // 'none' | 'aether-cipher' | 'optical-prism' | 'neural-matrix' | 'hyperspace-warp' | 'prism-waves' | 'deep-nebula' | 'synth-grid' | 'custom'
     wallpaperOpacity: '35', // '20' | '35' | '50' | '65'
     wallpaperBlur: '0', // '0' | '4' | '10' | '18'
     ambientFx: 'none', // 'none' | 'fireflies' | 'stardust' | 'constellation' | 'sakura' | 'aurora'
     ambientIntensity: 'medium', // 'subtle' | 'medium' | 'vivid'
     composerGlow: false,
+    specularGlass: false,
+    crtBloom: 'off', // 'off' | 'neon-bloom' | 'crt-retro'
     cursorGlow: false,
     typingSparks: false,
     promptTokens: true,
@@ -47,13 +49,20 @@ const AGY_DEFAULT_SETTINGS = Object.freeze({
 const VALID_UI_LANGS = new Set(['auto', 'en', 'ru']);
 const VALID_DAILY_BUDGETS = new Set(['off', '1m', '3m', '5m', '10m', '25m']);
 const VALID_FONT_SCALES = new Set(['90', '100', '110', '120']);
-const VALID_THEMES = new Set(['default', 'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night', 'warm-paper', 'frost-light']);
+const VALID_THEMES = new Set([
+    'default', 'liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night',
+    'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night', 'warm-paper', 'frost-light'
+]);
 const VALID_ACCENTS = new Set(['blue', 'violet', 'emerald', 'amber', 'rose', 'cyan']);
-const VALID_WALLPAPERS = new Set(['none', 'aether-cipher', 'optical-prism', 'neural-matrix', 'prism-waves', 'deep-nebula', 'synth-grid', 'custom']);
+const VALID_WALLPAPERS = new Set([
+    'none', 'aether-cipher', 'optical-prism', 'neural-matrix', 'hyperspace-warp',
+    'prism-waves', 'deep-nebula', 'synth-grid', 'custom'
+]);
 const VALID_WALLPAPER_OPACITIES = new Set(['20', '35', '50', '65']);
 const VALID_WALLPAPER_BLURS = new Set(['0', '4', '10', '18']);
 const VALID_AMBIENT_FX = new Set(['none', 'fireflies', 'stardust', 'constellation', 'sakura', 'aurora']);
 const VALID_AMBIENT_INTENSITIES = new Set(['subtle', 'medium', 'vivid']);
+const VALID_CRT_BLOOM = new Set(['off', 'neon-bloom', 'crt-retro']);
 
 const AGY_UI_FONT_PRESETS = Object.freeze([
     { id: 'default', label: 'Стандарт', labelEn: 'Default' },
@@ -295,6 +304,9 @@ function sanitizeAgySettings(raw) {
     const dailyTokenBudget = typeof src.dailyTokenBudget === 'string' && VALID_DAILY_BUDGETS.has(src.dailyTokenBudget)
         ? src.dailyTokenBudget
         : 'off';
+    const crtBloom = typeof src.crtBloom === 'string' && VALID_CRT_BLOOM.has(src.crtBloom)
+        ? src.crtBloom
+        : 'off';
     return {
         uiLang,
         secretGuard: src.secretGuard === undefined ? true : Boolean(src.secretGuard),
@@ -318,6 +330,8 @@ function sanitizeAgySettings(raw) {
         ambientFx,
         ambientIntensity,
         composerGlow: Boolean(src.composerGlow),
+        specularGlass: Boolean(src.specularGlass),
+        crtBloom,
         cursorGlow: Boolean(src.cursorGlow),
         typingSparks: Boolean(src.typingSparks),
         promptTokens: src.promptTokens === undefined ? true : Boolean(src.promptTokens),
@@ -379,7 +393,7 @@ function updateAgySettings(patch, persist = true) {
         syncSecretGuardState(currentAgySettings.secretGuard);
     }
     if (typeof syncNeuralPulseState === 'function') {
-        syncNeuralPulseState(currentAgySettings.wallpaper === 'neural-matrix');
+        syncNeuralPulseState(currentAgySettings.wallpaper === 'neural-matrix' || currentAgySettings.wallpaper === 'hyperspace-warp');
     }
     if (typeof syncPromptMeterState === 'function') {
         syncPromptMeterState(currentAgySettings.promptTokens !== false);
@@ -445,7 +459,7 @@ function importAgySettingsJson(rawText) {
 const AGY_STYLE_CODE_PREFIX = 'AGY-STYLE:';
 const AGY_STYLE_CODE_KEYS = [
     'theme', 'accent', 'wallpaper', 'wallpaperOpacity', 'wallpaperBlur',
-    'ambientFx', 'ambientIntensity', 'composerGlow', 'cursorGlow', 'typingSparks',
+    'ambientFx', 'ambientIntensity', 'composerGlow', 'specularGlass', 'crtBloom', 'cursorGlow', 'typingSparks',
     'timeOfDayTheme', 'chatWidth', 'chatFontScale', 'uiFont', 'codeFont',
     'codeLigatures', 'hideMicButton'
 ];
