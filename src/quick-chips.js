@@ -648,22 +648,54 @@ function findVisibleChatComposer() {
     return best;
 }
 
+function expandPromptTemplateSync(rawText, clipboardText) {
+    const src = String(rawText || '');
+    if (!src.includes('{{')) return src;
+    const now = new Date();
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const dateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    const chatTitle = (typeof document !== 'undefined' && document.title)
+        ? String(document.title).replace(/^\(\d+\)\s+/, '').trim()
+        : 'Antigravity';
+    return src
+        .replace(/\{\{\s*date\s*\}\}/gi, dateStr)
+        .replace(/\{\{\s*time\s*\}\}/gi, timeStr)
+        .replace(/\{\{\s*chat\s*\}\}/gi, chatTitle)
+        .replace(/\{\{\s*clipboard\s*\}\}/gi, typeof clipboardText === 'string' ? clipboardText : '');
+}
+
 function insertTextIntoComposer(text, targetOverride) {
-    const chunk = String(text || '');
-    if (!chunk) return false;
+    const rawChunk = String(text || '');
+    if (!rawChunk) return false;
     const el = targetOverride || findVisibleChatComposer();
     if (!el) return false;
-    if (typeof writeAgyEditableText === 'function') {
-        return writeAgyEditableText(el, chunk, 'append');
-    }
-    try { if (typeof el.focus === 'function') el.focus(); } catch {}
-    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
-        const prev = String(el.value || '');
-        const sep = prev && !/\s$/.test(prev) ? ' ' : '';
-        el.value = prev + sep + chunk;
+
+    const doWrite = (finalChunk) => {
+        if (!finalChunk) return false;
+        if (typeof writeAgyEditableText === 'function') {
+            return writeAgyEditableText(el, finalChunk, 'append');
+        }
+        try { if (typeof el.focus === 'function') el.focus(); } catch {}
+        if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+            const prev = String(el.value || '');
+            const sep = prev && !/\s$/.test(prev) ? ' ' : '';
+            el.value = prev + sep + finalChunk;
+            return true;
+        }
+        return false;
+    };
+
+    if (/\{\{\s*clipboard\s*\}\}/i.test(rawChunk) && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        navigator.clipboard.readText().then((clip) => {
+            doWrite(expandPromptTemplateSync(rawChunk, String(clip || '').slice(0, 8000)));
+        }).catch(() => {
+            doWrite(expandPromptTemplateSync(rawChunk, ''));
+        });
         return true;
     }
-    return false;
+
+    return doWrite(expandPromptTemplateSync(rawChunk, ''));
 }
 
 function buildQuickChipsCss() {
@@ -2040,7 +2072,10 @@ function syncQuickChipsState(enabled) {
         agyChipsState.eventsBound = true;
         window.addEventListener('keydown', (ev) => {
             if (!ev) return;
-            if (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.code === 'KeyQ' || String(ev.key || '').toLowerCase() === 'q')) {
+            const matchedChips = typeof matchesStudioShortcut === 'function'
+                ? matchesStudioShortcut(ev, 'quickChips')
+                : (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.code === 'KeyQ' || String(ev.key || '').toLowerCase() === 'q'));
+            if (matchedChips) {
                 if (!agyChipsState.enabled) return;
                 ev.preventDefault();
                 ev.stopPropagation();

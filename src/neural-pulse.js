@@ -909,6 +909,12 @@ function destroyNeuralPulse() {
     agyPulseState.lastFrameTs = 0;
     agyPulseState.streamTicks = [];
 
+    if (typeof agyUnsubscribeDom === 'function') {
+        agyUnsubscribeDom('neural-pulse');
+    }
+    if (typeof agyUnscheduleTask === 'function') {
+        agyUnscheduleTask('neural-pulse');
+    }
     if (agyPulseState.observer) {
         try { agyPulseState.observer.disconnect(); } catch {}
         agyPulseState.observer = null;
@@ -1009,87 +1015,96 @@ function syncNeuralPulseState(enabled) {
     };
     document.addEventListener('click', agyPulseState.onNavClick, true);
 
-    if (typeof MutationObserver !== 'undefined') {
-        agyPulseState.observer = new MutationObserver((mutations) => {
-            if (!agyPulseState.enabled || agyPulseState.manualOverride) return;
-            const now = Date.now();
-            if (isPulseSettingsOpen()) {
-                agyPulseState.streamTicks = [];
-                if (agyPulseState.state !== 'idle') setNeuralPulseState('idle');
-                return;
-            }
-            let nativeFadeChars = 0;
-            let fallbackChars = 0;
-            let mountedBulkHistory = false;
-            let mountedTurnNodes = 0;
-            let sawRelevant = false;
+    const onPulseMutations = (mutations) => {
+        if (!agyPulseState.enabled || agyPulseState.manualOverride) return;
+        const now = Date.now();
+        if (isPulseSettingsOpen()) {
+            agyPulseState.streamTicks = [];
+            if (agyPulseState.state !== 'idle') setNeuralPulseState('idle');
+            return;
+        }
+        let nativeFadeChars = 0;
+        let fallbackChars = 0;
+        let mountedBulkHistory = false;
+        let mountedTurnNodes = 0;
+        let sawRelevant = false;
 
-            for (let i = 0; i < mutations.length; i++) {
-                const m = mutations[i];
-                if (!m || isPulseIgnoredNode(m.target) || isInsideComposerInput(m.target)) continue;
-                sawRelevant = true;
+        for (let i = 0; i < mutations.length; i++) {
+            const m = mutations[i];
+            if (!m || isPulseIgnoredNode(m.target) || isInsideComposerInput(m.target)) continue;
+            sawRelevant = true;
 
-                if (m.type === 'characterData' && isInsideAgentResponse(m.target)) {
-                    const prevLen = m.oldValue ? m.oldValue.length : 0;
-                    const curLen = m.target.nodeValue ? m.target.nodeValue.length : 0;
-                    if (curLen > prevLen) fallbackChars += (curLen - prevLen);
-                } else if (m.type === 'childList' && m.addedNodes && m.addedNodes.length > 0) {
-                    const targetInAgent = isInsideAgentResponse(m.target);
-                    for (let j = 0; j < m.addedNodes.length; j++) {
-                        const n = m.addedNodes[j];
-                        if (!n || isPulseIgnoredNode(n)) continue;
-                        // 1. Check bulk chat history / conversation switch FIRST so switching chats NEVER triggers streaming,
-                        //    while mounting a single new user prompt or agent response in the active chat does NOT block pulse.
-                        if (n.nodeType === 1) {
-                            const hm = classifyHistoryMountNode(n);
-                            if (hm.isBulkHistory) {
-                                mountedBulkHistory = true;
-                                continue;
-                            }
-                            if (hm.isTurnNode) {
-                                mountedTurnNodes++;
-                                continue;
-                            }
-                        }
-                        if (!targetInAgent) continue;
-                        // 2. Ground-truth Antigravity 2.0 streamed word spans strictly inside an already-mounted agent response
-                        if (n.nodeType === 1 && hasFadeInWordSpan(n)) {
-                            const txt = (n.textContent || '').trim();
-                            if (txt.length > 0 && txt.length <= 80) {
-                                nativeFadeChars += Math.max(4, txt.length);
-                            }
+            if (m.type === 'characterData' && isInsideAgentResponse(m.target)) {
+                const prevLen = m.oldValue ? m.oldValue.length : 0;
+                const curLen = m.target.nodeValue ? m.target.nodeValue.length : 0;
+                if (curLen > prevLen) fallbackChars += (curLen - prevLen);
+            } else if (m.type === 'childList' && m.addedNodes && m.addedNodes.length > 0) {
+                const targetInAgent = isInsideAgentResponse(m.target);
+                for (let j = 0; j < m.addedNodes.length; j++) {
+                    const n = m.addedNodes[j];
+                    if (!n || isPulseIgnoredNode(n)) continue;
+                    // 1. Check bulk chat history / conversation switch FIRST so switching chats NEVER triggers streaming,
+                    //    while mounting a single new user prompt or agent response in the active chat does NOT block pulse.
+                    if (n.nodeType === 1) {
+                        const hm = classifyHistoryMountNode(n);
+                        if (hm.isBulkHistory) {
+                            mountedBulkHistory = true;
                             continue;
                         }
-                        // 3. Fallback incremental streaming inside an already-mounted agent response (e.g. code blocks)
-                        const txt = n.textContent || '';
-                        if (txt.length > 0 && txt.length <= 160) fallbackChars += txt.length;
+                        if (hm.isTurnNode) {
+                            mountedTurnNodes++;
+                            continue;
+                        }
                     }
+                    if (!targetInAgent) continue;
+                    // 2. Ground-truth Antigravity 2.0 streamed word spans strictly inside an already-mounted agent response
+                    if (n.nodeType === 1 && hasFadeInWordSpan(n)) {
+                        const txt = (n.textContent || '').trim();
+                        if (txt.length > 0 && txt.length <= 80) {
+                            nativeFadeChars += Math.max(4, txt.length);
+                        }
+                        continue;
+                    }
+                    // 3. Fallback incremental streaming inside an already-mounted agent response (e.g. code blocks)
+                    const txt = n.textContent || '';
+                    if (txt.length > 0 && txt.length <= 160) fallbackChars += txt.length;
                 }
             }
+        }
 
-            // Mounting a conversation view or >=2 historical turns = switching projects/chats -> cooldown & drop to idle
-            if (mountedBulkHistory || mountedTurnNodes >= 2) {
-                agyPulseState.navCooldownUntil = now + PULSE_NAV_COOLDOWN_MS;
-                agyPulseState.streamTicks = [];
-                if (agyPulseState.state !== 'idle') setNeuralPulseState('idle');
-                return;
-            }
+        // Mounting a conversation view or >=2 historical turns = switching projects/chats -> cooldown & drop to idle
+        if (mountedBulkHistory || mountedTurnNodes >= 2) {
+            agyPulseState.navCooldownUntil = now + PULSE_NAV_COOLDOWN_MS;
+            agyPulseState.streamTicks = [];
+            if (agyPulseState.state !== 'idle') setNeuralPulseState('idle');
+            return;
+        }
 
-            if (now < agyPulseState.navCooldownUntil) return;
+        if (now < agyPulseState.navCooldownUntil) return;
 
-            if (nativeFadeChars > 0) {
-                recordStreamTick(nativeFadeChars, now, true);
-                detectAgentDomState();
-                return;
-            }
+        if (nativeFadeChars > 0) {
+            recordStreamTick(nativeFadeChars, now, true);
+            detectAgentDomState();
+            return;
+        }
 
-            if (fallbackChars > 0) {
-                recordStreamTick(fallbackChars, now, false);
-            }
-            if (sawRelevant) {
-                schedulePulseScan(150);
-            }
-        });
+        if (fallbackChars > 0) {
+            recordStreamTick(fallbackChars, now, false);
+        }
+        if (sawRelevant) {
+            schedulePulseScan(150);
+        }
+    };
+
+    if (typeof agySubscribeDom === 'function') {
+        agySubscribeDom('neural-pulse', {
+            childList: true,
+            characterData: true,
+            characterDataOldValue: true,
+            immediate: true
+        }, onPulseMutations);
+    } else if (typeof MutationObserver !== 'undefined') {
+        agyPulseState.observer = new MutationObserver(onPulseMutations);
         try {
             agyPulseState.observer.observe(document.body, {
                 childList: true,
@@ -1100,11 +1115,17 @@ function syncNeuralPulseState(enabled) {
         } catch {}
     }
 
-    agyPulseState.tickTimer = setInterval(() => {
-        if (!agyPulseState.enabled || agyPulseState.manualOverride) return;
-        if (typeof document !== 'undefined' && document.hidden) return;
-        detectAgentDomState();
-    }, 750);
+    if (typeof agyScheduleTask === 'function') {
+        agyScheduleTask('neural-pulse', 750, () => {
+            if (agyPulseState.enabled && !agyPulseState.manualOverride) detectAgentDomState();
+        }, { blurMultiplier: 2.5 });
+    } else {
+        agyPulseState.tickTimer = setInterval(() => {
+            if (!agyPulseState.enabled || agyPulseState.manualOverride) return;
+            if (typeof document !== 'undefined' && document.hidden) return;
+            detectAgentDomState();
+        }, 750);
+    }
 
     if (isTop) updatePulseDom();
 }

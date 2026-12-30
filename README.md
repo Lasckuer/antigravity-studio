@@ -8,7 +8,7 @@
 
 **English** · [Русский](./docs/README_ru.md)
 
-16 theme preset bundles · AI-reactive 3D Warp & Neural Matrix · 5 Composer FX · 0-CDP Context Cockpit & Prompt Queue · Secret & Command Shield · Native Settings Overhaul · Built-in RAM Saver
+22 theme bundles + Theme Builder · Command Palette & Global Local Chat Search (`Alt+Shift+K`) · AI-reactive 3D Warp, Neural Matrix, Kyoto Rain & Deep Biolume · Cockpit 2.0 & Smart `/handoff` · Zen Mode · Editable Shortcuts · Offline PNG Cards & Web Audio · Secret Shield · Zero-Lag Microkernel
 
 <p>
   <a href="https://github.com/Lasckuer/antigravity-studio/releases"><img src="https://img.shields.io/github/v/release/Lasckuer/antigravity-studio?style=flat-square&color=38BDF8&labelColor=0B1120&label=Release" alt="Release" /></a>
@@ -18,7 +18,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-A78BFA?style=flat-square&labelColor=0B1120" alt="MIT License" /></a>
 </p>
 
-[**Install**](#-30-second-quick-install) · [**16 Themes**](#01--16-theme-preset-bundles--daylight-suite) · [**AI Backdrops & FX**](#02--ai-reactive-backdrops--interactive-composer-fx) · [**Cockpit & Settings**](#03--0-cdp-context-cockpit-native-settings--ram-saver) · [**Security**](#04--local-security-privacy-shield--zero-network) · [**Why Studio?**](#-why-antigravity-studio-stock-vs-studio) · [**Changelog**](./CHANGELOG.md)
+[**Install**](#-30-second-quick-install) · [**22 Themes**](#01--22-theme-preset-bundles-custom-builder--daylight-suite) · [**AI Backdrops & FX**](#02--ai-reactive-backdrops--interactive-composer-fx) · [**Cockpit & Palette**](#03--0-cdp-context-cockpit-20-command-palette--ram-saver) · [**Security**](#04--local-security-privacy-shield--zero-network) · [**Why Studio?**](#-why-antigravity-studio-stock-vs-studio) · [**Changelog**](./CHANGELOG.md)
 
 <br />
 
@@ -32,14 +32,14 @@
 
 ---
 
-## 01 · 16 Theme Preset Bundles & Daylight Suite
+## 01 · 22 Theme Preset Bundles, Custom Builder & Daylight Suite
 
 <p align="center">
-  <img src="./assets/readme/en/03-themes-gallery-16.png" width="100%" alt="Antigravity Studio — All 16 Theme Preset Bundles" />
+  <img src="./assets/readme/en/03-themes-gallery-16.png" width="100%" alt="Antigravity Studio — Curated Theme Preset Bundles" />
 </p>
 
 - **Full native UI & syntax recoloring in 1 click:** Clicking any preset applies a complete curated atmosphere — native Tailwind/shadcn tokens (`--background`, `--card`, `--sidebar`, `--secondary`, `--border`, `--primary`, segmented pill switches, Prism syntax), signature typography, theme-tinted backdrop, ambient particles, and matching composer border FX.
-- **11 Dark & Glass + 5 Daylight palettes:** Features refractive **Liquid Glass**, **Vesper**, **Tokyo Night**, **Catppuccin Mocha**, **Kanagawa**, **Rosé Pine**, **Midnight Nebula**, **Emerald Dark**, **Obsidian Glass**, **Warm Night**, plus 5 daylight themes (**Warm Paper**, **Frost Light**, **Catppuccin Latte**, **Rosé Pine Dawn**, **Kanagawa Lotus**).
+- **17 Dark & Glass + 5 Daylight palettes + Custom Theme Builder:** Features refractive **Liquid Glass**, **Vesper**, **Tokyo Night**, **Catppuccin Mocha**, **Kanagawa**, **Rosé Pine**, **Gruvbox Material**, **Everforest**, **Nord**, **Dracula**, **Ayu Mirage**, **Poimandres**, **Midnight Nebula**, **Emerald Dark**, **Obsidian Glass**, **Warm Night**, 5 daylight palettes (**Warm Paper**, **Frost Light**, **Catppuccin Latte**, **Rosé Pine Dawn**, **Kanagawa Lotus**), plus a 3-picker **Custom Theme Builder** (`Bg` / `Cards` / `Accent`) and pre-apply `AGY-STYLE:...` decode preview in **Advanced settings**.
 
 <p align="center">
   <img src="./assets/readme/en/06-daylight-suite.png" width="100%" alt="5 Daylight Palettes — Warm Paper, Frost Light, Catppuccin Latte, Rosé Pine Dawn, Kanagawa Lotus" />
@@ -106,19 +106,20 @@ AGY-STYLE:eyJ2IjoyLCJzIjp7InRoZW1lIjoidG9reW8tbmlnaHQiLCJ3YWxscGFwZXIiOiJzeW50aC
 
 - **AI-Reactive 3D Hyperspace Warp & Always-On Neural Matrix:** Both scenes track real agent activity (`thinking`, `tool` file reading/analysis, `streaming` at live `tok/s`, `attention`) with continuous RGB color morphing, calm cursor-free framing, zero false triggers on Settings/chat switches, and uninterrupted motion even while typing follow-up prompts mid-turn.
 - **5 Interactive Composer Border FX (`composerFx`):** Choose `Prism Spin`, `Liquid Refract` (pointer-tracked crystal highlight), `Cyber Scan` (orbital laser comet + HUD corner brackets), `Ember Trace` (dual warm molten arcs), or `Soft Breathe` — complete with live typing rhythm pulse and Enter launch wave.
-- **7 Procedural Scenes + Local Media:** Built-in Canvas2D scenes (`Aether Cipher`, `Optical Prism`, `Neural Matrix`, `Hyperspace Warp (AI)`, `Liquid Prism`, `Deep Nebula`, `Synth Grid`) or any local **PNG / GIF / MP4 / WebM** file, plus 5 ambient particle FX, cursor-tracked **Specular Glass** rims, and **Neon Bloom / CRT Retro** (100% offline, auto-pauses when hidden).
+- **9 Procedural Scenes + Local Media + 0% CPU Film Grain:** Built-in Canvas2D scenes (`Aether Cipher`, `Optical Prism`, `Neural Matrix`, `Hyperspace Warp (AI)`, `Kyoto Rain`, `Deep Biolume`, `Liquid Prism`, `Deep Nebula`, `Synth Grid`) or any local **PNG / GIF / MP4 / WebM** file, plus 5 ambient particle FX, cursor-tracked **Specular Glass** rims, **Neon Bloom / CRT Retro**, and static SVG **Film Grain** (100% offline, auto-pauses on window blur/hide).
 
 ---
 
-## 03 · 0-CDP Context Cockpit, Native Settings & RAM Saver
+## 03 · 0-CDP Context Cockpit 2.0, Command Palette & RAM Saver
 
 <p align="center">
   <img src="./assets/readme/en/07-cockpit-0cdp.png" width="100%" alt="0-CDP Context & Token Cockpit — Context X-Ray, 30-Day Heatmap, Models & Turns" />
 </p>
 
-- **0-CDP Topbar Context & Token Cockpit:** Docks cleanly in the titlebar and reads local `transcript.jsonl` asynchronously — 1:1 context fill ring, **Context Burn-Rate & turns-to-compact forecast**, **Context Spike alerts**, 5-minute KV-cache TTL countdown, proportional **Tool Activity bars**, configurable **Daily Token Budget Alert** (`1M–25M`), 30-day activity heatmap, 1-click `/compact`, and offline `CSV`/`JSON` export.
-- **Prompt Queue, Quick Chips & Scratchpad (`Alt+Shift+Q`):** Native frameless chip bar floating cleanly above the composer with separate **Snippets**, **Scratchpad**, and **Prompt Queue** triggers (sequential auto-run on stable idle with automatic safety pauses for approval dialogs or Secret Guard alerts).
-- **Productivity Utilities:** Sandboxed inline **Live Code Preview** (`SVG`/`HTML` with `default-src 'none'`, collapsible `JSON` tree, sortable `CSV` table), **Chat Bookmarks & Markdown Export** (`Alt+Shift+B` / `Alt+Shift+M`), **Prompt Token Meter** with noisy log/ANSI compression, long code block folding (48+ lines), prompt navigation (`Alt+↑`/`Alt+↓`), and **Sidebar Running Beam** + `(N)` badge.
+- **Command Palette & Global Local Chat Search (`Alt+Shift+K`):** Raycast-style native launcher with 3 modes (`Tab`) — instant Studio actions, **live theme/backdrop preview** (with rollback on `Esc`), and offline full-text search across all local `transcript.jsonl` chats (`0 CDP`).
+- **0-CDP Context & Token Cockpit 2.0:** Docks cleanly in the titlebar — 1:1 context ring, smooth **SVG sparklines** for context growth & `tok/s`, **KV-cache miss reason** diagnostics, clickable **Session Files** list, **Smart `/handoff`** (0 LLM tokens, Secret Guard sanitized), burn-rate & turns-to-compact forecast, spike alerts, proportional tool bars, **Daily Token Budget Alert** (`1M–25M`), 30-day heatmap, `/compact`, and offline `CSV`/`JSON` export.
+- **Prompt Queue, Quick Chips & Scratchpad (`Alt+Shift+Q`):** Native frameless chip strip with **Snippets** (supporting `{{clipboard}}`, `{{date}}`, `{{time}}`, `{{chat}}`), **Scratchpad**, and persistent **Prompt Queue** (auto-run on stable idle with automatic safety pauses).
+- **Productivity & Focus Suite:** **Zen Focus Mode** (`Alt+Shift+Z`), **Calm Inline Diffs**, **Offline Retina PNG Share Cards** (`ray.so`-style on any code block), **Offline Web Audio Chimes** (`Glass` / `Zen` / `Radar`, smart `>15s` or unfocused filter), sandboxed **Live Code Preview** (`SVG`/`HTML`/`JSON`/`CSV`), **Chat Bookmarks & Markdown Export** (`Alt+Shift+B` / `Alt+Shift+M`), **Prompt Token Meter**, code folding, editable shortcuts, and **Sidebar Running Beam** + `(N)` badge.
 
 <p align="center">
   <img src="./assets/readme/en/08-native-settings-suite.png" width="100%" alt="Unified Native 7-Tab Settings — General, Clean Appearance & Bottom Advanced Settings" />
@@ -144,17 +145,17 @@ AGY-STYLE:eyJ2IjoyLCJzIjp7InRoZW1lIjoidG9reW8tbmlnaHQiLCJ3YWxscGFwZXIiOiJzeW50aC
 >
 > - **No API proxying, relay, or account sharing:** Never reads OAuth tokens, cookies, or intercepts model requests — Antigravity communicates directly with Google servers as shipped.
 > - **Zero open ports or background daemons:** `0` `--remote-debugging-port` flags, `0` local servers, `0` resident background processes.
-> - **Zero unsafe sinks in UI bundle (enforced by CI):** `0` `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Function`, or `innerHTML` across all 16 modules.
-> - **Minimal 3-file ASAR patch + Boot Fuse:** Touches only `dist/preload.js`, `dist/utils.js`, and `dist/ipcHandlers.js` with an untouched factory backup (`app.asar.bak`) and independent error boundaries around every module.
+> - **Zero unsafe sinks in UI bundle (enforced by CI):** `0` `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Function`, or `innerHTML` across all 19 modules.
+> - **Minimal 3-file ASAR patch + Zero-Lag Microkernel + Boot Fuse:** Touches only `dist/preload.js`, `dist/utils.js`, and `dist/ipcHandlers.js` with an untouched factory backup (`app.asar.bak`), a single unified DOM Event Bus & focus-aware scheduler, and independent error boundaries around every module.
 
 ```mermaid
 flowchart LR
   BAK["app.asar.bak\n(Factory Backup)"] -. "1-command --unpatch" .-> ASAR["app.asar\n(Minimal 3-File Patch)"]
-  ASAR --> PRE["dist/preload.js\n(Storage, RAM Saver & 16-Module Boot Fuse)"]
+  ASAR --> PRE["dist/preload.js\n(Storage, RAM Saver & 19-Module Microkernel)"]
   ASAR --> UTL["dist/utils.js\n(Subframe Theme Sync)"]
-  ASAR --> IPC["dist/ipcHandlers.js\n(Allowlisted Stats & SHA-256 Updater)"]
+  ASAR --> IPC["dist/ipcHandlers.js\n(Allowlisted Stats, Search & SHA-256 Updater)"]
   PRE --> UI["100% Local Renderer UI\n0 CDP · 0 Network · 0 eval · 0 innerHTML"]
-  IPC --> LOG["Local transcript.jsonl\n(Async 0-CDP Cockpit Read)"]
+  IPC --> LOG["Local transcript.jsonl\n(Async 0-CDP Cockpit & Search)"]
 ```
 
 ---
@@ -163,11 +164,12 @@ flowchart LR
 
 | Area | Stock Antigravity 2.x | With Antigravity Studio |
 | :--- | :--- | :--- |
-| **Themes & Atmosphere** | Basic Dark/Light + manual HEX pickers | **16 curated theme bundles** (11 Dark/Glass + 5 Light), 7 procedural backdrops, local GIF/MP4, 5 particle FX, 5 Composer FX, Specular Glass & CRT/Bloom |
-| **Context & Token Telemetry** | Basic context meter only | **0-CDP Cockpit**: burn-rate, turns-to-compact, spike alerts, 5m KV-cache timer, tool bars, daily budget alert, 30-day heatmap & CSV/JSON export |
-| **Prompt Workflow** | Single prompt box | **Prompt Queue** (safe auto-run), native **Quick Chips**, persistent **Scratchpad**, **Prompt Token Meter**, **Bookmarks** & **Markdown export** |
-| **Security & Screen Sharing** | Manual check before sending / sharing | **Secret Guard** (`[REDACTED]` in 1 click), **AI Command Shield** & zero-DOM **Privacy Curtain** (`Alt+Shift+H`) |
-| **Long-Session RAM Usage** | Keeps off-screen turns & image caches resident | **Built-in Memory Saver**: `content-visibility: auto`, `1x` backdrop DPR, zero wasted blur layers & auto `webFrame.clearCache()` while minimized |
+| **Themes & Atmosphere** | Basic Dark/Light + manual HEX pickers | **22 curated theme bundles** + 3-picker **Custom Theme Builder**, 9 procedural backdrops (incl. **Kyoto Rain** & **Deep Biolume**), local GIF/MP4, 5 particle FX, 5 Composer FX, Specular Glass, Film Grain & CRT/Bloom |
+| **Navigation & Search** | Manual sidebar scrolling | **Command Palette** (`Alt+Shift+K`) with **live theme preview**, **Global Local Chat Search** (`0 CDP`), **Zen Focus Mode** (`Alt+Shift+Z`) & **Editable Shortcuts** |
+| **Context & Token Telemetry** | Basic context meter only | **0-CDP Cockpit 2.0**: SVG sparklines, **KV-cache miss reason**, **Session Files**, **Smart `/handoff`**, burn-rate, spike alerts, tool bars, daily budget alert, 30-day heatmap & CSV/JSON export |
+| **Prompt Workflow & Sharing** | Single prompt box | **Prompt Queue** (persistent auto-run), **Quick Chips** (`{{clipboard}}`/`{{date}}`), **Scratchpad**, **Offline Retina PNG Cards**, **Web Audio Chimes**, **Bookmarks** & **Markdown export** |
+| **Security & Screen Sharing** | Manual check before sending / sharing | **Secret Guard** (`[REDACTED]` + custom keywords/domains), **AI Command Shield** & zero-DOM **Privacy Curtain** (`Alt+Shift+H`) |
+| **Performance & RAM Usage** | Keeps off-screen turns & GPU active in background | **Zero-Lag Microkernel** (1 unified DOM observer + focus-aware scheduler), **Auto-Pause Canvas2D on blur**, `content-visibility: auto`, `1x` DPR & auto `webFrame.clearCache()` |
 | **Settings UX** | Separate Appearance / Light / Dark blocks | **Unified Native 7-Tab Integration** — replaces duplicated Appearance controls cleanly and tucks power-user tools under bottom **Advanced settings** |
 
 ---
@@ -193,7 +195,7 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 <details>
 <summary><b>Pin version · Update manually · Re-apply after IDE update · Diagnostics · Factory uninstall</b></summary>
 
-- **Pin a specific release:** `install.ps1 -Tag v1.3.0` (Windows) or `install.sh --tag v1.3.0` (macOS/Linux).
+- **Pin a specific release:** `install.ps1 -Tag v2.0.0` (Windows) or `install.sh --tag v2.0.0` (macOS/Linux).
 - **Manual update:** `node "$env:USERPROFILE\.antigravity-studio\update.cjs"` (Windows) or `node ~/.antigravity-studio/update.cjs` (macOS/Linux).
 - **After an official Antigravity update:** all themes, snippets, scratchpad, bookmarks, wallpapers & custom CSS persist safely in Electron `app_storage.json`. Launch via your hooked shortcut or run `node ~/.antigravity-studio/patcher.cjs --restart`.
 - **Offline diagnostics:** `node "$env:USERPROFILE\.antigravity-studio\patcher.cjs" --doctor` (Windows) / `node ~/.antigravity-studio/patcher.cjs --doctor` (macOS/Linux).
@@ -211,10 +213,14 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 
 ---
 
-## ⌨️ Keyboard Shortcuts & Development
+## ⌨️ Editable Keyboard Shortcuts & Development
 
-| Shortcut | Action |
+All shortcuts are customizable in **Settings → Keyboard shortcuts** (click any pill to record a new keybinding):
+
+| Default Shortcut | Action |
 | :--- | :--- |
+| `Alt + Shift + K` | Open **Command Palette, Live Theme Preview & Global Chat Search** |
+| `Alt + Shift + Z` | Toggle **Zen Focus Mode** |
 | `Alt + Shift + H` | Toggle **Smart Privacy Curtain** (selective zero-DOM blur) |
 | `Alt + Shift + Q` | Open **Quick Chips, Snippets, Scratchpad & Prompt Queue** |
 | `Alt + Shift + B` | Open **Chat Bookmarks** drawer |
@@ -226,19 +232,19 @@ curl -fsSL https://github.com/Lasckuer/antigravity-studio/releases/latest/downlo
 
 | Official Settings Tab | Antigravity Studio Controls |
 | :--- | :--- |
-| **General** | Memory Saver, Live Code Preview, Quick Chips / Scratchpad / Prompt Queue, Chat Bookmarks, Long Code Folding, Prompt Navigation, Studio UI Language (`Auto / EN / RU`), 1-Click SHA-256 Updater, Settings Export/Import/Reset |
-| **Appearance** | 16 Theme Bundles, 6 Accents, 7 Procedural Backdrops + Local PNG/GIF/MP4, 5 Particle FX, 5 Composer Border FX, Cursor Glow, Typing Sparks, Font Size (`85%–120%`), Local UI/Code Fonts + Ligatures · **Advanced settings:** Time-of-Day, Specular Glass, Neon/CRT Post-FX, `AGY-STYLE:...` & Sanitized Custom CSS |
+| **General** | Command Palette (`Alt+Shift+K`), Zen Focus Mode (`Alt+Shift+Z`), Memory Saver, Pause FX on Blur, Calm Inline Diffs, Live Code Preview, Quick Chips / Scratchpad / Prompt Queue, Chat Bookmarks, Long Code Folding, Prompt Navigation, Studio UI Language (`Auto / EN / RU`), 1-Click SHA-256 Updater, Settings Export/Import/Reset |
+| **Appearance** | 22 Theme Bundles, 6 Accents, 9 Procedural Backdrops + Local PNG/GIF/MP4, 5 Particle FX, 5 Composer Border FX, Cursor Glow, Typing Sparks, Font Size (`85%–120%`), Local UI/Code Fonts + Ligatures · **Advanced settings:** Time-of-Day, Specular Glass, Neon/CRT Post-FX, Film Grain (`0%` CPU), 3-Picker Custom Theme Builder, `AGY-STYLE:...` (with pre-apply preview) & Sanitized Custom CSS |
 | **Voice** | Hide composer voice microphone button |
-| **Keyboard shortcuts** | Built-in Antigravity Studio hotkey reference |
-| **Notifications** | Sidebar running beam & taskbar unread `(N)` badge |
-| **Models & Usage** | 0-CDP Context & Token Cockpit, Daily Token Budget Alert, Prompt Token Meter, Hide upgrade promo banner |
-| **Permissions** | Secret Guard, AI Command Shield, Smart Privacy Curtain |
+| **Keyboard shortcuts** | Native Antigravity-style editable shortcut pills with live recorder & reset |
+| **Notifications** | Sidebar running beam & `(N)` badge, Offline Web Audio Chimes (`Glass` / `Zen` / `Radar`) + smart filter |
+| **Models & Usage** | 0-CDP Context & Token Cockpit 2.0, Daily Token Budget Alert, Prompt Token Meter, Hide upgrade promo banner |
+| **Permissions** | Secret Guard, AI Command Shield, Smart Privacy Curtain, Custom Secret Guard & Privacy keywords/domains |
 
 ```bash
 git clone https://github.com/Lasckuer/antigravity-studio.git
 cd antigravity-studio
 npm ci --ignore-scripts
-npm test                 # build 16-module bundle + run 16 security & DOM tests
+npm test                 # build 19-module bundle + run 17 security & DOM tests
 npm run patch:build-only # dry-run ASAR patch without touching installed Antigravity
 npm run patch:restart    # build, patch app.asar & relaunch Antigravity
 npm run doctor           # offline diagnostics

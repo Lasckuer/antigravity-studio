@@ -608,6 +608,9 @@ function syncCodePreviewState(enabled) {
     if (typeof document === 'undefined' || !document.body) return;
 
     if (!agyPreviewState.enabled) {
+        if (typeof agyUnsubscribeDom === 'function') {
+            agyUnsubscribeDom('code-preview');
+        }
         if (agyPreviewState.observer) {
             try { agyPreviewState.observer.disconnect(); } catch {}
             agyPreviewState.observer = null;
@@ -629,15 +632,19 @@ function syncCodePreviewState(enabled) {
         (document.head || document.documentElement).appendChild(st);
     }
 
-    if (!agyPreviewState.observer && typeof MutationObserver !== 'undefined') {
-        agyPreviewState.observer = new MutationObserver((muts) => {
-            for (let i = 0; i < muts.length; i++) {
-                if (muts[i].addedNodes && muts[i].addedNodes.length > 0) {
-                    scheduleCodePreviewScan();
-                    return;
-                }
+    const onPreviewMut = (muts) => {
+        for (let i = 0; i < muts.length; i++) {
+            if (muts[i].addedNodes && muts[i].addedNodes.length > 0) {
+                scheduleCodePreviewScan();
+                return;
             }
-        });
+        }
+    };
+
+    if (typeof agySubscribeDom === 'function') {
+        agySubscribeDom('code-preview', { childList: true }, onPreviewMut);
+    } else if (!agyPreviewState.observer && typeof MutationObserver !== 'undefined') {
+        agyPreviewState.observer = new MutationObserver(onPreviewMut);
         try { agyPreviewState.observer.observe(document.body, { childList: true, subtree: true }); } catch {}
     }
 

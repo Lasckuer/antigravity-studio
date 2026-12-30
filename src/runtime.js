@@ -28,6 +28,9 @@ function refreshStudioLanguageUi() {
     if (typeof agyChipsState !== 'undefined' && agyChipsState.popOpen && typeof renderQuickChipsPopover === 'function') {
         renderQuickChipsPopover();
     }
+    if (typeof agyPaletteState !== 'undefined' && agyPaletteState.open && typeof renderCommandPaletteList === 'function') {
+        renderCommandPaletteList();
+    }
     if (typeof secretGuardActiveInput !== 'undefined' && secretGuardActiveInput && typeof inspectEditableTarget === 'function' && typeof document !== 'undefined' && document.getElementById('antigravity-studio-secret-banner')) {
         inspectEditableTarget(secretGuardActiveInput);
     }

@@ -6,6 +6,8 @@ const agySidebarPulseState = {
     enabled: false,
     timer: 0,
     runningIds: new Set(),
+    runningStartedAt: Object.create(null),
+    attentionIds: new Set(),
     unreadIds: new Set(),
     baseTitle: '',
     eventsBound: false
@@ -164,6 +166,8 @@ function scanSidebarPulseDom() {
     }
 
     const nextRunning = new Set();
+    const nextAttention = new Set();
+    const nowMs = Date.now();
     const isWindowFocused = typeof document.hasFocus === 'function' ? document.hasFocus() && !document.hidden : !document.hidden;
 
     for (let i = 0; i < rows.length; i++) {
@@ -178,12 +182,29 @@ function scanSidebarPulseDom() {
 
         if (state === 'running' || state === 'attention') {
             nextRunning.add(id);
+            if (!agySidebarPulseState.runningStartedAt[id]) {
+                agySidebarPulseState.runningStartedAt[id] = nowMs;
+            }
+            if (state === 'attention') {
+                nextAttention.add(id);
+                if (!agySidebarPulseState.attentionIds.has(id) && typeof triggerStudioSoundEvent === 'function') {
+                    triggerStudioSoundEvent('attention', { background: !active || !isWindowFocused });
+                }
+            }
             row.setAttribute('data-agy-sidebar-beam', state);
             row.removeAttribute('data-agy-sidebar-unread');
         } else {
             row.removeAttribute('data-agy-sidebar-beam');
-            if (agySidebarPulseState.runningIds.has(id) && (!active || !isWindowFocused)) {
-                agySidebarPulseState.unreadIds.add(id);
+            if (agySidebarPulseState.runningIds.has(id)) {
+                const startedAt = agySidebarPulseState.runningStartedAt[id] || nowMs;
+                const durationMs = Math.max(0, nowMs - startedAt);
+                delete agySidebarPulseState.runningStartedAt[id];
+                if (!active || !isWindowFocused) {
+                    agySidebarPulseState.unreadIds.add(id);
+                }
+                if (typeof triggerStudioSoundEvent === 'function') {
+                    triggerStudioSoundEvent('done', { durationMs, background: !active || !isWindowFocused });
+                }
             }
             if (agySidebarPulseState.unreadIds.has(id)) {
                 row.setAttribute('data-agy-sidebar-unread', '1');
@@ -194,15 +215,21 @@ function scanSidebarPulseDom() {
     }
 
     agySidebarPulseState.runningIds = nextRunning;
+    agySidebarPulseState.attentionIds = nextAttention;
     syncTaskbarTitleBadge();
 }
 
 function destroySidebarPulse() {
     agySidebarPulseState.enabled = false;
+    if (typeof agyUnscheduleTask === 'function') {
+        agyUnscheduleTask('sidebar-pulse');
+    }
     if (agySidebarPulseState.timer) {
         clearInterval(agySidebarPulseState.timer);
         agySidebarPulseState.timer = 0;
     }
+    agySidebarPulseState.runningStartedAt = Object.create(null);
+    agySidebarPulseState.attentionIds.clear();
     clearSidebarPulseDecorations();
     if (typeof document !== 'undefined') {
         const st = document.getElementById('antigravity-studio-sidebar-pulse-style');
@@ -262,12 +289,18 @@ function syncSidebarPulseState(enabled) {
     }
 
     scanSidebarPulseDom();
-    agySidebarPulseState.timer = setInterval(() => {
-        if (!agySidebarPulseState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
-        scanSidebarPulseDom();
-    }, 1400);
-    if (agySidebarPulseState.timer && typeof agySidebarPulseState.timer.unref === 'function') {
-        agySidebarPulseState.timer.unref();
+    if (typeof agyScheduleTask === 'function') {
+        agyScheduleTask('sidebar-pulse', 1400, () => {
+            if (agySidebarPulseState.enabled) scanSidebarPulseDom();
+        }, { blurMultiplier: 2 });
+    } else {
+        agySidebarPulseState.timer = setInterval(() => {
+            if (!agySidebarPulseState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
+            scanSidebarPulseDom();
+        }, 1400);
+        if (agySidebarPulseState.timer && typeof agySidebarPulseState.timer.unref === 'function') {
+            agySidebarPulseState.timer.unref();
+        }
     }
 }
 

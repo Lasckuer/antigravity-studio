@@ -409,11 +409,45 @@ if (!global.__antigravity_studio_ipc_registered) {
             contextCurve: [],
             turns: [],
             toolCounts: Object.create(null),
+            fileCounts: Object.create(null),
+            recentPrompts: [],
+            compactedBeforeLast: false,
             byModel: Object.create(null),
             recentBurnEvents: [],
             lastModel: '',
-            lastTurn: null
+            lastTurn: null,
+            prevTurn: null
         });
+
+        const __agExtractTextPreview = (val) => {
+            if (!val) return '';
+            if (typeof val === 'string') return val.replace(/\\s+/g, ' ').trim();
+            if (Array.isArray(val)) {
+                for (let i = 0; i < val.length; i++) {
+                    const part = __agExtractTextPreview(val[i]);
+                    if (part) return part;
+                }
+                return '';
+            }
+            if (typeof val === 'object') {
+                return __agExtractTextPreview(val.text || val.content || val.prompt || val.message || val.parts || '');
+            }
+            return '';
+        };
+
+        const __agExtractToolFilePath = (tc) => {
+            if (!tc || typeof tc !== 'object') return '';
+            let args = tc.args || tc.arguments || (tc.function && tc.function.arguments) || tc.input || null;
+            if (typeof args === 'string' && args.length < 4096) {
+                try { args = JSON.parse(args); } catch { args = null; }
+            }
+            if (!args || typeof args !== 'object') return '';
+            const raw = args.Path || args.path || args.TargetFile || args.AbsolutePath || args.file_path || args.filePath || args.File || args.SearchPath || '';
+            if (typeof raw !== 'string') return '';
+            const cleaned = raw.trim().replace(/^file:\\/\\/\\/?/i, '');
+            if (!cleaned || cleaned.length > 260) return '';
+            return cleaned;
+        };
 
         const __agConsumeTranscriptLine = (acc, rawLine) => {
             const raw = String(rawLine || '').trim();
@@ -436,11 +470,17 @@ if (!global.__antigravity_studio_ipc_registered) {
             if (obj.type === 'USER_INPUT') {
                 acc.userPrompts++;
                 if (Array.isArray(obj.media)) acc.mediaCount += obj.media.length;
+                const pText = __agExtractTextPreview(obj.text || obj.content || obj.prompt || obj.parts || obj.message);
+                if (pText) {
+                    acc.recentPrompts.push(pText.slice(0, 180));
+                    if (acc.recentPrompts.length > 5) acc.recentPrompts.shift();
+                }
                 if (ts > 0) acc.prevTs = ts;
                 return;
             }
             if (obj.type === 'CHECKPOINT') {
                 acc.compactions++;
+                acc.compactedBeforeLast = true;
                 if (ts > 0) acc.prevTs = ts;
                 return;
             }
@@ -468,6 +508,10 @@ if (!global.__antigravity_studio_ipc_registered) {
                         const cleanName = String(tn).replace(/^default_api:/, '').slice(0, 48);
                         toolNames.push(cleanName);
                         acc.toolCounts[cleanName] = (acc.toolCounts[cleanName] || 0) + 1;
+                    }
+                    const fp = __agExtractToolFilePath(tc);
+                    if (fp) {
+                        acc.fileCounts[fp] = (acc.fileCounts[fp] || 0) + 1;
                     }
                 }
                 const ctxTok = inTok + cacheTok;
@@ -533,8 +577,11 @@ if (!global.__antigravity_studio_ipc_registered) {
                     toolCalls: tools,
                     toolNames: toolNames.slice(0, 8),
                     createdAt: obj.created_at || '',
-                    tsMs: ts > 0 ? ts : 0
+                    tsMs: ts > 0 ? ts : 0,
+                    afterCompaction: Boolean(acc.compactedBeforeLast)
                 };
+                acc.compactedBeforeLast = false;
+                acc.prevTurn = acc.lastTurn;
                 acc.lastTurn = stepRec;
                 acc.turns.push(stepRec);
                 if (acc.turns.length > 40) acc.turns.shift();
@@ -556,6 +603,22 @@ if (!global.__antigravity_studio_ipc_registered) {
                 .map((name) => ({ name, count: acc.toolCounts[name] }))
                 .sort((a, b) => b.count - a.count)
                 .slice(0, 8);
+
+            const touchedFiles = Object.keys(acc.fileCounts || {})
+                .map((filePath) => ({ path: filePath, count: acc.fileCounts[filePath] }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 12);
+
+            let kvMissReason = '';
+            const curT = acc.lastTurn;
+            const prevT = acc.prevTurn;
+            if (curT && prevT && (curT.contextTokens || 0) >= 8000 && (curT.cacheHitPct || 0) < 48) {
+                const gapMs = (curT.tsMs && prevT.tsMs) ? (curT.tsMs - prevT.tsMs) : 0;
+                if (curT.afterCompaction) kvMissReason = 'compaction';
+                else if (prevT.model && curT.model && prevT.model !== curT.model) kvMissReason = 'model-switch';
+                else if (gapMs > 5 * 60 * 1000) kvMissReason = 'idle-ttl';
+                else if ((prevT.cacheHitPct || 0) >= 60) kvMissReason = 'prefix-change';
+            }
 
             const models = Object.keys(acc.byModel)
                 .map((k) => {
@@ -604,6 +667,9 @@ if (!global.__antigravity_studio_ipc_registered) {
                 contextCurve: acc.contextCurve.slice(),
                 turns: acc.turns.slice().reverse(),
                 topTools,
+                touchedFiles,
+                recentPrompts: (acc.recentPrompts || []).slice(),
+                kvMissReason,
                 models,
                 breakdown: {
                     cacheReadTokens: acc.lastTurn.cacheReadTokens || 0,
@@ -801,6 +867,8 @@ if (!global.__antigravity_studio_ipc_registered) {
                         contextCurve: acc.contextCurve.slice(),
                         turns: acc.turns.slice(),
                         toolCounts: Object.assign(Object.create(null), acc.toolCounts),
+                        fileCounts: Object.assign(Object.create(null), acc.fileCounts || {}),
+                        recentPrompts: (acc.recentPrompts || []).slice(),
                         byModel: Object.assign(Object.create(null), acc.byModel),
                         recentBurnEvents: acc.recentBurnEvents.slice()
                     });
@@ -1032,6 +1100,95 @@ if (!global.__antigravity_studio_ipc_registered) {
                 return payload;
             } catch (err) {
                 return { ok: false, error: (err && err.message) || 'Heatmap error' };
+            }
+        });
+
+        let __agSearchCache = { key: '', at: 0, payload: null };
+        __agElectron.ipcMain.handle('antigravity-studio:search-transcripts', async (_ev, opts) => {
+            try {
+                const rawQuery = opts && typeof opts.query === 'string' ? opts.query.trim().slice(0, 120) : '';
+                const maxResults = Math.max(1, Math.min(40, Number(opts && opts.limit) || 24));
+                if (rawQuery.length < 2) return { ok: true, query: rawQuery, results: [] };
+                const qLow = rawQuery.toLowerCase();
+                const now = Date.now();
+                const cacheKey = qLow + '|' + maxResults;
+                if (__agSearchCache.payload && __agSearchCache.key === cacheKey && (now - __agSearchCache.at) < 15000) {
+                    return __agSearchCache.payload;
+                }
+                const brainDir = __agPath.join(__agOs.homedir(), '.gemini', 'antigravity', 'brain');
+                try { await __agFsp.access(brainDir); } catch { return { ok: true, query: rawQuery, results: [] }; }
+
+                const entries = await __agFsp.readdir(brainDir);
+                const files = [];
+                for (let i = 0; i < entries.length; i++) {
+                    const id = entries[i];
+                    if (!__AG_UUID_RE.test(id)) continue;
+                    const fp = __agPath.join(brainDir, id, '.system_generated', 'logs', 'transcript.jsonl');
+                    try {
+                        const st = await __agFsp.stat(fp);
+                        if (st.size > 0) files.push({ id, fp, mtimeMs: st.mtimeMs, size: st.size });
+                    } catch {}
+                }
+                files.sort((a, b) => b.mtimeMs - a.mtimeMs);
+
+                const results = [];
+                const maxScan = Math.min(files.length, 80);
+                const maxTail = 512 * 1024;
+                for (let f = 0; f < maxScan && results.length < maxResults; f++) {
+                    const item = files[f];
+                    let text = '';
+                    try { text = await __agReadTailAsync(item.fp, item.size, maxTail); } catch { continue; }
+                    if (!text || !text.toLowerCase().includes(qLow)) continue;
+
+                    const lines = text.split(/\\r?\\n/);
+                    let sessionTitle = '';
+                    let bestMatch = null;
+                    let matchCount = 0;
+                    for (let j = 0; j < lines.length; j++) {
+                        const raw = lines[j].trim();
+                        if (!raw || raw[0] !== '{') continue;
+                        const isUser = raw.includes('"USER_INPUT"');
+                        const isPlanner = !isUser && raw.includes('"PLANNER_RESPONSE"');
+                        if (!isUser && !isPlanner) continue;
+                        let obj;
+                        try { obj = JSON.parse(raw); } catch { continue; }
+                        const extracted = isUser
+                            ? __agExtractTextPreview(obj.text || obj.content || obj.prompt || obj.parts || obj.message)
+                            : __agExtractTextPreview(obj.response || obj.text || obj.content || obj.output || obj.thinking);
+                        if (!extracted) continue;
+                        if (isUser && !sessionTitle) sessionTitle = extracted.slice(0, 88);
+                        const idx = extracted.toLowerCase().indexOf(qLow);
+                        if (idx >= 0) {
+                            matchCount++;
+                            if (!bestMatch || (isUser && bestMatch.role !== 'user')) {
+                                const start = Math.max(0, idx - 54);
+                                const end = Math.min(extracted.length, idx + rawQuery.length + 96);
+                                const prefix = start > 0 ? '…' : '';
+                                const suffix = end < extracted.length ? '…' : '';
+                                bestMatch = {
+                                    role: isUser ? 'user' : 'agent',
+                                    snippet: prefix + extracted.slice(start, end).trim() + suffix
+                                };
+                            }
+                        }
+                    }
+                    if (bestMatch) {
+                        results.push({
+                            convId: item.id,
+                            title: sessionTitle || ('#' + item.id.slice(0, 8)),
+                            updatedAtMs: item.mtimeMs,
+                            role: bestMatch.role,
+                            snippet: bestMatch.snippet,
+                            matchCount
+                        });
+                    }
+                }
+
+                const payload = { ok: true, query: rawQuery, scanned: maxScan, results };
+                __agSearchCache = { key: cacheKey, at: now, payload };
+                return payload;
+            } catch (err) {
+                return { ok: false, error: (err && err.message) || 'Search error', results: [] };
             }
         });
     } catch (err) {
@@ -1512,7 +1669,8 @@ if (!window.__antigravity_studio_initialized) {
             'antigravity_studio_bookmarks_v1',
             'antigravity_studio_custom_css_v1',
             'antigravity_studio_snippets_v1',
-            'antigravity_studio_scratchpad_v1'
+            'antigravity_studio_scratchpad_v1',
+            'antigravity_studio_queue_v1'
         ];
         const __agIpc = (typeof electron_1 !== 'undefined' && electron_1 && electron_1.ipcRenderer)
             ? electron_1.ipcRenderer
@@ -1545,7 +1703,11 @@ if (!window.__antigravity_studio_initialized) {
             };
             window.__antigravity_studio_stats = {
                 read: (convId) => __agIpc.invoke('antigravity-studio:session-stats', { convId: typeof convId === 'string' ? convId : '' }),
-                heatmap: () => __agIpc.invoke('antigravity-studio:activity-heatmap')
+                heatmap: () => __agIpc.invoke('antigravity-studio:activity-heatmap'),
+                search: (query, opts) => __agIpc.invoke('antigravity-studio:search-transcripts', {
+                    query: typeof query === 'string' ? query : '',
+                    limit: opts && typeof opts.limit === 'number' ? opts.limit : 24
+                })
             };
         }
         const __agWebFrame = (typeof electron_1 !== 'undefined' && electron_1 && electron_1.webFrame)

@@ -55,20 +55,60 @@ const SECRET_PATTERNS = [
     }
 ];
 
+function getCustomSecretTerms() {
+    try {
+        const raw = typeof getAgySettings === 'function' ? String(getAgySettings().customSecretWords || '') : '';
+        if (!raw) return [];
+        const parts = raw.split(/[\n,;]+/).map((s) => s.trim()).filter((s) => s.length >= 3 && s.length <= 64);
+        return Array.from(new Set(parts)).slice(0, 24);
+    } catch {
+        return [];
+    }
+}
+
+function escapeRegExpLiteral(str) {
+    return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function scanSecrets(text) {
-    if (!text || typeof text !== 'string' || text.length < 12) return [];
+    if (!text || typeof text !== 'string' || text.length < 3) return [];
     const found = [];
-    for (let i = 0; i < SECRET_PATTERNS.length; i++) {
-        const rule = SECRET_PATTERNS[i];
-        rule.re.lastIndex = 0;
-        let count = 0;
-        while (rule.re.exec(text) !== null) {
-            count++;
-            if (count >= 50) break;
+    if (text.length >= 12) {
+        for (let i = 0; i < SECRET_PATTERNS.length; i++) {
+            const rule = SECRET_PATTERNS[i];
+            rule.re.lastIndex = 0;
+            let count = 0;
+            while (rule.re.exec(text) !== null) {
+                count++;
+                if (count >= 50) break;
+            }
+            rule.re.lastIndex = 0;
+            if (count > 0) {
+                found.push({ id: rule.id, label: rule.label, count });
+            }
         }
-        rule.re.lastIndex = 0;
-        if (count > 0) {
-            found.push({ id: rule.id, label: rule.label, count });
+    }
+    const customTerms = getCustomSecretTerms();
+    if (customTerms.length > 0) {
+        let customHits = 0;
+        const lower = text.toLowerCase();
+        for (let i = 0; i < customTerms.length; i++) {
+            const term = customTerms[i].toLowerCase();
+            let pos = 0;
+            while ((pos = lower.indexOf(term, pos)) !== -1) {
+                customHits++;
+                pos += term.length;
+                if (customHits >= 50) break;
+            }
+            if (customHits >= 50) break;
+        }
+        if (customHits > 0) {
+            const isRu = typeof isRussianMode === 'function' ? isRussianMode() : false;
+            found.push({
+                id: 'custom_rule',
+                label: isRu ? 'Своё правило Secret Guard' : 'Custom Secret Rule',
+                count: customHits
+            });
         }
     }
     return found;
@@ -86,6 +126,11 @@ function redactSecrets(text) {
             out = out.replace(rule.re, `[REDACTED:${rule.id.toUpperCase()}]`);
         }
         rule.re.lastIndex = 0;
+    }
+    const customTerms = getCustomSecretTerms();
+    for (let i = 0; i < customTerms.length; i++) {
+        const re = new RegExp(escapeRegExpLiteral(customTerms[i]), 'gi');
+        out = out.replace(re, '[REDACTED:CUSTOM]');
     }
     return out;
 }

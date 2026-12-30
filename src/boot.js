@@ -33,11 +33,14 @@
         safeRun('neural-pulse', () => { if (typeof mountNeuralPulse === 'function') mountNeuralPulse(); });
         safeRun('prompt-meter', () => { if (typeof mountPromptMeter === 'function') mountPromptMeter(); });
         safeRun('privacy-shield', () => { if (typeof mountPrivacyShield === 'function') mountPrivacyShield(); });
+        safeRun('sound-fx', () => { if (typeof mountSoundFx === 'function') mountSoundFx(); });
         safeRun('sidebar-pulse', () => { if (typeof mountSidebarPulse === 'function') mountSidebarPulse(); });
         safeRun('chat-tools', () => { if (typeof mountChatTools === 'function') mountChatTools(); });
         safeRun('session-stats', () => { if (typeof mountSessionStats === 'function') mountSessionStats(); });
         safeRun('code-preview', () => { if (typeof mountCodePreview === 'function') mountCodePreview(); });
         safeRun('quick-chips', () => { if (typeof mountQuickChips === 'function') mountQuickChips(); });
+        safeRun('share-card', () => { if (typeof mountShareCard === 'function') mountShareCard(); });
+        safeRun('command-palette', () => { if (typeof mountCommandPalette === 'function') mountCommandPalette(); });
         window.__antigravity_studio_health = health;
         return true;
     };

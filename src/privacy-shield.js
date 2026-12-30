@@ -128,29 +128,45 @@ const AGY_PRIVACY_PATTERNS = [
 const AGY_PRIVACY_FAST_PREFILTER_RE = /[@:/\\=.]|(?:AIza|gh[pousr]_|github_pat_|sk-|AKIA|ASIA|xox[baprs]-|eyJ)/;
 
 function findPrivacySpans(text) {
-    if (!text || typeof text !== 'string' || text.length < 5) return [];
-    if (!AGY_PRIVACY_FAST_PREFILTER_RE.test(text)) return [];
+    if (!text || typeof text !== 'string' || text.length < 3) return [];
     const spans = [];
-    for (let i = 0; i < AGY_PRIVACY_PATTERNS.length; i++) {
-        const pat = AGY_PRIVACY_PATTERNS[i];
-        pat.re.lastIndex = 0;
-        let m;
-        let guard = 0;
-        while ((m = pat.re.exec(text)) !== null && guard < 80) {
-            guard++;
-            if (pat.group > 0 && m[pat.group]) {
-                const sub = m[pat.group];
-                const relIdx = m[0].lastIndexOf(sub);
-                if (relIdx >= 0) {
-                    const start = m.index + relIdx;
-                    spans.push({ id: pat.id, start, end: start + sub.length });
+    const customTerms = typeof getCustomSecretTerms === 'function' ? getCustomSecretTerms() : [];
+    if (text.length >= 5 && AGY_PRIVACY_FAST_PREFILTER_RE.test(text)) {
+        for (let i = 0; i < AGY_PRIVACY_PATTERNS.length; i++) {
+            const pat = AGY_PRIVACY_PATTERNS[i];
+            pat.re.lastIndex = 0;
+            let m;
+            let guard = 0;
+            while ((m = pat.re.exec(text)) !== null && guard < 80) {
+                guard++;
+                if (pat.group > 0 && m[pat.group]) {
+                    const sub = m[pat.group];
+                    const relIdx = m[0].lastIndexOf(sub);
+                    if (relIdx >= 0) {
+                        const start = m.index + relIdx;
+                        spans.push({ id: pat.id, start, end: start + sub.length });
+                    }
+                } else if (m[0]) {
+                    spans.push({ id: pat.id, start: m.index, end: m.index + m[0].length });
                 }
-            } else if (m[0]) {
-                spans.push({ id: pat.id, start: m.index, end: m.index + m[0].length });
+                if (m[0].length === 0) pat.re.lastIndex++;
             }
-            if (m[0].length === 0) pat.re.lastIndex++;
+            pat.re.lastIndex = 0;
         }
-        pat.re.lastIndex = 0;
+    }
+    if (customTerms.length > 0) {
+        const lower = text.toLowerCase();
+        for (let c = 0; c < customTerms.length; c++) {
+            const term = customTerms[c];
+            const tLow = term.toLowerCase();
+            let pos = 0;
+            let guard = 0;
+            while ((pos = lower.indexOf(tLow, pos)) !== -1 && guard < 40) {
+                guard++;
+                spans.push({ id: 'custom_rule', start: pos, end: pos + term.length });
+                pos += term.length;
+            }
+        }
     }
     return spans;
 }
@@ -492,16 +508,20 @@ function updatePrivacyPillUi() {
 
     const isRu = typeof isRussianMode === 'function' ? isRussianMode() : (typeof isEnglishMode === 'function' ? !isEnglishMode() : true);
     const n = agyShieldState.maskedCount;
+    const sc = typeof getStudioShortcut === 'function' && typeof formatShortcutDisplay === 'function'
+        ? formatShortcutDisplay(getStudioShortcut('privacyCurtain'))
+        : 'Alt+Shift+H';
+    const scTail = sc ? ` · ${sc}` : '';
     if (agyShieldState.pillEl) {
         agyShieldState.pillEl.setAttribute('aria-label', isRu ? 'Выключить шторку приватности' : 'Disable Privacy Curtain');
         agyShieldState.pillEl.title = isRu
-            ? 'Шторка приватности активна — нажмите или Alt+Shift+H, чтобы выключить'
-            : 'Privacy Curtain active — click or press Alt+Shift+H to disable';
+            ? `Шторка приватности активна — нажмите${sc ? ` или ${sc}` : ''}, чтобы выключить`
+            : `Privacy Curtain active — click${sc ? ` or press ${sc}` : ''} to disable`;
     }
     if (agyShieldState.pillTextEl) {
         agyShieldState.pillTextEl.textContent = isRu
-            ? (n > 0 ? `Приватность · скрыто ${n} · Alt+Shift+H` : 'Приватность · Alt+Shift+H')
-            : (n > 0 ? `Privacy · ${n} masked · Alt+Shift+H` : 'Privacy · Alt+Shift+H');
+            ? (n > 0 ? `Приватность · скрыто ${n}${scTail}` : `Приватность${scTail}`)
+            : (n > 0 ? `Privacy · ${n} masked${scTail}` : `Privacy${scTail}`);
     }
 }
 
@@ -642,9 +662,11 @@ function bindPrivacyHotkey() {
     if (agyShieldState.hotkeyBound || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
     agyShieldState.hotkeyBound = true;
     window.addEventListener('keydown', (ev) => {
-        if (!ev || !ev.altKey || !ev.shiftKey || ev.ctrlKey || ev.metaKey) return;
-        const isH = ev.code === 'KeyH' || String(ev.key || '').toLowerCase() === 'h' || String(ev.key || '').toLowerCase() === 'р';
-        if (!isH) return;
+        if (!ev) return;
+        const matched = typeof matchesStudioShortcut === 'function'
+            ? matchesStudioShortcut(ev, 'privacyCurtain')
+            : (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.code === 'KeyH' || String(ev.key || '').toLowerCase() === 'h' || String(ev.key || '').toLowerCase() === 'р'));
+        if (!matched) return;
         ev.preventDefault();
         ev.stopPropagation();
         if (typeof updateAgySettings === 'function' && typeof getAgySettings === 'function') {
@@ -673,6 +695,9 @@ function syncPrivacyShieldState(commandShieldEnabled, privacyCurtainEnabled) {
     }
 
     if (!anyActive) {
+        if (typeof agyUnsubscribeDom === 'function') {
+            agyUnsubscribeDom('privacy-shield');
+        }
         if (agyShieldState.observer) {
             try { agyShieldState.observer.disconnect(); } catch {}
             agyShieldState.observer = null;
@@ -686,19 +711,23 @@ function syncPrivacyShieldState(commandShieldEnabled, privacyCurtainEnabled) {
 
     runPrivacyShieldPass();
 
-    if (!agyShieldState.observer && typeof MutationObserver !== 'undefined') {
-        agyShieldState.observer = new MutationObserver((mutations) => {
-            for (let i = 0; i < mutations.length; i++) {
-                const m = mutations[i];
-                if (!m) continue;
-                const t = m.target && (m.target.nodeType === 1 ? m.target : m.target.parentElement);
-                if (t && isShieldIgnoredEl(t)) continue;
-                if ((m.addedNodes && m.addedNodes.length > 0) || m.type === 'characterData') {
-                    schedulePrivacyShieldPass(160);
-                    return;
-                }
+    const onShieldMut = (mutations) => {
+        for (let i = 0; i < mutations.length; i++) {
+            const m = mutations[i];
+            if (!m) continue;
+            const t = m.target && (m.target.nodeType === 1 ? m.target : m.target.parentElement);
+            if (t && isShieldIgnoredEl(t)) continue;
+            if ((m.addedNodes && m.addedNodes.length > 0) || m.type === 'characterData') {
+                schedulePrivacyShieldPass(160);
+                return;
             }
-        });
+        }
+    };
+
+    if (typeof agySubscribeDom === 'function') {
+        agySubscribeDom('privacy-shield', { childList: true, characterData: true }, onShieldMut);
+    } else if (!agyShieldState.observer && typeof MutationObserver !== 'undefined') {
+        agyShieldState.observer = new MutationObserver(onShieldMut);
         try {
             agyShieldState.observer.observe(document.body, { childList: true, subtree: true, characterData: true });
         } catch {}

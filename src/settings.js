@@ -8,10 +8,28 @@ const AGY_SETTINGS_STORAGE_KEY = 'antigravity_studio_settings_v1';
 const AGY_CUSTOM_CSS_STORAGE_KEY = 'antigravity_studio_custom_css_v1';
 const AGY_UI_LANG_STORAGE_KEY = 'antigravity_studio_ui_lang';
 
+const AGY_DEFAULT_SHORTCUTS = Object.freeze({
+    commandPalette: 'Alt+Shift+K',
+    zenFocus: 'Alt+Shift+Z',
+    privacyCurtain: 'Alt+Shift+H',
+    quickChips: 'Alt+Shift+Q',
+    bookmarks: 'Alt+Shift+B',
+    exportMarkdown: 'Alt+Shift+M',
+    prevTurn: 'Alt+ArrowUp',
+    nextTurn: 'Alt+ArrowDown'
+});
+
 const AGY_DEFAULT_SETTINGS = Object.freeze({
     uiLang: 'auto', // 'auto' | 'en' | 'ru' (UI language for Antigravity Studio's own controls only)
     secretGuard: true,
+    customSecretWords: '',
     memorySaver: true,
+    pauseFxOnBlur: true,
+    zenFocus: false,
+    calmDiffs: true,
+    filmGrain: false,
+    completionSound: 'off', // 'off' | 'glass' | 'zen' | 'radar'
+    soundSmartOnly: true,
     hideUpgradeBanner: false,
     hideMicButton: false,
     chatFontScale: '100', // '85' | '90' | '100' | '110' | '120'
@@ -22,9 +40,13 @@ const AGY_DEFAULT_SETTINGS = Object.freeze({
     codePreview: true,
     turnNav: true,
     quickChips: true,
-    theme: 'default', // 'default' | 'liquid-glass' | 'vesper' | 'kanagawa' | 'catppuccin-mocha' | 'rose-pine' | 'tokyo-night' | 'obsidian-glass' | 'midnight-nebula' | 'emerald-terminal' | 'warm-night' | 'warm-paper' | 'frost-light'
+    theme: 'default',
+    customBg: '#12151f',
+    customSurface: '#1a1f2e',
+    customAccent: '#38bdf8',
+    customIsLight: false,
     accent: 'blue', // 'blue' | 'violet' | 'emerald' | 'amber' | 'rose' | 'cyan'
-    wallpaper: 'none', // 'none' | 'aether-cipher' | 'optical-prism' | 'neural-matrix' | 'hyperspace-warp' | 'prism-waves' | 'deep-nebula' | 'synth-grid' | 'custom'
+    wallpaper: 'none',
     wallpaperOpacity: '35', // '20' | '35' | '50' | '65'
     wallpaperBlur: '0', // '0' | '4' | '10' | '18'
     ambientFx: 'none', // 'none' | 'fireflies' | 'stardust' | 'constellation' | 'sakura' | 'aurora'
@@ -43,6 +65,7 @@ const AGY_DEFAULT_SETTINGS = Object.freeze({
     chatBookmarks: true,
     sessionStats: true,
     dailyTokenBudget: 'off', // 'off' | '1m' | '3m' | '5m' | '10m' | '25m'
+    shortcuts: AGY_DEFAULT_SHORTCUTS,
     autoCheckUpdates: true
 });
 
@@ -52,11 +75,14 @@ const VALID_FONT_SCALES = new Set(['85', '90', '100', '110', '120']);
 const VALID_THEMES = new Set([
     'default', 'liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night',
     'obsidian-glass', 'midnight-nebula', 'emerald-terminal', 'warm-night',
-    'warm-paper', 'frost-light', 'catppuccin-latte', 'rose-pine-dawn', 'kanagawa-lotus'
+    'gruvbox-material', 'everforest', 'nord', 'dracula', 'ayu-mirage', 'poimandres',
+    'warm-paper', 'frost-light', 'catppuccin-latte', 'rose-pine-dawn', 'kanagawa-lotus',
+    'custom'
 ]);
 const VALID_ACCENTS = new Set(['blue', 'violet', 'emerald', 'amber', 'rose', 'cyan']);
 const VALID_WALLPAPERS = new Set([
     'none', 'aether-cipher', 'optical-prism', 'neural-matrix', 'hyperspace-warp',
+    'kyoto-rain', 'deep-biolume',
     'prism-waves', 'deep-nebula', 'synth-grid', 'custom'
 ]);
 const VALID_WALLPAPER_OPACITIES = new Set(['20', '35', '50', '65']);
@@ -65,6 +91,61 @@ const VALID_AMBIENT_FX = new Set(['none', 'fireflies', 'stardust', 'constellatio
 const VALID_AMBIENT_INTENSITIES = new Set(['subtle', 'medium', 'vivid']);
 const VALID_COMPOSER_FX = new Set(['off', 'prism-spin', 'liquid-refract', 'cyber-scan', 'ember-trace', 'ink-breathe']);
 const VALID_CRT_BLOOM = new Set(['off', 'neon-bloom', 'crt-retro']);
+const VALID_COMPLETION_SOUNDS = new Set(['off', 'glass', 'zen', 'radar']);
+
+function sanitizeHexColor(raw, fallback) {
+    if (typeof raw !== 'string') return fallback;
+    const clean = raw.trim();
+    return /^#[0-9a-fA-F]{6}$/.test(clean) ? clean.toLowerCase() : fallback;
+}
+
+function sanitizeCustomSecretWords(raw) {
+    if (typeof raw !== 'string') return '';
+    return raw.replace(/\r\n/g, '\n').replace(/\0/g, '').slice(0, 512).trim();
+}
+
+function sanitizeShortcutCombo(raw, fallback) {
+    if (raw === '') return '';
+    if (typeof raw !== 'string') return fallback;
+    const clean = raw.replace(/\s+/g, '').slice(0, 40);
+    if (!clean) return '';
+    const parts = clean.split('+').filter(Boolean);
+    if (parts.length === 0 || parts.length > 5) return fallback;
+    const mods = [];
+    let mainKey = '';
+    for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        const low = p.toLowerCase();
+        if (low === 'ctrl' || low === 'control') { if (!mods.includes('Ctrl')) mods.push('Ctrl'); }
+        else if (low === 'alt' || low === 'option') { if (!mods.includes('Alt')) mods.push('Alt'); }
+        else if (low === 'shift') { if (!mods.includes('Shift')) mods.push('Shift'); }
+        else if (low === 'meta' || low === 'cmd' || low === 'command' || low === 'win') { if (!mods.includes('Meta')) mods.push('Meta'); }
+        else if (!mainKey && /^[A-Za-z0-9\[\]\\;',./`=-]{1,16}$/.test(p)) {
+            mainKey = p.length === 1 ? p.toUpperCase() : p;
+        } else {
+            return fallback;
+        }
+    }
+    if (!mainKey) return fallback;
+    const isFn = /^F(?:[1-9]|1[0-2])$/i.test(mainKey);
+    const hasPrimaryMod = mods.includes('Ctrl') || mods.includes('Alt') || mods.includes('Meta');
+    if (!isFn && !hasPrimaryMod) return fallback;
+    const orderedMods = ['Ctrl', 'Alt', 'Shift', 'Meta'].filter((m) => mods.includes(m));
+    return orderedMods.concat(isFn ? mainKey.toUpperCase() : mainKey).join('+');
+}
+
+function sanitizeShortcutsMap(raw) {
+    const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const out = {};
+    const keys = Object.keys(AGY_DEFAULT_SHORTCUTS);
+    for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        out[k] = Object.prototype.hasOwnProperty.call(src, k)
+            ? sanitizeShortcutCombo(src[k], AGY_DEFAULT_SHORTCUTS[k])
+            : AGY_DEFAULT_SHORTCUTS[k];
+    }
+    return out;
+}
 
 const AGY_UI_FONT_PRESETS = Object.freeze([
     { id: 'default', label: 'Стандарт', labelEn: 'Default' },
@@ -308,6 +389,9 @@ function sanitizeAgySettings(raw) {
     const crtBloom = typeof src.crtBloom === 'string' && VALID_CRT_BLOOM.has(src.crtBloom)
         ? src.crtBloom
         : 'off';
+    const completionSound = typeof src.completionSound === 'string' && VALID_COMPLETION_SOUNDS.has(src.completionSound)
+        ? src.completionSound
+        : 'off';
     let composerFx = typeof src.composerFx === 'string' && VALID_COMPOSER_FX.has(src.composerFx)
         ? src.composerFx
         : (src.composerGlow ? 'prism-spin' : 'off');
@@ -317,7 +401,14 @@ function sanitizeAgySettings(raw) {
     return {
         uiLang,
         secretGuard: src.secretGuard === undefined ? true : Boolean(src.secretGuard),
+        customSecretWords: sanitizeCustomSecretWords(src.customSecretWords),
         memorySaver: src.memorySaver === undefined ? true : Boolean(src.memorySaver),
+        pauseFxOnBlur: src.pauseFxOnBlur === undefined ? true : Boolean(src.pauseFxOnBlur),
+        zenFocus: Boolean(src.zenFocus),
+        calmDiffs: src.calmDiffs === undefined ? true : Boolean(src.calmDiffs),
+        filmGrain: Boolean(src.filmGrain),
+        completionSound,
+        soundSmartOnly: src.soundSmartOnly === undefined ? true : Boolean(src.soundSmartOnly),
         hideUpgradeBanner: Boolean(src.hideUpgradeBanner),
         hideMicButton: Boolean(src.hideMicButton),
         chatFontScale: fontScale,
@@ -329,6 +420,10 @@ function sanitizeAgySettings(raw) {
         turnNav: src.turnNav === undefined ? true : Boolean(src.turnNav),
         quickChips: src.quickChips === undefined ? true : Boolean(src.quickChips),
         theme,
+        customBg: sanitizeHexColor(src.customBg, AGY_DEFAULT_SETTINGS.customBg),
+        customSurface: sanitizeHexColor(src.customSurface, AGY_DEFAULT_SETTINGS.customSurface),
+        customAccent: sanitizeHexColor(src.customAccent, AGY_DEFAULT_SETTINGS.customAccent),
+        customIsLight: Boolean(src.customIsLight),
         accent,
         wallpaper,
         wallpaperOpacity,
@@ -349,6 +444,7 @@ function sanitizeAgySettings(raw) {
         chatBookmarks: src.chatBookmarks === undefined ? true : Boolean(src.chatBookmarks),
         sessionStats: src.sessionStats === undefined ? true : Boolean(src.sessionStats),
         dailyTokenBudget,
+        shortcuts: sanitizeShortcutsMap(src.shortcuts),
         autoCheckUpdates: src.autoCheckUpdates === undefined ? true : Boolean(src.autoCheckUpdates)
     };
 }
@@ -375,7 +471,11 @@ function getAgySettings() {
 
 function updateAgySettings(patch, persist = true) {
     const prev = currentAgySettings;
-    currentAgySettings = sanitizeAgySettings(Object.assign({}, prev, patch || {}));
+    const merged = Object.assign({}, prev, patch || {});
+    if (patch && patch.shortcuts && typeof patch.shortcuts === 'object') {
+        merged.shortcuts = Object.assign({}, prev.shortcuts || AGY_DEFAULT_SHORTCUTS, patch.shortcuts);
+    }
+    currentAgySettings = sanitizeAgySettings(merged);
 
     if (persist) {
         writePersistentKey(AGY_SETTINGS_STORAGE_KEY, JSON.stringify(currentAgySettings));
@@ -423,6 +523,9 @@ function updateAgySettings(patch, persist = true) {
     if (typeof syncQuickChipsState === 'function') {
         syncQuickChipsState(currentAgySettings.quickChips !== false);
     }
+    if (typeof syncSoundFxState === 'function') {
+        syncSoundFxState(currentAgySettings.completionSound || 'off', currentAgySettings.soundSmartOnly !== false);
+    }
     if (typeof syncAgyUpdatePolling === 'function') {
         syncAgyUpdatePolling(currentAgySettings.autoCheckUpdates !== false);
     }
@@ -462,8 +565,10 @@ function importAgySettingsJson(rawText) {
 
 const AGY_STYLE_CODE_PREFIX = 'AGY-STYLE:';
 const AGY_STYLE_CODE_KEYS = [
-    'theme', 'accent', 'wallpaper', 'wallpaperOpacity', 'wallpaperBlur',
-    'ambientFx', 'ambientIntensity', 'composerFx', 'composerGlow', 'specularGlass', 'crtBloom', 'cursorGlow', 'typingSparks',
+    'theme', 'customBg', 'customSurface', 'customAccent', 'customIsLight',
+    'accent', 'wallpaper', 'wallpaperOpacity', 'wallpaperBlur',
+    'ambientFx', 'ambientIntensity', 'composerFx', 'composerGlow', 'specularGlass', 'crtBloom',
+    'filmGrain', 'calmDiffs', 'cursorGlow', 'typingSparks',
     'timeOfDayTheme', 'chatFontScale', 'uiFont', 'codeFont',
     'codeLigatures', 'hideMicButton'
 ];
@@ -550,7 +655,7 @@ function encodeStyleCode(settingsOverride, includeCss = true) {
     return AGY_STYLE_CODE_PREFIX + agyBase64UrlEncode(JSON.stringify(payload));
 }
 
-function applyStyleCode(rawCode) {
+function decodeStyleCode(rawCode) {
     const isRu = typeof isRussianMode === 'function' ? isRussianMode() : false;
     try {
         const trimmed = String(rawCode || '').trim();
@@ -567,16 +672,33 @@ function applyStyleCode(rawCode) {
             const k = AGY_STYLE_CODE_KEYS[i];
             patch[k] = Object.prototype.hasOwnProperty.call(parsed.s, k) ? parsed.s[k] : AGY_DEFAULT_SETTINGS[k];
         }
-        const next = updateAgySettings(patch, true);
-        let hasCustomCss = false;
-        if (typeof parsed.css === 'string') {
-            setCustomCss(parsed.css, true);
-            hasCustomCss = Boolean(getCustomCss());
-        }
-        return { ok: true, settings: next, hasCustomCss };
+        const sanitized = sanitizeAgySettings(patch);
+        const css = typeof parsed.css === 'string' ? sanitizeCustomCss(parsed.css) : '';
+        return {
+            ok: true,
+            patch: sanitized,
+            rawFields: Object.keys(parsed.s),
+            css,
+            hasCustomCss: Boolean(css)
+        };
     } catch (e) {
         return { ok: false, error: (e && e.message) || (isRu ? 'Ошибка декодирования кода стиля' : 'Failed to decode style code') };
     }
+}
+
+function applyStyleCode(rawCode) {
+    const decoded = decodeStyleCode(rawCode);
+    if (!decoded.ok) return decoded;
+    const patch = {};
+    for (let i = 0; i < AGY_STYLE_CODE_KEYS.length; i++) {
+        const k = AGY_STYLE_CODE_KEYS[i];
+        patch[k] = decoded.patch[k];
+    }
+    const next = updateAgySettings(patch, true);
+    if (decoded.hasCustomCss) {
+        setCustomCss(decoded.css, true);
+    }
+    return { ok: true, settings: next, hasCustomCss: decoded.hasCustomCss };
 }
 
 if (typeof window !== 'undefined') {
@@ -590,6 +712,7 @@ if (typeof window !== 'undefined') {
         exportJson: exportAgySettingsJson,
         importJson: importAgySettingsJson,
         encodeStyleCode,
+        decodeStyleCode,
         applyStyleCode,
         getCustomCss,
         setCustomCss: (css) => setCustomCss(css, true)

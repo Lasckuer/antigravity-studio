@@ -20,6 +20,8 @@ const agySessionStatsState = {
     pinnedConvId: '',
     lastData: null,
     heatmapData: null,
+    lastFetchAt: 0,
+    lastPopRenderSig: '',
     lastBudgetFetchMs: 0,
     pillEl: null,
     pillRingArcEl: null,
@@ -30,6 +32,8 @@ const agySessionStatsState = {
     popEl: null,
     pollTimer: 0,
     tickTimer: 0,
+    toolbarObs: null,
+    cachedAnchor: null,
     eventsBound: false
 };
 
@@ -282,6 +286,7 @@ function computeTopbarAnchor() {
 
     let topPx = fallbackTop;
     let rightPx = minRightGap;
+    let anchored = false;
 
     if (typeof document !== 'undefined' && document.querySelectorAll) {
         try {
@@ -298,26 +303,47 @@ function computeTopbarAnchor() {
                     bestBar = tb;
                 }
             }
+            let leftmostBtn = Infinity;
             if (bestBar) {
                 const barRect = bestBar.getBoundingClientRect();
                 if (barRect && barRect.height >= 24 && barRect.height <= 64) {
                     topPx = Math.max(4, Math.min(18, Math.round(barRect.top + (barRect.height - 28) / 2)));
                 }
-                let leftmostBtn = Infinity;
                 const controls = bestBar.querySelectorAll('button, [role="button"], a');
                 for (let i = 0; i < controls.length; i++) {
                     const ctrl = controls[i];
                     if (!isElementRectVisible(ctrl) || typeof ctrl.getBoundingClientRect !== 'function') continue;
                     const cr = ctrl.getBoundingClientRect();
-                    if (cr && cr.width > 0 && cr.left > 0 && cr.left < leftmostBtn) {
+                    if (cr && cr.width > 0 && cr.left > vw * 0.45 && cr.left < leftmostBtn) {
                         leftmostBtn = cr.left;
                     }
                 }
-                if (leftmostBtn < Infinity) {
-                    rightPx = Math.max(minRightGap, Math.round(vw - leftmostBtn) + 10);
-                } else if (barRect && barRect.left > 0) {
-                    rightPx = Math.max(minRightGap, Math.round(vw - barRect.left) + 10);
+                if (leftmostBtn === Infinity && barRect && barRect.left > vw * 0.45) {
+                    leftmostBtn = barRect.left;
                 }
+            }
+
+            // Also scan any top-right chrome controls (panel toggles, window buttons) outside pane-titlebar-toolbar
+            // so the cockpit pill never overlaps right-side titlebar icons.
+            const topControls = document.querySelectorAll('header button, header [role="button"], [class*="titlebar"] button, [class*="window-controls"] button, body > div button');
+            const cap = Math.min(topControls.length, 160);
+            for (let i = 0; i < cap; i++) {
+                const ctrl = topControls[i];
+                if (!ctrl || ctrl.id === 'antigravity-studio-stats-pill') continue;
+                if (ctrl.closest && ctrl.closest('#antigravity-studio-stats-pill, #antigravity-studio-stats-pop, #antigravity-studio-palette-backdrop, [data-agy-native-settings="1"]')) continue;
+                if (!isElementRectVisible(ctrl) || typeof ctrl.getBoundingClientRect !== 'function') continue;
+                const cr = ctrl.getBoundingClientRect();
+                if (!cr || cr.width <= 0 || cr.width > 120 || cr.height <= 0 || cr.height > 48) continue;
+                if (cr.top >= -2 && cr.bottom <= 52 && cr.left > vw * 0.58 && cr.right <= vw + 2) {
+                    if (cr.left < leftmostBtn) {
+                        leftmostBtn = cr.left;
+                    }
+                }
+            }
+
+            if (leftmostBtn < Infinity) {
+                rightPx = Math.max(minRightGap, Math.round(vw - leftmostBtn) + 14);
+                anchored = true;
             }
         } catch {}
     }
@@ -325,15 +351,36 @@ function computeTopbarAnchor() {
     const maxSafeRight = Math.max(12, vw - 220);
     return {
         right: Math.max(12, Math.min(maxSafeRight, rightPx)),
-        top: topPx
+        top: topPx,
+        anchored
     };
 }
 
-function syncTopbarPosition() {
+function syncTopbarPosition(force) {
     if (typeof document === 'undefined' || !document.documentElement || !document.documentElement.style || typeof document.documentElement.style.setProperty !== 'function') return;
+    if (!force && agySessionStatsState.cachedAnchor && agySessionStatsState.cachedAnchor.anchored) {
+        document.documentElement.style.setProperty('--agy-ctx-right', `${agySessionStatsState.cachedAnchor.right}px`);
+        document.documentElement.style.setProperty('--agy-ctx-top', `${agySessionStatsState.cachedAnchor.top}px`);
+        return;
+    }
     const pos = computeTopbarAnchor();
+    if (pos.anchored) {
+        agySessionStatsState.cachedAnchor = pos;
+    }
     document.documentElement.style.setProperty('--agy-ctx-right', `${pos.right}px`);
     document.documentElement.style.setProperty('--agy-ctx-top', `${pos.top}px`);
+    if (!agySessionStatsState.toolbarObs && typeof ResizeObserver === 'function' && document.querySelector) {
+        const tb = document.querySelector('[data-testid="pane-titlebar-toolbar"]');
+        if (tb) {
+            try {
+                agySessionStatsState.toolbarObs = new ResizeObserver(() => {
+                    agySessionStatsState.cachedAnchor = null;
+                    syncTopbarPosition(true);
+                });
+                agySessionStatsState.toolbarObs.observe(tb);
+            } catch {}
+        }
+    }
 }
 
 function buildSessionStatsCss() {
@@ -448,17 +495,20 @@ function buildSessionStatsCss() {
     padding: 14px;
     border-radius: 14px;
     border: 1px solid var(--border, rgba(255, 255, 255, 0.13));
-    background: var(--popover, rgba(16, 18, 24, 0.96));
+    background: var(--popover, rgba(16, 18, 24, 0.98));
     color: var(--popover-foreground, var(--foreground, #e8eaed));
     font-family: inherit;
     font-size: 12px;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
-    backdrop-filter: blur(20px) saturate(145%);
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    contain: layout style paint;
     display: flex;
     flex-direction: column;
     gap: 11px;
+}
+[data-agy-theme="liquid-glass"] #antigravity-studio-stats-pop {
+    backdrop-filter: blur(10px) saturate(125%);
 }
 #antigravity-studio-stats-pop[hidden] { display: none !important; }
 #antigravity-studio-stats-pop .agy-ck-head {
@@ -1031,21 +1081,146 @@ function insertSlashCompactIntoComposer() {
     }
 }
 
+function createSvgSparkline(values, strokeColor, areaColor, unitSuffix) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const wrap = document.createElement('div');
+    wrap.className = 'agy-ck-spark';
+    wrap.style.padding = '2px 4px';
+    const list = Array.isArray(values) ? values.slice(-18) : [];
+    if (list.length < 2) return wrap;
+
+    const maxV = Math.max(1, ...list);
+    const minV = Math.min(...list);
+    const span = Math.max(1, maxV - minV * 0.7);
+    const w = 160;
+    const h = 28;
+    const padY = 3;
+
+    if (typeof document.createElementNS === 'function') {
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.style.width = '100%';
+        svg.style.height = '100%';
+        svg.style.display = 'block';
+
+        const pts = [];
+        for (let i = 0; i < list.length; i++) {
+            const x = (i / (list.length - 1)) * w;
+            const norm = Math.max(0, Math.min(1, (list[i] - minV * 0.7) / span));
+            const y = h - padY - norm * (h - padY * 2);
+            pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+
+        const area = document.createElementNS(ns, 'polygon');
+        area.setAttribute('points', `0,${h} ${pts.join(' ')} ${w},${h}`);
+        area.setAttribute('fill', areaColor || 'rgba(138, 180, 248, 0.16)');
+        svg.appendChild(area);
+
+        const poly = document.createElementNS(ns, 'polyline');
+        poly.setAttribute('points', pts.join(' '));
+        poly.setAttribute('fill', 'none');
+        poly.setAttribute('stroke', strokeColor || 'var(--agy-accent, #8ab4f8)');
+        poly.setAttribute('stroke-width', '1.8');
+        poly.setAttribute('stroke-linecap', 'round');
+        poly.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(poly);
+
+        const lastPt = pts[pts.length - 1].split(',');
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', lastPt[0]);
+        dot.setAttribute('cy', lastPt[1]);
+        dot.setAttribute('r', '2.4');
+        dot.setAttribute('fill', strokeColor || 'var(--agy-accent, #8ab4f8)');
+        svg.appendChild(dot);
+
+        wrap.title = list.map((v) => unitSuffix ? `${v}${unitSuffix}` : formatStatTokens(v)).join(' → ');
+        wrap.appendChild(svg);
+        return wrap;
+    }
+
+    for (let i = 0; i < list.length; i++) {
+        const b = document.createElement('div');
+        b.className = 'agy-ck-spark-bar';
+        b.style.height = `${Math.max(10, Math.round((list[i] / maxV) * 100))}%`;
+        wrap.appendChild(b);
+    }
+    return wrap;
+}
+
+function formatKvMissReason(code, isRu) {
+    if (code === 'idle-ttl') return isRu ? 'Кэш остыл (>5 мин паузы)' : 'KV-cache expired (>5m idle)';
+    if (code === 'model-switch') return isRu ? 'Сброс кэша: смена модели' : 'Cache miss: model switched';
+    if (code === 'compaction') return isRu ? 'Сброс кэша: после /compact' : 'Cache reset: after compaction';
+    if (code === 'prefix-change') return isRu ? 'Сброс кэша: изменился префикс' : 'Cache miss: prompt prefix changed';
+    return '';
+}
+
+function formatShortFilePath(fp) {
+    const clean = String(fp || '').replace(/\\/g, '/');
+    const parts = clean.split('/').filter(Boolean);
+    if (parts.length <= 2) return clean;
+    return parts.slice(-2).join('/');
+}
+
 function buildHandoffSummaryText(data, isRu) {
-    const last = (data && data.last) || {};
-    const sess = (data && data.session) || {};
-    const bd = (data && data.breakdown) || {};
-    const tools = Array.isArray(data && data.topTools) ? data.topTools.slice(0, 5).map((t) => `${t.name}(${t.count})`).join(', ') : '—';
-    const ctxLimit = data.contextLimit || 1000000;
-    const pct = typeof data.contextPct === 'number' ? data.contextPct : Math.round(((last.contextTokens || 0) / ctxLimit) * 1000) / 10;
-    return [
-        isRu ? `### Сводка контекста сессии (#${String(data.convId || 'local').slice(0, 8)})` : `### Session Context Summary (#${String(data.convId || 'local').slice(0, 8)})`,
-        `- Model: ${data.model || last.model || 'Antigravity'}`,
-        `- Context: ${formatStatTokens(last.contextTokens || 0)} / ${formatStatTokens(ctxLimit)} (${pct}%)`,
-        `- KV-Cache hit: ${last.cacheHitPct || 0}% (session avg ${sess.avgCacheHitPct || 0}%)`,
-        `- Turns: ${sess.turns || 0} · User prompts: ${bd.userPrompts || 0} · Compactions: ${bd.compactions || 0}`,
-        `- Top tools: ${tools}`
-    ].join('\n');
+    const safeData = data && typeof data === 'object' ? data : {};
+    const last = safeData.last || {};
+    const sess = safeData.session || {};
+    const bd = safeData.breakdown || {};
+    const tools = Array.isArray(safeData.topTools) && safeData.topTools.length > 0
+        ? safeData.topTools.slice(0, 6).map((t) => `${t.name}(${t.count})`).join(', ')
+        : '—';
+    const files = Array.isArray(safeData.touchedFiles) && safeData.touchedFiles.length > 0
+        ? safeData.touchedFiles.slice(0, 10).map((f) => `- \`${f.path}\` (×${f.count})`)
+        : [];
+    const prompts = Array.isArray(safeData.recentPrompts) && safeData.recentPrompts.length > 0
+        ? safeData.recentPrompts.slice(-4).map((p, idx) => `${idx + 1}. ${p}`)
+        : [];
+    const ctxLimit = safeData.contextLimit || 512000;
+    const pct = typeof safeData.contextPct === 'number' ? safeData.contextPct : Math.round(((last.contextTokens || 0) / ctxLimit) * 1000) / 10;
+
+    const lines = [
+        isRu ? `## Smart Handoff (#${String(safeData.convId || 'local').slice(0, 8)})` : `## Smart Handoff (#${String(safeData.convId || 'local').slice(0, 8)})`,
+        `- **Model:** ${safeData.model || last.model || 'Antigravity'}`,
+        `- **Context:** ${formatStatTokens(last.contextTokens || 0)} / ${formatStatTokens(ctxLimit)} (${pct}%) · KV-Cache ${last.cacheHitPct || 0}%`,
+        `- **Progress:** ${sess.turns || 0} turns · ${bd.userPrompts || 0} prompts · ${bd.compactions || 0} compactions${bd.toolErrors ? ` · ${bd.toolErrors} tool errors` : ''}`,
+        `- **Top tools:** ${tools}`
+    ];
+    if (prompts.length > 0) {
+        lines.push('', isRu ? '### Последние задачи / промпты' : '### Recent Goals / Prompts', ...prompts);
+    }
+    if (files.length > 0) {
+        lines.push('', isRu ? '### Затронутые файлы' : '### Touched Files', ...files);
+    }
+    const rawText = lines.join('\n');
+    return typeof redactSecrets === 'function' ? redactSecrets(rawText) : rawText;
+}
+
+function copySmartHandoffSummary() {
+    const data = agySessionStatsState.lastData;
+    if (!data || !data.ok) return '';
+    const isRu = typeof isRussianMode === 'function' ? isRussianMode() : false;
+    const txt = buildHandoffSummaryText(data, isRu);
+    try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(txt).catch(() => {});
+        }
+    } catch {}
+    return txt;
+}
+
+function insertSmartHandoffIntoComposer() {
+    const data = agySessionStatsState.lastData;
+    if (!data || !data.ok) return false;
+    const isRu = typeof isRussianMode === 'function' ? isRussianMode() : false;
+    const txt = buildHandoffSummaryText(data, isRu);
+    const target = findActiveChatComposer();
+    if (!target) return false;
+    if (typeof writeAgyEditableText === 'function') {
+        return writeAgyEditableText(target, txt, 'append');
+    }
+    return false;
 }
 
 function downloadTelemetryFile(filename, mime, content) {
@@ -1195,6 +1370,27 @@ function renderSessionStatsUi() {
     pill.removeAttribute('hidden');
 
     if (!pop || !agySessionStatsState.popOpen) return;
+
+    const popSig = [
+        agySessionStatsState.activeTab,
+        agySessionStatsState.expandedStepKey,
+        agySessionStatsState.pinnedConvId,
+        isRu ? 'ru' : 'en',
+        data.convId || '',
+        data.updatedAtMs || 0,
+        last.contextTokens || 0,
+        last.stepIndex || 0,
+        sess.turns || 0,
+        Math.round(ctxPct),
+        warmth.state,
+        budget.id,
+        budget.used,
+        agySessionStatsState.heatmapData && agySessionStatsState.heatmapData.summary ? agySessionStatsState.heatmapData.summary.totalTurns : 0
+    ].join('|');
+    if (agySessionStatsState.lastPopRenderSig === popSig && pop.firstChild) {
+        return;
+    }
+    agySessionStatsState.lastPopRenderSig = popSig;
 
     while (pop.firstChild) {
         if (typeof pop.removeChild === 'function') pop.removeChild(pop.firstChild);
@@ -1395,6 +1591,13 @@ function renderSessionStatsUi() {
             gaugeCard.appendChild(offRow);
         }
         gaugeCard.appendChild(gFoot);
+        const missText = formatKvMissReason(data.kvMissReason, isRu);
+        if (missText) {
+            const missBanner = document.createElement('div');
+            missBanner.className = 'agy-ck-spike-banner';
+            missBanner.textContent = `ℹ ${missText}`;
+            gaugeCard.appendChild(missBanner);
+        }
         if (pacing.maxSpike) {
             const spBanner = document.createElement('div');
             spBanner.className = 'agy-ck-spike-banner';
@@ -1472,6 +1675,46 @@ function renderSessionStatsUi() {
             pop.appendChild(toolStrip);
         }
 
+        // Session Files List (click any chip to copy full path)
+        const touchedFiles = Array.isArray(data.touchedFiles) ? data.touchedFiles.slice(0, 8) : [];
+        if (touchedFiles.length > 0) {
+            const fCard = document.createElement('div');
+            fCard.className = 'agy-ck-card';
+            const fh = document.createElement('div');
+            fh.className = 'agy-ck-row-between';
+            const fl = document.createElement('span');
+            fl.className = 'agy-ck-sec';
+            fl.textContent = isRu ? 'Файлы сессии' : 'Session Files';
+            const fr = document.createElement('span');
+            fr.className = 'agy-ck-sub';
+            fr.textContent = isRu ? 'клик — скопировать путь' : 'click to copy path';
+            fh.appendChild(fl);
+            fh.appendChild(fr);
+            const fc = document.createElement('div');
+            fc.className = 'agy-ck-chips';
+            for (let i = 0; i < touchedFiles.length; i++) {
+                const tf = touchedFiles[i];
+                const fBtn = document.createElement('button');
+                fBtn.type = 'button';
+                fBtn.className = 'agy-ck-chip';
+                fBtn.style.cursor = 'pointer';
+                fBtn.textContent = `${formatShortFilePath(tf.path)}${tf.count > 1 ? ` ×${tf.count}` : ''}`;
+                fBtn.title = tf.path;
+                fBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    try { navigator.clipboard && navigator.clipboard.writeText(tf.path).catch(() => {}); } catch {}
+                    const orig = fBtn.textContent;
+                    fBtn.textContent = '✓';
+                    setTimeout(() => { fBtn.textContent = orig; }, 900);
+                });
+                fc.appendChild(fBtn);
+            }
+            fCard.appendChild(fh);
+            fCard.appendChild(fc);
+            pop.appendChild(fCard);
+        }
+
         // Context X-Ray Composition Card
         const cacheTok = Number(bd.cacheReadTokens !== undefined ? bd.cacheReadTokens : last.cacheReadTokens) || 0;
         const freshIn = Number(bd.freshInputTokens !== undefined ? bd.freshInputTokens : last.inputTokens) || 0;
@@ -1547,7 +1790,7 @@ function renderSessionStatsUi() {
             [data.burnRateTokPerMin > 0 ? `${formatStatTokens(data.burnRateTokPerMin)}/m` : formatUsd(cost.estCostUsd), isRu ? `Темп расхода · API ~${formatUsd(cost.estCostUsd)}` : `Burn rate · API ~${formatUsd(cost.estCostUsd)}`]
         ], 2));
 
-        // Dual Mini Charts: Context Growth + Speed Trend
+        // Dual Mini SVG Sparkline Charts: Context Growth + Speed Trend
         const hasCurve = Array.isArray(data.contextCurve) && data.contextCurve.length >= 2;
         const hasTps = Array.isArray(data.recentTps) && data.recentTps.length >= 2;
         if (hasCurve || hasTps) {
@@ -1559,18 +1802,8 @@ function renderSessionStatsUi() {
                 const cLbl = document.createElement('span');
                 cLbl.className = 'agy-ck-sec';
                 cLbl.textContent = isRu ? 'Рост контекста' : 'Context growth';
-                const sp = document.createElement('div');
-                sp.className = 'agy-ck-spark';
-                const maxC = Math.max(1, ...data.contextCurve);
-                for (let i = 0; i < data.contextCurve.length; i++) {
-                    const b = document.createElement('div');
-                    b.className = 'agy-ck-spark-bar is-ctx';
-                    b.style.height = `${Math.max(10, Math.round((data.contextCurve[i] / maxC) * 100))}%`;
-                    b.title = formatStatTokens(data.contextCurve[i]);
-                    sp.appendChild(b);
-                }
                 cBox.appendChild(cLbl);
-                cBox.appendChild(sp);
+                cBox.appendChild(createSvgSparkline(data.contextCurve, '#34d399', 'rgba(52, 211, 153, 0.18)', ''));
                 chartGrid.appendChild(cBox);
             }
             if (hasTps) {
@@ -1579,24 +1812,14 @@ function renderSessionStatsUi() {
                 const sLbl = document.createElement('span');
                 sLbl.className = 'agy-ck-sec';
                 sLbl.textContent = isRu ? 'Скорость (tok/s)' : 'Speed (tok/s)';
-                const sp = document.createElement('div');
-                sp.className = 'agy-ck-spark';
-                const maxV = Math.max(1, ...data.recentTps);
-                for (let i = 0; i < data.recentTps.length; i++) {
-                    const b = document.createElement('div');
-                    b.className = 'agy-ck-spark-bar';
-                    b.style.height = `${Math.max(10, Math.round((data.recentTps[i] / maxV) * 100))}%`;
-                    b.title = `${data.recentTps[i]} tok/s`;
-                    sp.appendChild(b);
-                }
                 sBox.appendChild(sLbl);
-                sBox.appendChild(sp);
+                sBox.appendChild(createSvgSparkline(data.recentTps, 'var(--agy-accent, #8ab4f8)', 'rgba(var(--agy-accent-rgb, 138, 180, 248), 0.20)', ' t/s'));
                 chartGrid.appendChild(sBox);
             }
             pop.appendChild(chartGrid);
         }
 
-        // Quick Actions Bar (/compact + Copy handoff summary)
+        // Quick Actions Bar (/compact + Smart /handoff copy & insert)
         const acts = document.createElement('div');
         acts.className = 'agy-ck-actions';
         const leftActs = document.createElement('div');
@@ -1621,17 +1844,33 @@ function renderSessionStatsUi() {
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'agy-ck-btn';
-        copyBtn.textContent = isRu ? 'Копировать сводку' : 'Copy handoff';
+        copyBtn.textContent = isRu ? 'Копировать /handoff' : 'Copy /handoff';
+        copyBtn.title = isRu ? '0 LLM-токенов · очищено Secret Guard' : '0 LLM tokens · sanitized by Secret Guard';
         copyBtn.addEventListener('click', (ev) => {
             ev.preventDefault();
             ev.stopPropagation();
-            const txt = buildHandoffSummaryText(data, isRu);
-            try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch {}
+            copySmartHandoffSummary();
             copyBtn.textContent = isRu ? 'Скопировано ✓' : 'Copied ✓';
-            setTimeout(() => { copyBtn.textContent = isRu ? 'Копировать сводку' : 'Copy handoff'; }, 1400);
+            setTimeout(() => { copyBtn.textContent = isRu ? 'Копировать /handoff' : 'Copy /handoff'; }, 1400);
+        });
+        const insertBtn = document.createElement('button');
+        insertBtn.type = 'button';
+        insertBtn.className = 'agy-ck-btn';
+        insertBtn.textContent = isRu ? 'Вставить' : 'Insert';
+        insertBtn.title = isRu ? 'Вставить Smart /handoff в поле ввода' : 'Insert Smart /handoff into composer';
+        insertBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            closeSessionStatsPopover();
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(() => insertSmartHandoffIntoComposer());
+            } else {
+                insertSmartHandoffIntoComposer();
+            }
         });
         leftActs.appendChild(compactBtn);
         leftActs.appendChild(copyBtn);
+        leftActs.appendChild(insertBtn);
         const footId = document.createElement('span');
         footId.className = 'agy-ck-sub';
         footId.textContent = `#${String(data.convId || 'local').slice(0, 8)}`;
@@ -2003,6 +2242,7 @@ async function refreshSessionStats() {
         const res = await bridge.read(detectActiveConvUuid());
         if (res && res.ok) {
             agySessionStatsState.lastData = res;
+            agySessionStatsState.lastFetchAt = Date.now();
             renderSessionStatsUi();
             return res;
         }
@@ -2029,12 +2269,16 @@ function toggleSessionStatsPopover() {
     if (!agySessionStatsState.enabled || !agySessionStatsState.popEl) return;
     agySessionStatsState.popOpen = !agySessionStatsState.popOpen;
     if (agySessionStatsState.popOpen) {
+        agySessionStatsState.lastPopRenderSig = '';
+        syncTopbarPosition(true);
         if (agySessionStatsState.pillEl) agySessionStatsState.pillEl.setAttribute('aria-expanded', 'true');
         agySessionStatsState.popEl.hidden = false;
         agySessionStatsState.popEl.removeAttribute('hidden');
         renderSessionStatsUi();
-        refreshSessionStats();
-        if (agySessionStatsState.activeTab === 'heatmap' || agySessionStatsState.activeTab === 'models') {
+        if (!agySessionStatsState.lastData || (Date.now() - agySessionStatsState.lastFetchAt) > 3000) {
+            refreshSessionStats();
+        }
+        if ((agySessionStatsState.activeTab === 'heatmap' || agySessionStatsState.activeTab === 'models') && !agySessionStatsState.heatmapData) {
             refreshActivityHeatmap();
         }
     } else {
@@ -2045,6 +2289,15 @@ function toggleSessionStatsPopover() {
 function destroySessionStats() {
     agySessionStatsState.enabled = false;
     agySessionStatsState.popOpen = false;
+    if (typeof agyUnscheduleTask === 'function') {
+        agyUnscheduleTask('session-stats-poll');
+        agyUnscheduleTask('session-stats-tick');
+    }
+    if (agySessionStatsState.toolbarObs) {
+        try { agySessionStatsState.toolbarObs.disconnect(); } catch {}
+        agySessionStatsState.toolbarObs = null;
+    }
+    agySessionStatsState.cachedAnchor = null;
     if (agySessionStatsState.pollTimer) {
         clearInterval(agySessionStatsState.pollTimer);
         agySessionStatsState.pollTimer = 0;
@@ -2176,19 +2429,28 @@ function syncSessionStatsState(enabled) {
             }
         }, true);
         window.addEventListener('resize', () => {
-            if (agySessionStatsState.enabled) syncTopbarPosition();
+            if (agySessionStatsState.enabled) syncTopbarPosition(true);
         });
     }
 
     refreshSessionStats();
-    agySessionStatsState.pollTimer = setInterval(() => {
-        if (!agySessionStatsState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
-        refreshSessionStats();
-    }, 4500);
-    agySessionStatsState.tickTimer = setInterval(() => {
-        if (!agySessionStatsState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
-        updateTopbarKvCountdownOnly();
-    }, 1000);
+    if (typeof agyScheduleTask === 'function') {
+        agyScheduleTask('session-stats-poll', 4500, () => {
+            if (agySessionStatsState.enabled) refreshSessionStats();
+        }, { blurMultiplier: 3 });
+        agyScheduleTask('session-stats-tick', 1000, () => {
+            if (agySessionStatsState.enabled) updateTopbarKvCountdownOnly();
+        }, { blurMultiplier: 2 });
+    } else {
+        agySessionStatsState.pollTimer = setInterval(() => {
+            if (!agySessionStatsState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
+            refreshSessionStats();
+        }, 4500);
+        agySessionStatsState.tickTimer = setInterval(() => {
+            if (!agySessionStatsState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
+            updateTopbarKvCountdownOnly();
+        }, 1000);
+    }
 }
 
 function mountSessionStats() {
@@ -2212,6 +2474,8 @@ if (typeof window !== 'undefined') {
         computeContextPacing,
         computeDailyBudgetStatus,
         readOfficialContextSummary,
+        buildHandoffSummary: (d) => buildHandoffSummaryText(d || agySessionStatsState.lastData, typeof isRussianMode === 'function' ? isRussianMode() : false),
+        copyHandoff: copySmartHandoffSummary,
         insertSlashCompact: insertSlashCompactIntoComposer,
         exportCsv: () => exportTelemetryCsv(agySessionStatsState.lastData, agySessionStatsState.heatmapData),
         toggle: toggleSessionStatsPopover,

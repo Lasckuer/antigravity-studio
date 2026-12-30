@@ -292,7 +292,7 @@ async function run() {
 
     await test('build.cjs produces valid bundle under 1 MB budget', () => {
         const res = build();
-        assert.strictEqual(MODULES.length, 16, 'Expected 16 studio modules');
+        assert.strictEqual(MODULES.length, 19, 'Expected 19 studio modules');
         assert.ok(fs.existsSync(OUT_FILE), 'dist/antigravity-studio.js missing');
         bundleCode = fs.readFileSync(OUT_FILE, 'utf8');
         const sizeKb = Buffer.byteLength(bundleCode, 'utf8') / 1024;
@@ -311,13 +311,13 @@ async function run() {
         assert.ok(!/antigravity[-_]ru/.test(bundleCode), 'Legacy antigravity-ru identifier leaked into bundle');
     });
 
-    await test('Boot Fuse mounts all 14 runtime modules cleanly without failures', () => {
+    await test('Boot Fuse mounts all 17 runtime modules cleanly without failures', () => {
         const env = loadBundleInSandbox(bundleCode, 'en');
         const health = env.window.__antigravity_studio_health;
         assert.ok(health, 'Boot health object missing');
         assert.strictEqual(health.ok, true, `Boot fuse caught errors: ${JSON.stringify(health.failed)}`);
         assert.strictEqual(health.failed.length, 0);
-        assert.strictEqual(health.loaded.length, 14, `Expected 14 loaded modules, got ${health.loaded.length}`);
+        assert.strictEqual(health.loaded.length, 17, `Expected 17 loaded modules, got ${health.loaded.length}`);
         const zenCss = env.document.getElementById('antigravity-studio-zen-style').textContent;
         assert.ok(zenCss.includes('content-visibility: auto'), 'Memory saver content-visibility rule should be active by default');
     });
@@ -757,18 +757,20 @@ async function run() {
         assert.ok(pop.textContent.includes('read_file') && pop.textContent.includes('60%'), 'Expected proportional tool bars in Turns tab');
     });
 
-    await test('Visual Pack supports 16 themes (full CSS token overrides + 5 light themes), Hyperspace Warp, Specular Glass & CRT/Bloom', () => {
+    await test('Visual Pack supports 22 themes (full CSS token overrides + 5 light themes), Custom Builder, Kyoto Rain, Deep Biolume, Film Grain & CRT/Bloom', () => {
         const env = loadBundleInSandbox(bundleCode, 'en');
         const { document } = env;
         const fx = env.window.__antigravity_studio_fx;
         const st = env.window.__antigravity_studio_settings;
         const pulse = env.window.__antigravity_studio_pulse;
 
-        assert.strictEqual(fx.THEMES.length, 16, `Expected 16 themes, got ${fx.THEMES.length}`);
-        for (const tid of ['liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night', 'catppuccin-latte', 'rose-pine-dawn', 'kanagawa-lotus']) {
+        assert.strictEqual(fx.THEMES.length, 22, `Expected 22 themes, got ${fx.THEMES.length}`);
+        for (const tid of ['liquid-glass', 'vesper', 'kanagawa', 'catppuccin-mocha', 'rose-pine', 'tokyo-night', 'gruvbox-material', 'everforest', 'nord', 'dracula', 'ayu-mirage', 'poimandres', 'catppuccin-latte', 'rose-pine-dawn', 'kanagawa-lotus']) {
             assert.ok(fx.THEMES.includes(tid), `Missing theme: ${tid}`);
         }
         assert.ok(fx.WALLPAPERS.includes('hyperspace-warp'), 'Missing hyperspace-warp wallpaper');
+        assert.ok(fx.WALLPAPERS.includes('kyoto-rain'), 'Missing kyoto-rain wallpaper');
+        assert.ok(fx.WALLPAPERS.includes('deep-biolume'), 'Missing deep-biolume wallpaper');
 
         // Verify dark theme overrides native Antigravity CSS variables (--background, --color-background, --sidebar, --card, --foreground)
         st.update({ theme: 'kanagawa' });
@@ -794,6 +796,7 @@ async function run() {
         assert.ok(document.getElementById('antigravity-studio-crt-layer'), 'CRT overlay should mount in crt-retro mode');
         const styleCss = document.getElementById('antigravity-studio-visual-style').textContent;
         assert.ok(styleCss.includes('data-agy-specular="1"'), 'Specular glass CSS missing');
+        assert.ok(!/\[data-agy-specular="1"\]\s*\{\s*position:\s*relative\s*!important/.test(styleCss), 'Specular glass must never override position:fixed on floating popovers');
         assert.ok(styleCss.includes('antigravity-studio-crt-layer'), 'CRT scanlines CSS missing');
 
         // Style code round-trips new visual settings cleanly
@@ -892,6 +895,140 @@ async function run() {
         fx.applyPreset('liquid-glass');
         assert.strictEqual(st.get().ambientFx, 'aurora');
         assert.strictEqual(st.get().composerFx, 'liquid-refract');
+
+        // Custom Theme Builder + Film Grain + decodeStyleCode pre-apply preview
+        st.update({ theme: 'custom', customBg: '#101420', customSurface: '#182032', customAccent: '#22d3ee', filmGrain: true, wallpaper: 'kyoto-rain' });
+        const customCss = document.getElementById('antigravity-studio-visual-style').textContent;
+        assert.ok(customCss.includes('--background: #101420 !important'), 'Custom theme must override --background');
+        assert.ok(customCss.includes('--primary: #22d3ee !important'), 'Custom theme must override --primary');
+        assert.ok(document.getElementById('antigravity-studio-grain-layer'), 'Film Grain overlay should mount');
+        const customCode = st.encodeStyleCode();
+        const decoded = st.decodeStyleCode(customCode);
+        assert.strictEqual(decoded.ok, true);
+        assert.strictEqual(decoded.patch.theme, 'custom');
+        assert.strictEqual(decoded.patch.customAccent, '#22d3ee');
+        assert.strictEqual(decoded.patch.filmGrain, true);
+    });
+
+    await test('v2.0.0 Microkernel, Command Palette, Smart Handoff, Web Audio, Zen Focus, Custom Secret Rules & PNG Cards work cleanly', () => {
+        const env = loadBundleInSandbox(bundleCode, 'en');
+        const { document, makeEl } = env;
+        const kernel = env.window.__antigravity_studio_kernel;
+        const palette = env.window.__antigravity_studio_palette;
+        const tel = env.window.__antigravity_studio_telemetry;
+        const sound = env.window.__antigravity_studio_sound;
+        const share = env.window.__antigravity_studio_share;
+        const st = env.window.__antigravity_studio_settings;
+        const sg = env.window.__antigravity_studio_secrets;
+        const shield = env.window.__antigravity_studio_shield;
+        const wb = env.window.__antigravity_studio_workbench;
+
+        // 1. Core v2 Microkernel
+        assert.ok(kernel && typeof kernel.getStats === 'function', 'Core v2 microkernel API missing');
+        const kStats = kernel.getStats();
+        assert.ok(kStats.domSubscribers >= 3, `Expected unified DOM subscribers >= 3, got ${kStats.domSubscribers}`);
+        assert.ok(kStats.scheduledTasks >= 3, `Expected unified scheduler tasks >= 3, got ${kStats.scheduledTasks}`);
+
+        // 2. Command Palette + Live Theme Preview + Restore on Close
+        assert.ok(palette && typeof palette.open === 'function', 'Command Palette API missing');
+        palette.open('commands');
+        assert.strictEqual(palette.isOpen(), true);
+        assert.ok(palette.getItems().length >= 8, 'Command Palette should list Studio commands');
+        palette.setMode('themes');
+        assert.ok(palette.getItems().length >= 22, 'Themes mode should list all 22 themes + backdrops');
+        st.update({ uiLang: 'ru' });
+        const cpTabsRu = Array.from(document.querySelectorAll('.agy-cp-tab')).map((b) => b.textContent);
+        assert.deepStrictEqual(cpTabsRu, ['Команды', 'Темы', 'Чаты'], 'Command Palette tabs must translate dynamically to Russian');
+        st.update({ uiLang: 'en' });
+        palette.close();
+        assert.strictEqual(palette.isOpen(), false);
+
+        // 3. Zen Focus Mode & Calm Diffs (hides left rail, yields when Settings is open)
+        const leftRail = makeEl('div');
+        leftRail.getBoundingClientRect = () => ({ left: 0, right: 260, top: 0, bottom: 900, width: 260, height: 900 });
+        const settingsBtn = makeEl('button');
+        settingsBtn.textContent = 'Настройки';
+        settingsBtn.getBoundingClientRect = () => ({ left: 12, right: 140, top: 850, bottom: 884, width: 128, height: 34 });
+        leftRail.appendChild(settingsBtn);
+        document.body.appendChild(leftRail);
+
+        wb.toggleZen();
+        assert.strictEqual(document.documentElement.getAttribute('data-agy-zen'), '1', 'Zen Focus Mode must set data-agy-zen="1"');
+        assert.strictEqual(leftRail.getAttribute('data-agy-zen-sidebar'), '1', 'Zen Focus Mode must tag left sidebar column');
+        const zenPill = document.getElementById('antigravity-studio-zen-pill');
+        assert.ok(zenPill && !zenPill.hidden, 'Zen exit pill should render');
+        leftRail.remove();
+        wb.toggleZen();
+        assert.strictEqual(document.documentElement.getAttribute('data-agy-zen'), null);
+
+        // 3.5 Customizable Keyboard Shortcuts Engine
+        const scApi = env.window.__antigravity_studio_shortcuts;
+        assert.ok(scApi && typeof scApi.matches === 'function', 'Shortcuts API missing');
+        assert.strictEqual(scApi.get('commandPalette'), 'Alt+Shift+K');
+        assert.strictEqual(scApi.matches({ ctrlKey: false, altKey: true, shiftKey: true, metaKey: false, code: 'KeyK', key: 'л' }, 'commandPalette'), true, 'Default shortcut must match regardless of keyboard layout');
+        st.update({ shortcuts: { commandPalette: 'Ctrl+Shift+P' } });
+        assert.strictEqual(scApi.get('commandPalette'), 'Ctrl+Shift+P');
+        assert.strictEqual(scApi.matches({ ctrlKey: true, altKey: false, shiftKey: true, metaKey: false, code: 'KeyP', key: 'з' }, 'commandPalette'), true, 'Custom shortcut must match');
+        assert.strictEqual(scApi.matches({ ctrlKey: false, altKey: true, shiftKey: true, metaKey: false, code: 'KeyK', key: 'k' }, 'commandPalette'), false, 'Old shortcut must no longer match');
+        assert.strictEqual(scApi.capture({ ctrlKey: true, altKey: false, shiftKey: true, metaKey: false, code: 'KeyJ', key: 'j' }), 'Ctrl+Shift+J');
+        assert.deepStrictEqual(Array.from(scApi.formatParts('Alt+ArrowUp')), ['Alt', '↑']);
+
+        // 4. Custom Secret Guard + Privacy Curtain custom terms
+        st.update({ customSecretWords: 'corp.internal, secret-client-db' });
+        const customHits = sg.scan('Connect to corp.internal now');
+        assert.ok(customHits.some((h) => h.id === 'custom_rule'), 'Secret Guard must detect custom keyword');
+        assert.ok(sg.redact('Host: corp.internal').includes('[REDACTED:CUSTOM]'), 'Secret Guard must redact custom keyword');
+        const privSpans = shield.findPrivacySpans('DB is secret-client-db here');
+        assert.ok(privSpans.some((s) => s.id === 'custom_rule'), 'Privacy Curtain must match custom keyword');
+
+        // 5. Cockpit 2.0 Smart /handoff (with Secret Guard redaction), KV miss reason & Session Files
+        const handoffData = {
+            ok: true,
+            convId: 'abcdef12-1234-1234-1234-123456789abc',
+            model: 'gemini-pro',
+            contextLimit: 512000,
+            contextPct: 44,
+            kvMissReason: 'idle-ttl',
+            lastTurnTsMs: Date.now() - 10000,
+            last: { contextTokens: 225000, inputTokens: 12000, cacheReadTokens: 213000, outputTokens: 900, cacheHitPct: 42, tokPerSec: 72 },
+            session: { turns: 8, toolCalls: 14, avgCacheHitPct: 81, avgTokPerSec: 68 },
+            breakdown: { userPrompts: 3, compactions: 0, toolErrors: 0 },
+            recentPrompts: ['Fix corp.internal auth middleware'],
+            touchedFiles: [{ path: 'src/auth.js', count: 4 }, { path: 'src/core.js', count: 2 }],
+            topTools: [{ name: 'read_file', count: 8 }],
+            recentTps: [52, 60, 68, 72],
+            contextCurve: [90000, 140000, 190000, 225000],
+            turns: []
+        };
+        const handoffMd = tel.buildHandoffSummary(handoffData);
+        assert.ok(handoffMd.includes('src/auth.js'), 'Smart Handoff must include touched files');
+        assert.ok(handoffMd.includes('[REDACTED:CUSTOM]'), 'Smart Handoff must sanitize secrets via Secret Guard');
+        assert.ok(!handoffMd.includes('corp.internal'), 'Smart Handoff leaked custom secret');
+        tel.setData(handoffData);
+        tel.toggle();
+        const statsPop = document.getElementById('antigravity-studio-stats-pop');
+        assert.ok(statsPop.textContent.includes('Session Files'), 'Cockpit 2.0 must show Session Files section');
+        assert.ok(statsPop.textContent.includes('KV-cache expired'), 'Cockpit 2.0 must show KV miss reason');
+
+        // 6. Offline Web Audio Chimes state
+        assert.ok(sound && sound.PRESETS.includes('glass') && sound.PRESETS.includes('zen') && sound.PRESETS.includes('radar'));
+        st.update({ completionSound: 'glass', soundSmartOnly: true });
+        assert.strictEqual(sound.getState().preset, 'glass');
+
+        // 7. Quick Chips dynamic template variables ({{date}}, {{time}}, {{chat}})
+        const chips = env.window.__antigravity_studio_chips;
+        const card = makeEl('div');
+        const ta = makeEl('textarea');
+        card.appendChild(ta);
+        document.body.appendChild(card);
+        chips.insert('Log {{date}} {{time}}', ta);
+        assert.ok(/Log \d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(ta.value), `Expected template expansion, got: ${ta.value}`);
+
+        // 8. Offline Shareable PNG Card modal
+        assert.ok(share && typeof share.open === 'function', 'Share Card API missing');
+        assert.strictEqual(share.open('const ok = true;\nconsole.log(ok);', 'javascript'), true);
+        assert.ok(document.getElementById('antigravity-studio-share-canvas'), 'Share Card canvas missing');
+        share.close();
     });
 
     await test('Secret Guard detects leaked tokens and masks them safely', () => {
@@ -970,9 +1107,11 @@ async function run() {
 
             assert.ok(patchedPreload.includes('// BEGIN ANTIGRAVITY STUDIO'));
             assert.ok(patchedPreload.includes('__antigravity_studio_storage'));
+            assert.ok(patchedPreload.includes('antigravity_studio_queue_v1'));
             assert.ok(patchedPreload.includes('__antigravity_studio_memory'));
             assert.ok(patchedUtils.includes('// BEGIN ANTIGRAVITY STUDIO SUBFRAME PATCH'));
             assert.ok(patchedIpc.includes('antigravity-studio:session-stats'));
+            assert.ok(patchedIpc.includes('antigravity-studio:search-transcripts'));
             assert.strictEqual(untouchedMenu, 'const label = "New Window";\n', 'Native menu.js must remain 100% untouched');
 
             // Verify IPC block syntax compiles cleanly

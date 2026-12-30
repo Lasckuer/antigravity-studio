@@ -631,6 +631,9 @@ function syncBookmarkUi() {
 function destroyChatTools() {
     agyChatToolsState.enabled = false;
     agyChatToolsState.drawerOpen = false;
+    if (typeof agyUnscheduleTask === 'function') {
+        agyUnscheduleTask('chat-tools');
+    }
     if (agyChatToolsState.scanTimer) {
         clearInterval(agyChatToolsState.scanTimer);
         agyChatToolsState.scanTimer = 0;
@@ -714,18 +717,22 @@ function syncChatToolsState(enabled) {
                 closeBookmarkDrawer();
                 return;
             }
-            if (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey) {
-                const code = ev.code || '';
-                const key = String(ev.key || '').toLowerCase();
-                if (agyChatToolsState.enabled && (code === 'KeyB' || key === 'b')) {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    toggleBookmarkDrawer();
-                } else if (code === 'KeyM' || key === 'm') {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    downloadChatMarkdown();
-                }
+            const matchBm = typeof matchesStudioShortcut === 'function'
+                ? matchesStudioShortcut(ev, 'bookmarks')
+                : (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.code === 'KeyB' || String(ev.key || '').toLowerCase() === 'b'));
+            if (agyChatToolsState.enabled && matchBm) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                toggleBookmarkDrawer();
+                return;
+            }
+            const matchMd = typeof matchesStudioShortcut === 'function'
+                ? matchesStudioShortcut(ev, 'exportMarkdown')
+                : (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.code === 'KeyM' || String(ev.key || '').toLowerCase() === 'm'));
+            if (matchMd) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                downloadChatMarkdown();
             }
         }, true);
 
@@ -738,10 +745,16 @@ function syncChatToolsState(enabled) {
     }
 
     syncBookmarkUi();
-    agyChatToolsState.scanTimer = setInterval(() => {
-        if (!agyChatToolsState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
-        syncBookmarkUi();
-    }, 1800);
+    if (typeof agyScheduleTask === 'function') {
+        agyScheduleTask('chat-tools', 1800, () => {
+            if (agyChatToolsState.enabled) syncBookmarkUi();
+        }, { blurMultiplier: 3 });
+    } else {
+        agyChatToolsState.scanTimer = setInterval(() => {
+            if (!agyChatToolsState.enabled || (typeof document !== 'undefined' && document.hidden)) return;
+            syncBookmarkUi();
+        }, 1800);
+    }
 }
 
 function mountChatTools() {

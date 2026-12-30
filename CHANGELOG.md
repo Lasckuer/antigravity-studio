@@ -2,6 +2,41 @@
 
 All notable changes to **Antigravity Studio** will be documented in this file.
 
+## [2.0.0] - 2026-12-31
+
+### Added
+- **Core v2 — Zero-Lag Microkernel (`src/core.js`):**
+  - Unified `5–6` independent `document.body` `MutationObserver` instances into a single dynamically-configured DOM Event Bus with `rAF` batching (and zero-latency direct passthrough for AI live streaming).
+  - Unified background intervals into a single focus & visibility-aware scheduler (`agyScheduleTask`), slowing down background polling on `window.blur` and pausing completely when minimized.
+  - Added automatic Canvas2D pause on window blur & battery saver (`pauseFxOnBlur`, enabled by default in **Settings → General**) for `0%` background GPU usage.
+- **Native Command Palette & Global Local Chat Search (`Alt+Shift+K`, `src/command-palette.js`):**
+  - 3 modes (`Tab`): **Commands** (instant Studio actions), **Themes** (live theme & backdrop preview on hover/arrow navigation with clean rollback on `Esc`), and **Chats** (offline full-text search across all local `transcript.jsonl` sessions via allowlisted read-only IPC `antigravity-studio:search-transcripts`, `0 CDP`).
+  - Native Antigravity-matched modal styling with rounded pill search input, pill keycap badges, and dynamic EN/RU tab/footer localization.
+- **Cockpit 2.0 & Zero-Token Smart `/handoff` (`src/session-stats.js`, `patcher.cjs`):**
+  - Replaced `div` bars with smooth **SVG Sparklines** (polyline + area fill) for Context Growth and `tok/s` speed.
+  - Added **KV-Cache Miss Reason** diagnostics (`>5m idle TTL`, `model switch`, `after compaction`, `prompt prefix change`).
+  - Added **Session Files** chips listing touched files with 1-click path copy.
+  - Upgraded **Smart `/handoff`** (0 LLM tokens): generates a structured Markdown summary (model, context fill, recent user goals, touched files, top tools), automatically sanitized through **Secret Guard**, with 1-click **Copy** and **Insert** buttons.
+- **Offline Web Audio Chimes (`src/sound-fx.js`):**
+  - Synthesized `Glass`, `Zen`, and `Radar` completion & approval-attention chimes using Web Audio API (`0` audio files, `0` network), with a smart filter (`soundSmartOnly`: plays only on runs `>15s`, unfocused window, or `attention` prompts) and **Test** button in **Settings → Notifications**.
+- **22 Theme Preset Bundles + Custom Theme Builder + 2 Calm Backdrops + Film Grain (`src/visual-fx.js`):**
+  - Expanded from 16 to **22 curated themes** (+6 cult dark themes: **Gruvbox Material**, **Everforest**, **Nord**, **Dracula**, **Ayu Mirage**, **Poimandres**).
+  - Added a 3-picker **Custom Theme Builder** (`Bg` / `Cards` / `Accent` + Light/Dark toggle) in **Appearance → Advanced settings**, plus pre-apply decode preview for `AGY-STYLE:...` codes.
+  - Added 2 calm, cursor-free Canvas2D backdrops (**Kyoto Rain** and **Deep Biolume**) and a `0%` CPU static SVG **Film Grain** overlay to eliminate gradient banding.
+- **Zen Focus Mode (`Alt+Shift+Z`) & Calm Inline Diffs (`src/zen-ui.js`):**
+  - Hides the left sidebar and floating bars cleanly with automatic top breadcrumb header clearance (`--agy-zen-header-pad`), auto-yields when Settings is open, and places the exit pill cleanly at bottom-right.
+  - Added softer pastel **Calm Inline Diffs** styling in chat responses.
+- **Offline Shareable PNG Cards (`src/share-card.js`):**
+  - Local `ray.so`-style Retina (`2x`) Canvas2D exporter for code blocks (`PNG` button on code blocks or via Command Palette) with 3 backdrop styles (`Theme`, `Aurora`, `Noir`), toggleable watermark, **Copy PNG**, and **Download PNG**.
+- **Customizable Keyboard Shortcuts (`Settings → Keyboard shortcuts`):**
+  - Layout-independent shortcut engine (`ev.code`) with native Antigravity-style clickable pill buttons (`Alt + Shift + K`), live key recording, per-shortcut reset/clear trash icons, and Reset All.
+- **Snippets Template Variables & Custom Secret Guard Rules:**
+  - Added `{{clipboard}}`, `{{date}}`, `{{time}}`, and `{{chat}}` variables in snippets/chips (`src/quick-chips.js`), added `antigravity_studio_queue_v1` to `app_storage.json` allowlist, and added custom keywords/domains (`customSecretWords`) in **Settings → Permissions** honored by both **Secret Guard** and **Smart Privacy Curtain**.
+
+### Fixed
+- **Cockpit Popover Flicker & Alignment:** removed `position: relative !important` from generic `[data-agy-specular="1"]` (scoping it strictly to `.agy-card`/`.agy-ns-card`) so fixed popovers never jump/blink on hover; improved right-side titlebar button scanning and eliminated redundant DOM rebuilds on open.
+- **Auto-Adaptive Russian Language Detection:** improved `detectAntigravityNativeLang()` to reliably detect Cyrillic UI chrome even when Settings is closed and `<html lang="en">` is set.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

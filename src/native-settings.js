@@ -495,6 +495,73 @@ function ensureNativeSettingsStyle() {
     font-size: 12px;
     line-height: 1.3;
 }
+.agy-ns-sc-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.agy-ns-sc-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 3px 12px;
+    border-radius: 9999px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.15));
+    background: transparent;
+    color: var(--foreground, #e8eaed);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+}
+.agy-ns-sc-pill:hover {
+    background: var(--secondary, rgba(255, 255, 255, 0.08));
+    border-color: rgba(255, 255, 255, 0.26);
+}
+.agy-ns-sc-pill[data-empty="1"] {
+    color: var(--muted-foreground, #8e9196);
+    font-family: inherit;
+    font-weight: 400;
+    border-style: dashed;
+}
+.agy-ns-sc-pill[data-recording="1"] {
+    background: rgba(var(--agy-accent-rgb, 138, 180, 248), 0.14);
+    border-color: var(--agy-accent, #8ab4f8);
+    color: var(--agy-accent, #8ab4f8);
+    font-family: inherit;
+}
+.agy-ns-sc-plus {
+    opacity: 0.48;
+    font-size: 11px;
+    padding: 0 1px;
+}
+.agy-ns-sc-icon-btn {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground, #8e9196);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.agy-ns-sc-icon-btn:hover {
+    background: var(--secondary, rgba(255, 255, 255, 0.09));
+    color: var(--foreground, #f8fafc);
+}
+.agy-ns-sc-icon-btn.is-del:hover {
+    color: #f87171;
+}
 .agy-ns-swatches {
     display: inline-flex;
     align-items: center;
@@ -1074,11 +1141,46 @@ function buildGeneralTabSections(cfg, isRu) {
         'agy-ns-sec-chat',
         isRu ? 'Чат и продуктивность' : 'Chat & Productivity'
     );
+    const openPaletteBtn = document.createElement('button');
+    openPaletteBtn.type = 'button';
+    openPaletteBtn.className = 'agy-ns-btn';
+    openPaletteBtn.textContent = isRu ? 'Открыть (Alt+Shift+K)' : 'Open (Alt+Shift+K)';
+    openPaletteBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof openCommandPalette === 'function') openCommandPalette('commands');
+    });
+    chatSec.card.appendChild(makeNativeRow(
+        isRu ? 'Палитра команд и глобальный поиск' : 'Command Palette & Global Chat Search',
+        isRu ? 'Быстрый запуск действий, живой превью тем и поиск по всем локальным чатам (0 CDP)' : 'Quick actions, live theme preview, and offline search across all local chats (0 CDP)',
+        openPaletteBtn
+    ));
+    chatSec.card.appendChild(makeNativeRow(
+        isRu ? 'Режим фокуса (Zen Mode · Alt+Shift+Z)' : 'Zen Focus Mode (Alt+Shift+Z)',
+        isRu ? 'Скрывает сайдбар и лишние панели, оставляя только чистый диалог' : 'Hide sidebar and floating bars for distraction-free focus',
+        makeNativeSwitch(Boolean(cfg.zenFocus), 'Zen focus mode', () => {
+            updateAgySettings({ zenFocus: !getAgySettings().zenFocus }, true);
+        })
+    ));
     chatSec.card.appendChild(makeNativeRow(
         isRu ? 'Экономия ОЗУ' : 'Memory saver',
         isRu ? 'Отложенная отрисовка старых сообщений и автоочистка кэша при сворачивании окна' : 'Off-screen message content-visibility and automatic renderer cache flush when minimized',
         makeNativeSwitch(cfg.memorySaver !== false, 'Memory saver', () => {
             updateAgySettings({ memorySaver: getAgySettings().memorySaver === false }, true);
+        })
+    ));
+    chatSec.card.appendChild(makeNativeRow(
+        isRu ? 'Пауза анимаций без фокуса' : 'Pause animations when unfocused',
+        isRu ? 'Ставит живые фоны и частицы на паузу при переключении на другое окно (0% GPU в фоне)' : 'Pause live backdrops and particles when window loses focus (0% background GPU)',
+        makeNativeSwitch(cfg.pauseFxOnBlur !== false, 'Pause FX on blur', () => {
+            updateAgySettings({ pauseFxOnBlur: getAgySettings().pauseFxOnBlur === false }, true);
+        })
+    ));
+    chatSec.card.appendChild(makeNativeRow(
+        isRu ? 'Спокойная подсветка diff' : 'Calm inline diffs',
+        isRu ? 'Мягкие пастельные тона добавленных и удалённых строк в ответах агента' : 'Softer pastel highlights for added/removed diff lines in chat',
+        makeNativeSwitch(cfg.calmDiffs !== false, 'Calm inline diffs', () => {
+            updateAgySettings({ calmDiffs: getAgySettings().calmDiffs === false }, true);
         })
     ));
     chatSec.card.appendChild(makeNativeRow(
@@ -1597,16 +1699,81 @@ function buildAppearanceAdvancedSections(cfg, isRu) {
             (val) => updateAgySettings({ crtBloom: val }, true)
         )
     ));
+    advOptSec.card.appendChild(makeNativeRow(
+        isRu ? 'Плёночное зерно (Film Grain · 0% CPU)' : 'Film Grain overlay (0% CPU)',
+        isRu ? 'Тончайшая статичная SVG-текстура: убирает полосы бандинга градиентов на тёмных темах' : 'Subtle static SVG noise layer that eliminates gradient banding on dark themes',
+        makeNativeSwitch(Boolean(cfg.filmGrain), 'Film grain', () => {
+            updateAgySettings({ filmGrain: !getAgySettings().filmGrain }, true);
+        })
+    ));
     sections.push(advOptSec.sec);
 
-    // 2. Style Code & Custom CSS
+    // 1.5 Custom Theme Builder (3 pickers -> live custom theme + AGY-STYLE export)
+    const builderSec = makeNativeCardSection(
+        'agy-ns-sec-theme-builder',
+        isRu ? 'Конструктор своей темы' : 'Custom Theme Builder'
+    );
+    const pickWrap = document.createElement('div');
+    pickWrap.className = 'agy-ns-right';
+    const makeColorPicker = (labelTxt, val, onPick) => {
+        const lbl = document.createElement('label');
+        lbl.style.display = 'inline-flex';
+        lbl.style.alignItems = 'center';
+        lbl.style.gap = '5px';
+        lbl.style.fontSize = '12px';
+        lbl.style.cursor = 'pointer';
+        const inp = document.createElement('input');
+        inp.type = 'color';
+        inp.value = val;
+        inp.style.width = '24px';
+        inp.style.height = '24px';
+        inp.style.border = 'none';
+        inp.style.background = 'transparent';
+        inp.style.cursor = 'pointer';
+        inp.addEventListener('change', () => onPick(inp.value));
+        const sp = document.createElement('span');
+        sp.textContent = labelTxt;
+        lbl.appendChild(inp);
+        lbl.appendChild(sp);
+        return lbl;
+    };
+    pickWrap.appendChild(makeColorPicker(isRu ? 'Фон' : 'Bg', cfg.customBg || '#12151f', (v) => updateAgySettings({ theme: 'custom', customBg: v }, true)));
+    pickWrap.appendChild(makeColorPicker(isRu ? 'Карточки' : 'Cards', cfg.customSurface || '#1a1f2e', (v) => updateAgySettings({ theme: 'custom', customSurface: v }, true)));
+    pickWrap.appendChild(makeColorPicker(isRu ? 'Акцент' : 'Accent', cfg.customAccent || '#38bdf8', (v) => updateAgySettings({ theme: 'custom', customAccent: v }, true)));
+    const applyCustomBtn = document.createElement('button');
+    applyCustomBtn.type = 'button';
+    applyCustomBtn.className = 'agy-ns-btn';
+    applyCustomBtn.textContent = cfg.theme === 'custom'
+        ? (isRu ? 'Активна ✓' : 'Active ✓')
+        : (isRu ? 'Включить' : 'Activate');
+    applyCustomBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        updateAgySettings({ theme: 'custom' }, true);
+    });
+    pickWrap.appendChild(applyCustomBtn);
+    builderSec.card.appendChild(makeNativeRow(
+        isRu ? '3 цвета → своя тема' : '3 colors → custom theme',
+        isRu ? 'Мгновенная палитра с автоматическим контрастом и экспортом в AGY-STYLE' : 'Instant custom palette with auto-contrast and AGY-STYLE export',
+        pickWrap
+    ));
+    builderSec.card.appendChild(makeNativeRow(
+        isRu ? 'Светлая основа своей темы' : 'Light base for custom theme',
+        null,
+        makeNativeSwitch(Boolean(cfg.customIsLight), 'Custom light mode', () => {
+            updateAgySettings({ theme: 'custom', customIsLight: !getAgySettings().customIsLight }, true);
+        })
+    ));
+    sections.push(builderSec.sec);
+
+    // 2. Style Code & Custom CSS (with pre-apply decode preview)
     const styleSec = makeNativeCardSection(
         'agy-ns-sec-stylecss',
         isRu ? 'Код стиля и свой CSS' : 'Style Code & Custom CSS'
     );
     const codeRow = makeNativeRow(
         isRu ? 'Код стиля (AGY-STYLE)' : 'Shareable style code',
-        isRu ? 'Поделитесь или примените оформление одной строкой' : 'Share or import your visual setup as a single string',
+        isRu ? 'Поделитесь или примените оформление одной строкой (с предпросмотром до применения)' : 'Share or import your visual setup as a single string (with pre-apply preview)',
         null,
         'agy-ns-row-col'
     );
@@ -1614,6 +1781,33 @@ function buildAppearanceAdvancedSections(cfg, isRu) {
     codeInput.type = 'text';
     codeInput.className = 'agy-ns-input';
     codeInput.placeholder = 'AGY-STYLE:...';
+    const previewBox = document.createElement('div');
+    previewBox.id = 'agy-ns-style-preview';
+    previewBox.className = 'agy-ns-desc';
+    previewBox.hidden = true;
+    const updateCodePreview = () => {
+        const val = String(codeInput.value || '').trim();
+        if (!val || typeof decodeStyleCode !== 'function') {
+            previewBox.hidden = true;
+            previewBox.textContent = '';
+            return;
+        }
+        const dec = decodeStyleCode(val);
+        previewBox.hidden = false;
+        if (!dec.ok) {
+            previewBox.textContent = `⚠ ${dec.error}`;
+            return;
+        }
+        const p = dec.patch || {};
+        const parts = [
+            `${isRu ? 'Тема' : 'Theme'}: ${p.theme || 'default'}`,
+            p.wallpaper && p.wallpaper !== 'none' ? `${isRu ? 'Фон' : 'Backdrop'}: ${p.wallpaper}` : '',
+            p.ambientFx && p.ambientFx !== 'none' ? `FX: ${p.ambientFx}` : '',
+            dec.hasCustomCss ? '+ Custom CSS' : ''
+        ].filter(Boolean);
+        previewBox.textContent = `✓ ${parts.join(' · ')}`;
+    };
+    codeInput.addEventListener('input', updateCodePreview);
     const styleActs = document.createElement('div');
     styleActs.className = 'agy-ns-right';
     const copyStyleBtn = document.createElement('button');
@@ -1626,6 +1820,7 @@ function buildAppearanceAdvancedSections(cfg, isRu) {
         if (typeof encodeStyleCode === 'function') {
             const code = encodeStyleCode();
             codeInput.value = code;
+            updateCodePreview();
             try { navigator.clipboard && navigator.clipboard.writeText(code).catch(() => {}); } catch {}
             copyStyleBtn.textContent = isRu ? 'Скопировано ✓' : 'Copied ✓';
             setTimeout(() => { copyStyleBtn.textContent = isRu ? 'Скопировать стиль' : 'Copy style'; }, 1400);
@@ -1647,6 +1842,7 @@ function buildAppearanceAdvancedSections(cfg, isRu) {
     styleActs.appendChild(copyStyleBtn);
     styleActs.appendChild(applyStyleBtn);
     codeRow.appendChild(codeInput);
+    codeRow.appendChild(previewBox);
     codeRow.appendChild(styleActs);
     styleSec.card.appendChild(codeRow);
 
@@ -1721,26 +1917,202 @@ function buildVoiceTabSections(cfg, isRu) {
 }
 
 // =========================================================================
-// TAB 4: KEYBOARD SHORTCUTS (Горячие клавиши) — Built-in suite shortcuts
+// TAB 4: KEYBOARD SHORTCUTS (Горячие клавиши) — Native Antigravity-style editable pills
 // =========================================================================
-function buildShortcutsTabSections(_cfg, isRu) {
+let agyActiveShortcutRecorderCleanup = null;
+
+function stopActiveShortcutRecorder() {
+    if (typeof agyActiveShortcutRecorderCleanup === 'function') {
+        const fn = agyActiveShortcutRecorderCleanup;
+        agyActiveShortcutRecorderCleanup = null;
+        try { fn(); } catch {}
+    }
+    if (typeof setStudioShortcutRecording === 'function') {
+        setStudioShortcutRecording(false);
+    }
+}
+
+function renderShortcutPillContent(pillBtn, comboStr, isRu, isRecording) {
+    if (typeof clearAgyNodeChildren === 'function') clearAgyNodeChildren(pillBtn);
+    else while (pillBtn.firstChild) pillBtn.removeChild(pillBtn.firstChild);
+
+    if (isRecording) {
+        pillBtn.setAttribute('data-recording', '1');
+        pillBtn.removeAttribute('data-empty');
+        pillBtn.textContent = isRu ? 'Нажмите клавиши…' : 'Press keys…';
+        return;
+    }
+    pillBtn.removeAttribute('data-recording');
+    const parts = typeof formatShortcutParts === 'function' ? formatShortcutParts(comboStr) : (comboStr ? comboStr.split('+') : []);
+    if (parts.length === 0) {
+        pillBtn.setAttribute('data-empty', '1');
+        pillBtn.textContent = isRu ? 'Назначить' : 'Set shortcut';
+        return;
+    }
+    pillBtn.removeAttribute('data-empty');
+    for (let i = 0; i < parts.length; i++) {
+        if (i > 0) {
+            const plus = document.createElement('span');
+            plus.className = 'agy-ns-sc-plus';
+            plus.textContent = '+';
+            pillBtn.appendChild(plus);
+        }
+        const keySpan = document.createElement('span');
+        keySpan.textContent = parts[i];
+        pillBtn.appendChild(keySpan);
+    }
+}
+
+function buildShortcutsTabSections(cfg, isRu) {
+    stopActiveShortcutRecorder();
     const scSec = makeNativeCardSection(
         'agy-ns-sec-shortcuts',
         isRu ? 'Горячие клавиши Antigravity Studio' : 'Antigravity Studio Shortcuts'
     );
     const items = [
-        [isRu ? 'Шторка приватности (размытие секретов)' : 'Toggle Smart Privacy Curtain', 'Alt+Shift+H'],
-        [isRu ? 'Сниппеты промптов и черновик' : 'Open Prompt Snippets & Scratchpad', 'Alt+Shift+Q'],
-        [isRu ? 'Закладки сообщений чата' : 'Open Chat Bookmarks', 'Alt+Shift+B'],
-        [isRu ? 'Экспорт диалога в Markdown (.md)' : 'Export conversation to Markdown (.md)', 'Alt+Shift+M'],
-        [isRu ? 'Переход к предыдущему / следующему промпту' : 'Jump to previous / next prompt', 'Alt+↑ / Alt+↓']
+        ['commandPalette', isRu ? 'Палитра команд и поиск по всем чатам' : 'Command Palette & Global Chat Search'],
+        ['zenFocus', isRu ? 'Режим фокуса (Zen Mode)' : 'Toggle Zen Focus Mode'],
+        ['privacyCurtain', isRu ? 'Шторка приватности (размытие секретов)' : 'Toggle Smart Privacy Curtain'],
+        ['quickChips', isRu ? 'Сниппеты промптов, черновик и очередь' : 'Prompt Snippets, Scratchpad & Queue'],
+        ['bookmarks', isRu ? 'Закладки сообщений чата' : 'Open Chat Bookmarks'],
+        ['exportMarkdown', isRu ? 'Экспорт диалога в Markdown (.md)' : 'Export conversation to Markdown (.md)'],
+        ['prevTurn', isRu ? 'Переход к предыдущему промпту' : 'Jump to previous prompt'],
+        ['nextTurn', isRu ? 'Переход к следующему промпту' : 'Jump to next prompt']
     ];
+
+    const scMap = (cfg && cfg.shortcuts) || (typeof AGY_DEFAULT_SHORTCUTS !== 'undefined' ? AGY_DEFAULT_SHORTCUTS : {});
+    const defMap = typeof AGY_DEFAULT_SHORTCUTS !== 'undefined' ? AGY_DEFAULT_SHORTCUTS : {};
+
     for (let i = 0; i < items.length; i++) {
-        const kbd = document.createElement('kbd');
-        kbd.className = 'agy-ns-kbd';
-        kbd.textContent = items[i][1];
-        scSec.card.appendChild(makeNativeRow(items[i][0], null, kbd));
+        const [actionId, label] = items[i];
+        const curCombo = Object.prototype.hasOwnProperty.call(scMap, actionId) ? String(scMap[actionId] || '') : String(defMap[actionId] || '');
+        const defCombo = String(defMap[actionId] || '');
+        const isCustom = curCombo !== defCombo;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'agy-ns-sc-wrap';
+
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.id = `agy-ns-sc-${actionId}`;
+        pill.className = 'agy-ns-sc-pill';
+        pill.title = isRu ? 'Нажмите, чтобы задать новое сочетание клавиш (Esc — отмена)' : 'Click to record a new shortcut (Esc to cancel)';
+        renderShortcutPillContent(pill, curCombo, isRu, false);
+
+        pill.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const wasRecording = pill.getAttribute('data-recording') === '1';
+            stopActiveShortcutRecorder();
+            if (wasRecording) return;
+
+            if (typeof setStudioShortcutRecording === 'function') setStudioShortcutRecording(true);
+            renderShortcutPillContent(pill, curCombo, isRu, true);
+
+            const onKeyDown = (kev) => {
+                if (!kev) return;
+                kev.preventDefault();
+                kev.stopPropagation();
+                if (kev.key === 'Escape') {
+                    stopActiveShortcutRecorder();
+                    return;
+                }
+                if ((kev.key === 'Backspace' || kev.key === 'Delete') && !kev.ctrlKey && !kev.altKey && !kev.metaKey) {
+                    stopActiveShortcutRecorder();
+                    const patch = {};
+                    patch[actionId] = '';
+                    updateAgySettings({ shortcuts: patch }, true);
+                    return;
+                }
+                const captured = typeof captureShortcutFromEvent === 'function' ? captureShortcutFromEvent(kev) : null;
+                if (!captured) return;
+                stopActiveShortcutRecorder();
+                const patch = {};
+                patch[actionId] = captured;
+                updateAgySettings({ shortcuts: patch }, true);
+            };
+            const onDocClick = (cev) => {
+                if (cev && cev.target && (cev.target === pill || (pill.contains && pill.contains(cev.target)))) return;
+                stopActiveShortcutRecorder();
+            };
+
+            if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                window.addEventListener('keydown', onKeyDown, true);
+            }
+            if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                document.addEventListener('click', onDocClick, true);
+            }
+            agyActiveShortcutRecorderCleanup = () => {
+                if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+                    window.removeEventListener('keydown', onKeyDown, true);
+                }
+                if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                    document.removeEventListener('click', onDocClick, true);
+                }
+                renderShortcutPillContent(pill, curCombo, isRu, false);
+            };
+        });
+        wrap.appendChild(pill);
+
+        if (isCustom) {
+            const rstBtn = document.createElement('button');
+            rstBtn.type = 'button';
+            rstBtn.className = 'agy-ns-sc-icon-btn';
+            rstBtn.title = isRu ? `Сбросить к ${defCombo}` : `Reset to ${defCombo}`;
+            rstBtn.appendChild(createSvgIcon('0 0 16 16', 'M3.5 8a4.5 4.5 0 1 0 1.2-3.1L3 6.5M3 3.5v3h3', 13, true));
+            rstBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                stopActiveShortcutRecorder();
+                const patch = {};
+                patch[actionId] = defCombo;
+                updateAgySettings({ shortcuts: patch }, true);
+            });
+            wrap.appendChild(rstBtn);
+        }
+
+        if (curCombo) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'agy-ns-sc-icon-btn is-del';
+            delBtn.title = isRu ? 'Убрать сочетание' : 'Clear shortcut';
+            delBtn.appendChild(createSvgIcon('0 0 16 16', 'M3.5 4.5h9M6 4.5V3.3c0-.4.3-.8.8-.8h2.4c.5 0 .8.4.8.8v1.2M5 4.5l.6 8.2c0 .4.4.8.8.8h3.2c.4 0 .8-.4.8-.8l.6-8.2M7 7v4M9 7v4', 14, true));
+            delBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                stopActiveShortcutRecorder();
+                const patch = {};
+                patch[actionId] = '';
+                updateAgySettings({ shortcuts: patch }, true);
+            });
+            wrap.appendChild(delBtn);
+        }
+
+        scSec.card.appendChild(makeNativeRow(label, null, wrap));
     }
+
+    const anyModified = items.some(([id]) => {
+        const cur = Object.prototype.hasOwnProperty.call(scMap, id) ? String(scMap[id] || '') : String(defMap[id] || '');
+        return cur !== String(defMap[id] || '');
+    });
+    if (anyModified) {
+        const rstAllBtn = document.createElement('button');
+        rstAllBtn.type = 'button';
+        rstAllBtn.className = 'agy-ns-btn';
+        rstAllBtn.textContent = isRu ? 'Сбросить все' : 'Reset all';
+        rstAllBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            stopActiveShortcutRecorder();
+            updateAgySettings({ shortcuts: Object.assign({}, defMap) }, true);
+        });
+        scSec.card.appendChild(makeNativeRow(
+            isRu ? 'Сбросить сочетания Antigravity Studio' : 'Reset Antigravity Studio shortcuts',
+            isRu ? 'Вернуть стандартные горячие клавиши для всех действий' : 'Restore default keybindings for all Studio actions',
+            rstAllBtn
+        ));
+    }
+
     return [scSec.sec];
 }
 
@@ -1759,6 +2131,47 @@ function buildNotificationsTabSections(cfg, isRu) {
             updateAgySettings({ sidebarBeam: getAgySettings().sidebarBeam === false }, true);
         })
     ));
+    const soundList = typeof AGY_SOUND_PRESETS !== 'undefined'
+        ? AGY_SOUND_PRESETS
+        : [{ id: 'off', labelRu: 'Выкл', labelEn: 'Off' }];
+    const soundWrap = document.createElement('div');
+    soundWrap.className = 'agy-ns-right';
+    soundWrap.appendChild(makeNativeDropdown(
+        'agy-ns-sound-select',
+        soundList.map((s) => ({ value: s.id, label: isRu ? s.labelRu : s.labelEn })),
+        cfg.completionSound || 'off',
+        'Completion chime',
+        (val) => {
+            updateAgySettings({ completionSound: val }, true);
+            if (val !== 'off' && typeof playStudioChime === 'function') playStudioChime(val, 'done');
+        }
+    ));
+    if ((cfg.completionSound || 'off') !== 'off') {
+        const testSoundBtn = document.createElement('button');
+        testSoundBtn.type = 'button';
+        testSoundBtn.className = 'agy-ns-btn';
+        testSoundBtn.textContent = isRu ? 'Тест' : 'Test';
+        testSoundBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof playStudioChime === 'function') playStudioChime(cfg.completionSound, 'done');
+        });
+        soundWrap.appendChild(testSoundBtn);
+    }
+    notifSec.card.appendChild(makeNativeRow(
+        isRu ? 'Звук завершения ответа (Web Audio)' : 'Offline completion chime (Web Audio)',
+        isRu ? 'Мягкий синтезированный сигнал при завершении или запросе подтверждения (0 аудиофайлов)' : 'Subtle synthesized chime on task completion or approval prompt (0 audio files)',
+        soundWrap
+    ));
+    if ((cfg.completionSound || 'off') !== 'off') {
+        notifSec.card.appendChild(makeNativeRow(
+            isRu ? 'Умный фильтр звука (>15с или в фоне)' : 'Smart chime filter (>15s or unfocused)',
+            isRu ? 'Не беспокоить при быстрых ответах в активном окне' : 'Stay quiet on short answers while the window is focused',
+            makeNativeSwitch(cfg.soundSmartOnly !== false, 'Smart chime filter', () => {
+                updateAgySettings({ soundSmartOnly: getAgySettings().soundSmartOnly === false }, true);
+            })
+        ));
+    }
     return [notifSec.sec];
 }
 
@@ -1840,6 +2253,35 @@ function buildPermissionsTabSections(cfg, isRu) {
             updateAgySettings({ privacyCurtain: !getAgySettings().privacyCurtain }, true);
         })
     ));
+    const customSecRow = makeNativeRow(
+        isRu ? 'Свои слова и домены (Secret Guard + Шторка)' : 'Custom Secret Guard & Privacy keywords',
+        isRu ? 'Через запятую: внутренние домены, имена БД, кодовые слова (хранится локально)' : 'Comma-separated internal domains, DB names, or keywords (100% local)',
+        null,
+        'agy-ns-row-col'
+    );
+    const customSecInput = document.createElement('input');
+    customSecInput.type = 'text';
+    customSecInput.id = 'agy-ns-custom-secret-input';
+    customSecInput.className = 'agy-ns-input';
+    customSecInput.placeholder = isRu ? 'corp.internal, prod-db, my-client' : 'corp.internal, prod-db, my-client';
+    customSecInput.value = cfg.customSecretWords || '';
+    const customSecActs = document.createElement('div');
+    customSecActs.className = 'agy-ns-right';
+    const saveSecBtn = document.createElement('button');
+    saveSecBtn.type = 'button';
+    saveSecBtn.className = 'agy-ns-btn';
+    saveSecBtn.textContent = isRu ? 'Сохранить правила' : 'Save rules';
+    saveSecBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        updateAgySettings({ customSecretWords: customSecInput.value }, true);
+        saveSecBtn.textContent = isRu ? 'Сохранено ✓' : 'Saved ✓';
+        setTimeout(() => { saveSecBtn.textContent = isRu ? 'Сохранить правила' : 'Save rules'; }, 1300);
+    });
+    customSecActs.appendChild(saveSecBtn);
+    customSecRow.appendChild(customSecInput);
+    customSecRow.appendChild(customSecActs);
+    secSec.card.appendChild(customSecRow);
     return [secSec.sec];
 }
 
@@ -2195,14 +2637,21 @@ function syncNativeSettingsPage(force) {
     const ctx = detectActiveOfficialSettingsContext();
     if (!ctx || !AGY_NATIVE_MANAGED_TABS.has(ctx.tabId)) {
         const hadBundle = Boolean(agyNativeSettingsState.lastRenderSig || document.getElementById('agy-ns-tab-bundle'));
+        stopActiveShortcutRecorder();
         cleanupStaleNativeSettingsDom();
         closeNativeDropdownPopover();
         agyNativeSettingsState.lastRenderSig = '';
         if (hadBundle && typeof schedulePositionQuickChips === 'function') schedulePositionQuickChips();
+        if (typeof syncZenFocusMode === 'function' && typeof getAgySettings === 'function') {
+            syncZenFocusMode(Boolean(getAgySettings().zenFocus));
+        }
         return false;
     }
 
     if (typeof schedulePositionQuickChips === 'function') schedulePositionQuickChips();
+    if (typeof syncZenFocusMode === 'function' && typeof getAgySettings === 'function') {
+        syncZenFocusMode(Boolean(getAgySettings().zenFocus));
+    }
 
     ensureNativeSettingsStyle();
     syncNativeAppearanceOverrides(ctx);
@@ -2346,34 +2795,42 @@ function mountNativeSettingsIntegration() {
 
     syncNativeSettingsPage(true);
 
-    if (!agyNativeSettingsState.observer && typeof MutationObserver === 'function') {
-        agyNativeSettingsState.observer = new MutationObserver((mutations) => {
-            const settingsMounted = Boolean(
-                (agyNativeSettingsState.hostWrap && agyNativeSettingsState.hostWrap.isConnected !== false) ||
-                (document.querySelector && document.querySelector('[data-testid="settings-sidebar"], [data-testid^="settings-nav-item-"]'))
-            );
-            for (let i = 0; i < mutations.length; i++) {
-                const m = mutations[i];
-                const t = m && m.target;
-                if (t && t.closest && t.closest('[data-agy-native-settings="1"]')) continue;
-                if (!settingsMounted) {
-                    if (m.type === 'attributes') {
-                        const attr = m.attributeName;
-                        if (attr === 'class' || attr === 'style') {
-                            const tid = (t && t.getAttribute && t.getAttribute('data-testid')) || '';
-                            const cls = (t && typeof t.className === 'string') ? t.className : '';
-                            if (!tid.startsWith('settings-') && !cls.includes('max-w-2xl') && !cls.includes('max-w-3xl') && !cls.includes('settings')) {
-                                continue;
-                            }
+    const onSettingsMutations = (mutations) => {
+        const settingsMounted = Boolean(
+            (agyNativeSettingsState.hostWrap && agyNativeSettingsState.hostWrap.isConnected !== false) ||
+            (document.querySelector && document.querySelector('[data-testid="settings-sidebar"], [data-testid^="settings-nav-item-"]'))
+        );
+        for (let i = 0; i < mutations.length; i++) {
+            const m = mutations[i];
+            const t = m && m.target;
+            if (t && t.closest && t.closest('[data-agy-native-settings="1"]')) continue;
+            if (!settingsMounted) {
+                if (m.type === 'attributes') {
+                    const attr = m.attributeName;
+                    if (attr === 'class' || attr === 'style') {
+                        const tid = (t && t.getAttribute && t.getAttribute('data-testid')) || '';
+                        const cls = (t && typeof t.className === 'string') ? t.className : '';
+                        if (!tid.startsWith('settings-') && !cls.includes('max-w-2xl') && !cls.includes('max-w-3xl') && !cls.includes('settings')) {
+                            continue;
                         }
-                    } else if (t && t.closest && t.closest('[data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="user-message-content"], .monaco-editor, .xterm, .terminal-container, pre, code')) {
-                        continue;
                     }
+                } else if (t && t.closest && t.closest('[data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="user-message-content"], .monaco-editor, .xterm, .terminal-container, pre, code')) {
+                    continue;
                 }
-                scheduleNativeSettingsSync();
-                break;
             }
-        });
+            scheduleNativeSettingsSync();
+            break;
+        }
+    };
+
+    if (typeof agySubscribeDom === 'function') {
+        agySubscribeDom('native-settings', {
+            childList: true,
+            attributes: true,
+            attributeFilter: ['style', 'class', 'aria-current', 'aria-selected', 'data-state', 'data-active']
+        }, onSettingsMutations);
+    } else if (!agyNativeSettingsState.observer && typeof MutationObserver === 'function') {
+        agyNativeSettingsState.observer = new MutationObserver(onSettingsMutations);
         try {
             agyNativeSettingsState.observer.observe(document.body, {
                 childList: true,
